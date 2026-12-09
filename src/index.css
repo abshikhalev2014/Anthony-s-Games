@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Chakra Petch", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root,
+[data-theme="cyberpunk"] {
+  color-scheme: dark;
+  --bg-canvas: #07080f;
+  --bg-grid: rgba(34, 211, 238, 0.045);
+  --bg-header: rgba(7, 8, 15, 0.9);
+  --bg-surface: #101423;
+  --bg-surface-alt: #0b0f1b;
+  --bg-input: #07080f;
+  --bg-stage: #05070d;
+  --border-subtle: #1e293b;
+  --border-strong: rgba(34, 211, 238, 0.38);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #22d3ee;
+  --accent-hover: #67e8f9;
+  --accent-ink: #020617;
+  --accent-text: #22d3ee;
+  --accent-secondary: #e879f9;
+  --surface-shadow: 0 0 40px rgba(34, 211, 238, 0.06);
+  --scrim-from: rgba(7, 8, 15, 0.95);
+  --scrim-via: rgba(7, 8, 15, 0.42);
+}
+
+[data-theme="christmas"] {
+  color-scheme: light;
+  --bg-canvas: #f4f7f4;
+  --bg-grid: rgba(21, 128, 61, 0.045);
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #edf2ed;
+  --bg-input: #ffffff;
+  --bg-stage: #0b1911;
+  --border-subtle: #d6e2d7;
+  --border-strong: rgba(185, 28, 28, 0.45);
+  --text-primary: #0f2417;
+  --text-secondary: #334a3b;
+  --text-muted: #5a7262;
+  --accent: #b91c1c;
+  --accent-hover: #991b1b;
+  --accent-ink: #ffffff;
+  --accent-text: #b91c1c;
+  --accent-secondary: #15803d;
+  --surface-shadow: 0 8px 28px rgba(15, 36, 23, 0.06);
+  --scrim-from: rgba(11, 25, 17, 0.92);
+  --scrim-via: rgba(11, 25, 17, 0.35);
+}
+
+[data-theme="fall"] {
+  color-scheme: light;
+  --bg-canvas: #fbf6ee;
+  --bg-grid: rgba(180, 83, 9, 0.045);
+  --bg-header: rgba(255, 251, 245, 0.94);
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f4eadc;
+  --bg-input: #ffffff;
+  --bg-stage: #1f140c;
+  --border-subtle: #e6d7c3;
+  --border-strong: rgba(180, 83, 9, 0.5);
+  --text-primary: #29180c;
+  --text-secondary: #593e2b;
+  --text-muted: #7c604c;
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --accent-ink: #ffffff;
+  --accent-text: #b45309;
+  --accent-secondary: #9a3412;
+  --surface-shadow: 0 8px 28px rgba(41, 24, 12, 0.06);
+  --scrim-from: rgba(31, 20, 12, 0.92);
+  --scrim-via: rgba(31, 20, 12, 0.35);
+}
+
+[data-theme="summer"] {
+  color-scheme: light;
+  --bg-canvas: #eff8fd;
+  --bg-grid: rgba(2, 132, 199, 0.045);
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #e1f1fb;
+  --bg-input: #ffffff;
+  --bg-stage: #082032;
+  --border-subtle: #cce3f2;
+  --border-strong: rgba(2, 132, 199, 0.45);
+  --text-primary: #0b253a;
+  --text-secondary: #2e4d66;
+  --text-muted: #52738c;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-ink: #ffffff;
+  --accent-text: #0369a1;
+  --accent-secondary: #d97706;
+  --surface-shadow: 0 8px 28px rgba(11, 37, 58, 0.06);
+  --scrim-from: rgba(8, 32, 50, 0.92);
+  --scrim-via: rgba(8, 32, 50, 0.35);
+}
+
+[data-theme="halloween"] {
+  color-scheme: dark;
+  --bg-canvas: #0b0713;
+  --bg-grid: rgba(249, 115, 22, 0.045);
+  --bg-header: rgba(11, 7, 19, 0.92);
+  --bg-surface: #150e24;
+  --bg-surface-alt: #0f0a1b;
+  --bg-input: #0b0713;
+  --bg-stage: #06040b;
+  --border-subtle: #2b1e44;
+  --border-strong: rgba(249, 115, 22, 0.48);
+  --text-primary: #faf5ff;
+  --text-secondary: #d8cde8;
+  --text-muted: #a695c0;
+  --accent: #f97316;
+  --accent-hover: #fb923c;
+  --accent-ink: #0b0713;
+  --accent-text: #fb923c;
+  --accent-secondary: #c084fc;
+  --surface-shadow: 0 0 40px rgba(249, 115, 22, 0.08);
+  --scrim-from: rgba(11, 7, 19, 0.95);
+  --scrim-via: rgba(11, 7, 19, 0.42);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    background-image:
+      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: 0.01em;
+  }
+}

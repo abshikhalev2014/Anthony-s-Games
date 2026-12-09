@@ -1,0 +1,26 @@
+export type GameCategory = 'All' | 'Arcade' | 'Puzzles' | 'Board' | 'Custom';
+
+export type SiteTheme = 'cyberpunk' | 'christmas' | 'fall' | 'summer' | 'halloween';
+
+export interface GameEntry {
+  id: string;
+  title: string;
+  category: Exclude<GameCategory, 'All'>;
+  players: string;
+  description: string;
+  controls: string;
+  thumbnail?: string;
+  iframe: string;
+  isCustom?: boolean;
+}
+
+export interface GamesCatalog {
+  games: GameEntry[];
+}
+
+export interface ParsedIframeProps {
+  src: string;
+  title: string;
+  allow?: string;
+  loading?: 'lazy' | 'eager';
+}

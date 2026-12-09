@@ -1,0 +1,362 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Palette } from 'lucide-react';
+import { CatalogJsonModal } from './components/CatalogJsonModal';
+import { GameCard } from './components/GameCard';
+import { GameStage } from './components/GameStage';
+import { HomeScreen } from './components/HomeScreen';
+import { ThemeModal } from './components/ThemeModal';
+import type { GameCategory, GameEntry, GamesCatalog, SiteTheme } from './types/game';
+
+const CUSTOM_GAMES_KEY = 'anthonys_games_custom_games';
+const RECENT_GAMES_KEY = 'anthonys_games_recent_ids';
+const THEME_STORAGE_KEY = 'anthonys_games_theme';
+const VALID_THEMES: SiteTheme[] = ['cyberpunk', 'christmas', 'fall', 'summer', 'halloween'];
+
+export default function App() {
+  const [baseGames, setBaseGames] = useState<GameEntry[]>([]);
+  const [customGames, setCustomGames] = useState<GameEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem(CUSTOM_GAMES_KEY);
+      return saved ? (JSON.parse(saved) as GameEntry[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [recentIds, setRecentIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(RECENT_GAMES_KEY);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [theme, setTheme] = useState<SiteTheme>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) as SiteTheme | null;
+      return saved && VALID_THEMES.includes(saved) ? saved : 'cyberpunk';
+    } catch {
+      return 'cyberpunk';
+    }
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const [view, setView] = useState<'home' | 'play'>('home');
+  const [activeId, setActiveId] = useState<string>('');
+  const [category, setCategory] = useState<GameCategory>('All');
+  const [search, setSearch] = useState('');
+
+  const [showJsonModal, setShowJsonModal] = useState(false);
+  const [showThemeModal, setShowThemeModal] = useState(false);
+
+  const catalogSectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  }, [theme]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/games.json')
+      .then((res) => {
+        if (!res.ok) throw new Error('Unable to load games.json');
+        return res.json() as Promise<GamesCatalog>;
+      })
+      .then((data) => {
+        if (cancelled) return;
+        const list = Array.isArray(data.games) ? data.games : [];
+        setBaseGames(list);
+        if (list.length > 0) {
+          setActiveId((prev) => prev || list[0].id);
+        }
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setLoadError('Could not load the games.json catalog.');
+        setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const allGames = useMemo(() => [...baseGames, ...customGames], [baseGames, customGames]);
+
+  const filteredGames = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return allGames.filter((g) => {
+      const matchesCat = category === 'All' || g.category === category;
+      const matchesQuery =
+        !q ||
+        g.title.toLowerCase().includes(q) ||
+        g.description.toLowerCase().includes(q) ||
+        g.category.toLowerCase().includes(q);
+      return matchesCat && matchesQuery;
+    });
+  }, [allGames, category, search]);
+
+  const featuredGame = useMemo(() => {
+    return allGames[0] || null;
+  }, [allGames]);
+
+  const recentGames = useMemo(() => {
+    return recentIds
+      .map((id) => allGames.find((g) => g.id === id))
+      .filter((g): g is GameEntry => Boolean(g))
+      .slice(0, 3);
+  }, [allGames, recentIds]);
+
+  const activeGame = useMemo(() => {
+    return allGames.find((g) => g.id === activeId) || allGames[0] || null;
+  }, [allGames, activeId]);
+
+  const otherGames = useMemo(() => {
+    if (!activeGame) return allGames;
+    return allGames.filter((g) => g.id !== activeGame.id).slice(0, 3);
+  }, [allGames, activeGame]);
+
+  function recordRecent(id: string) {
+    setRecentIds((prev) => {
+      const next = [id, ...prev.filter((item) => item !== id)].slice(0, 6);
+      localStorage.setItem(RECENT_GAMES_KEY, JSON.stringify(next));
+      return next;
+    });
+  }
+
+  function handlePlayGame(game: GameEntry) {
+    setActiveId(game.id);
+    setView('play');
+    recordRecent(game.id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleGoHome() {
+    setView('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleStepGame(delta: number) {
+    if (allGames.length === 0 || !activeGame) return;
+    const idx = allGames.findIndex((g) => g.id === activeGame.id);
+    const nextIdx = (idx + delta + allGames.length) % allGames.length;
+    const nextGame = allGames[nextIdx];
+    setActiveId(nextGame.id);
+    recordRecent(nextGame.id);
+  }
+
+  function handleNavCategory(nextCat: GameCategory) {
+    setCategory(nextCat);
+    if (view !== 'home') {
+      setView('home');
+      setTimeout(() => {
+        catalogSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else {
+      catalogSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col" style={{ color: 'var(--text-primary)' }}>
+      {/* 3-Zone Top Bar Contract */}
+      <header
+        className="sticky top-0 z-30 backdrop-blur-md border-b"
+        style={{
+          backgroundColor: 'var(--bg-header)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="max-w-[1200px] mx-auto px-6 py-4 flex items-center justify-between gap-8">
+          <button
+            type="button"
+            onClick={handleGoHome}
+            className="text-xl font-bold tracking-tight transition-opacity hover:opacity-85 whitespace-nowrap shrink-0 cursor-pointer"
+            style={{
+              fontFamily: 'var(--font-display)',
+              color: 'var(--accent-text)',
+            }}
+          >
+            Anthony&apos;s Games
+          </button>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+            <button
+              type="button"
+              onClick={handleGoHome}
+              className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                color: view === 'home' ? 'var(--accent-text)' : 'var(--text-secondary)',
+                fontWeight: view === 'home' ? 600 : 500,
+              }}
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavCategory('Arcade')}
+              className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Arcade
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavCategory('Puzzles')}
+              className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Puzzles
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNavCategory('Board')}
+              className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Board
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowJsonModal(true)}
+              className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Catalog JSON
+            </button>
+          </nav>
+
+          <button
+            type="button"
+            onClick={() => setShowThemeModal(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: 'var(--accent-ink)',
+            }}
+          >
+            <Palette className="w-3.5 h-3.5" aria-hidden="true" />
+            Theme
+          </button>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-[1200px] w-full mx-auto px-6 py-8">
+        {view === 'home' ? (
+          <HomeScreen
+            games={allGames}
+            filteredGames={filteredGames}
+            featuredGame={featuredGame}
+            recentGames={recentGames}
+            category={category}
+            search={search}
+            hasCustomGames={customGames.length > 0}
+            loading={loading}
+            loadError={loadError}
+            onSelectCategory={setCategory}
+            onSearchChange={setSearch}
+            onPlayGame={handlePlayGame}
+            onOpenJson={() => setShowJsonModal(true)}
+            catalogRef={catalogSectionRef}
+          />
+        ) : (
+          <div className="flex flex-col gap-10">
+            <div className="flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={handleGoHome}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <ArrowLeft className="w-4 h-4" style={{ color: 'var(--accent-text)' }} aria-hidden="true" />
+                Back to Home
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowJsonModal(true)}
+                className="text-xs font-medium hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                View iframe in games.json
+              </button>
+            </div>
+
+            {activeGame && (
+              <GameStage
+                game={activeGame}
+                onPrev={() => handleStepGame(-1)}
+                onNext={() => handleStepGame(1)}
+              />
+            )}
+
+            {otherGames.length > 0 && (
+              <section aria-label="More games" className="flex flex-col gap-4">
+                <div className="flex items-baseline justify-between">
+                  <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+                    More to Play
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={handleGoHome}
+                    className="text-xs font-semibold hover:underline cursor-pointer"
+                    style={{ color: 'var(--accent-text)' }}
+                  >
+                    See all {allGames.length} games
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {otherGames.map((game) => (
+                    <GameCard
+                      key={game.id}
+                      game={game}
+                      isActive={false}
+                      onSelect={handlePlayGame}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </main>
+
+      <footer
+        className="border-t mt-8"
+        style={{
+          backgroundColor: 'var(--bg-surface-alt)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div
+          className="max-w-[1200px] mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          <span>Anthony&apos;s Games · {allGames.length} playable browser games</span>
+          <button
+            type="button"
+            onClick={() => setShowJsonModal(true)}
+            className="hover:underline cursor-pointer"
+            style={{ color: 'var(--accent-text)' }}
+          >
+            Inspect games.json
+          </button>
+        </div>
+      </footer>
+
+      {showJsonModal && (
+        <CatalogJsonModal games={allGames} onClose={() => setShowJsonModal(false)} />
+      )}
+
+      {showThemeModal && (
+        <ThemeModal
+          currentTheme={theme}
+          onSelectTheme={setTheme}
+          onClose={() => setShowThemeModal(false)}
+        />
+      )}
+    </div>
+  );
+}

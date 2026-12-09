@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Classic Snake</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="hud-stats">
+          <div class="stat">
+            <span class="stat-label">Score</span>
+            <span id="score" class="stat-value">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Length</span>
+            <span id="length" class="stat-value">3</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Best</span>
+            <span id="best" class="stat-value">0</span>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="sound-btn" class="hud-btn" type="button">Sound On</button>
+          <button id="pause-btn" class="hud-btn" type="button">Pause</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <canvas id="canvas" width="520" height="520" aria-label="Classic Snake board"></canvas>
+
+        <div class="dpad" aria-label="Directional controls">
+          <button class="dpad-btn up" data-dir="up" type="button" aria-label="Move Up">&#9650;</button>
+          <button class="dpad-btn left" data-dir="left" type="button" aria-label="Move Left">&#9664;</button>
+          <button class="dpad-btn down" data-dir="down" type="button" aria-label="Move Down">&#9660;</button>
+          <button class="dpad-btn right" data-dir="right" type="button" aria-label="Move Right">&#9654;</button>
+        </div>
+
+        <div id="overlay" class="overlay">
+          <div class="panel">
+            <h1 id="overlay-title">Classic Snake</h1>
+            <p id="overlay-desc">
+              Use Arrow keys or WASD to steer the snake. Eat crimson apples to grow while avoiding walls and your own tail.
+            </p>
+            <button id="start-btn" class="primary-btn" type="button">Start Game</button>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tic-Tac-Toe</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="hud-stats">
+          <div class="stat">
+            <span class="stat-label">Player X</span>
+            <span id="score-x" class="stat-value">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Draws</span>
+            <span id="score-d" class="stat-value">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Player O</span>
+            <span id="score-o" class="stat-value">0</span>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <select id="mode-select" class="hud-select" aria-label="Game mode">
+            <option value="bot">1 Player vs Bot</option>
+            <option value="pvp">2 Players Local</option>
+          </select>
+          <button id="restart-btn" class="primary-btn" type="button">New Round</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div id="turn-label" class="turn-label">X's Turn</div>
+        <div id="board" class="board" aria-label="Tic-Tac-Toe board"></div>
+      </main>
+    </div>
+    <script src="game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Arcade Shelf",
+  "description": "A curated browser games portal storing standalone HTML, CSS, and JS games as iframes in a JSON catalog.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
