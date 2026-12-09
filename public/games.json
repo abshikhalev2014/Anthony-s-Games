@@ -7,8 +7,8 @@
       "players": "1 Player",
       "description": "Deflect the energy ball off your paddle to clear multi-row brick walls and catch wide-paddle or multi-ball drops.",
       "controls": "Left/Right arrows, A/D, or mouse · Space to launch",
-      "thumbnail": "/src/assets/images/thumb_brick_breaker_1796855929947.jpg",
-      "iframe": "<iframe src=\"/games/brick-breaker/index.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+      "thumbnail": "./src/assets/images/thumb_brick_breaker_1796855929947.jpg",
+      "iframe": "<iframe src=\"./games/brick-breaker/index.html\" title=\"Brick Breaker\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
     },
     {
       "id": "classic-snake",
@@ -17,8 +17,8 @@
       "players": "1 Player",
       "description": "Steer your emerald snake across the grid to collect crimson apples as the pace accelerates with every point.",
       "controls": "Arrow keys or WASD · P or Space to pause",
-      "thumbnail": "/src/assets/images/thumb_classic_snake_1796855930130.jpg",
-      "iframe": "<iframe src=\"/games/snake/index.html\" title=\"Classic Snake\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+      "thumbnail": "./src/assets/images/thumb_classic_snake_1796855930130.jpg",
+      "iframe": "<iframe src=\"./games/snake/index.html\" title=\"Classic Snake\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
     },
     {
       "id": "tile-2048",
@@ -27,8 +27,8 @@
       "players": "1 Player",
       "description": "Slide numbered tiles across the 4x4 grid to merge matching powers of two until you reach the 2048 tile.",
       "controls": "Arrow keys, WASD, or swipe · Undo last move anytime",
-      "thumbnail": "/src/assets/images/thumb_tile_2048_1796855930480.jpg",
-      "iframe": "<iframe src=\"/games/tile-2048/index.html\" title=\"2048 Slide\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+      "thumbnail": "./src/assets/images/thumb_tile_2048_1796855930480.jpg",
+      "iframe": "<iframe src=\"./games/tile-2048/index.html\" title=\"2048 Slide\" loading=\"lazy\" frameborder=\"0\"></iframe>"
     },
     {
       "id": "minesweeper",
@@ -37,8 +37,8 @@
       "players": "1 Player",
       "description": "Deduce hidden mine locations from adjacent tile counts across 9x9, 12x12, or 14x14 logic grids.",
       "controls": "Left-click to reveal · Right-click or Flag Mode to mark",
-      "thumbnail": "/src/assets/images/thumb_minesweeper_1796855930496.jpg",
-      "iframe": "<iframe src=\"/games/minesweeper/index.html\" title=\"Minesweeper\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+      "thumbnail": "./src/assets/images/thumb_minesweeper_1796855930496.jpg",
+      "iframe": "<iframe src=\"./games/minesweeper/index.html\" title=\"Minesweeper\" loading=\"lazy\" frameborder=\"0\"></iframe>"
     },
     {
       "id": "memory-match",
@@ -47,8 +47,8 @@
       "players": "1 Player",
       "description": "Flip cards two at a time on a classic felt table to uncover every geometric symbol pair in as few moves as possible.",
       "controls": "Click or tap cards to flip · Choose 4x4 or 5x4 layout",
-      "thumbnail": "/src/assets/images/thumb_memory_match_1796855930559.jpg",
-      "iframe": "<iframe src=\"/games/memory-match/index.html\" title=\"Memory Match\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+      "thumbnail": "./src/assets/images/thumb_memory_match_1796855930559.jpg",
+      "iframe": "<iframe src=\"./games/memory-match/index.html\" title=\"Memory Match\" loading=\"lazy\" frameborder=\"0\"></iframe>"
     },
     {
       "id": "tic-tac-toe",
@@ -57,8 +57,8 @@
       "players": "1–2 Players",
       "description": "Challenge an unbeatable minimax opponent solo or pass-and-play locally with a friend on a clean 3x3 board.",
       "controls": "Click any open square · Switch between 1P Bot and 2P Local",
-      "thumbnail": "/src/assets/images/thumb_tic_tac_toe_1796855931158.jpg",
-      "iframe": "<iframe src=\"/games/tic-tac-toe/index.html\" title=\"Tic-Tac-Toe\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+      "thumbnail": "./src/assets/images/thumb_tic_tac_toe_1796855931158.jpg",
+      "iframe": "<iframe src=\"./games/tic-tac-toe/index.html\" title=\"Tic-Tac-Toe\" loading=\"lazy\" frameborder=\"0\"></iframe>"
     }
   ]
 }

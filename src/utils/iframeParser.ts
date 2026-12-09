@@ -3,7 +3,7 @@ import type { ParsedIframeProps } from '../types/game';
 function isSafeIframeSrc(rawSrc: string): boolean {
   const trimmed = rawSrc.trim();
   if (!trimmed) return false;
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+  if (trimmed.startsWith('./') || (trimmed.startsWith('/') && !trimmed.startsWith('//'))) {
     return true;
   }
   try {
