@@ -8,11 +8,22 @@ export default defineConfig(() => {
   return {
     base: './',
     plugins: [
+      {
+        name: 'vite-source-entry-html',
+        transformIndexHtml: {
+          order: 'pre',
+          handler(html: string): string {
+            return html.replace(
+              /<!--\s*APP_ENTRY_START\s*-->[\s\S]*?<!--\s*APP_ENTRY_END\s*-->/,
+              '<script type="module" src="./src/main.tsx"></script>'
+            );
+          },
+        },
+      },
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ and syncs gh-pages/ static bundle so both
+      // Vite builds and raw GitHub Pages root hosting work without a build step.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -25,6 +36,23 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+
+          const distAssetsDir = path.resolve(distDir, 'assets');
+          const ghPagesDir = path.resolve(__dirname, 'gh-pages');
+          if (fs.existsSync(distAssetsDir)) {
+            const builtFiles = fs.readdirSync(distAssetsDir);
+            const jsFile = builtFiles.find((f) => f.endsWith('.js'));
+            const cssFile = builtFiles.find((f) => f.endsWith('.css'));
+            if (jsFile || cssFile) {
+              fs.mkdirSync(ghPagesDir, {recursive: true});
+              if (jsFile) {
+                fs.copyFileSync(path.join(distAssetsDir, jsFile), path.join(ghPagesDir, 'app.js'));
+              }
+              if (cssFile) {
+                fs.copyFileSync(path.join(distAssetsDir, cssFile), path.join(ghPagesDir, 'app.css'));
+              }
+            }
           }
         },
       },

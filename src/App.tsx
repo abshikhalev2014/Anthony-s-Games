@@ -59,14 +59,34 @@ export default function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`${import.meta.env.BASE_URL}games.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Unable to load games.json');
-        return res.json() as Promise<GamesCatalog>;
-      })
-      .then((data) => {
+    async function loadCatalog() {
+      const base = import.meta.env.BASE_URL || './';
+      try {
+        const res = await fetch(`${base}games.json`);
+        if (res.ok) {
+          const contentType = res.headers.get('content-type') || '';
+          if (!contentType.includes('text/html')) {
+            const data = (await res.json()) as GamesCatalog;
+            if (Array.isArray(data.games)) return data.games;
+          }
+        }
+      } catch {
+        // Fall through to raw repo root path
+      }
+
+      const fallbackRes = await fetch('./public/games.json');
+      if (!fallbackRes.ok) throw new Error('Unable to load games.json');
+      const fallbackData = (await fallbackRes.json()) as GamesCatalog;
+      const rawGames = Array.isArray(fallbackData.games) ? fallbackData.games : [];
+      return rawGames.map((g) => ({
+        ...g,
+        iframe: g.iframe.replace(/src=(["'])\.\/games\//g, 'src=$1./public/games/'),
+      }));
+    }
+
+    loadCatalog()
+      .then((list) => {
         if (cancelled) return;
-        const list = Array.isArray(data.games) ? data.games : [];
         setBaseGames(list);
         if (list.length > 0) {
           setActiveId((prev) => prev || list[0].id);
