@@ -23,4 +23,6 @@ export interface ParsedIframeProps {
   title: string;
   allow?: string;
   loading?: 'lazy' | 'eager';
+  sandbox?: string;
+  allowFullScreen?: boolean;
 }

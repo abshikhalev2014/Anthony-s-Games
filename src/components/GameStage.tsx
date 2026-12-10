@@ -134,6 +134,8 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
             title={parsed.title}
             allow={parsed.allow}
             loading={parsed.loading}
+            sandbox={parsed.sandbox}
+            allowFullScreen={parsed.allowFullScreen}
             className="w-full h-[460px] md:h-[540px] border-0 block"
             style={{ backgroundColor: 'var(--bg-stage)' }}
           />

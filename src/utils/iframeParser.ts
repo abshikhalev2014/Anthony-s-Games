@@ -28,12 +28,16 @@ export function parseIframeFromJson(iframeMarkup: string, fallbackTitle: string)
   const allow = el.getAttribute('allow')?.trim() || undefined;
   const rawLoading = el.getAttribute('loading')?.trim();
   const loading: 'lazy' | 'eager' = rawLoading === 'eager' ? 'eager' : 'lazy';
+  const sandbox = el.getAttribute('sandbox')?.trim() || undefined;
+  const allowFullScreen = el.hasAttribute('allowfullscreen');
 
   return {
     src: rawSrc.trim(),
     title,
     allow,
     loading,
+    sandbox,
+    allowFullScreen,
   };
 }
 
