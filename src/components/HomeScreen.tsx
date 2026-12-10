@@ -1,8 +1,9 @@
 import { ArrowRight, Play, Search } from 'lucide-react';
-import type { GameCategory, GameEntry } from '../types/game';
+import type { GameCategory, GameEntry, SiteTheme } from '../types/game';
 import { GameCard } from './GameCard';
 
 interface HomeScreenProps {
+  theme: SiteTheme;
   games: GameEntry[];
   filteredGames: GameEntry[];
   featuredGame: GameEntry | null;
@@ -21,7 +22,54 @@ interface HomeScreenProps {
 
 const CATEGORIES: GameCategory[] = ['All', 'Arcade', 'Puzzles', 'Board'];
 
+const THEME_COPY: Record<
+  SiteTheme,
+  {
+    edition: string;
+    headline: string;
+    subtitle: string;
+    librarySubhead: string;
+  }
+> = {
+  cyberpunk: {
+    edition: 'Neon Arcade Grid',
+    headline: 'High-voltage browser games, ready in one click',
+    subtitle:
+      'Jack into classic arcade hits, 3D street action, and sharp logic puzzles—all running live in your browser.',
+    librarySubhead: 'Pick any title from the neon grid to launch it straight onto the stage.',
+  },
+  christmas: {
+    edition: 'Holiday Winter Edition',
+    headline: 'Cozy holiday games by the winter fire',
+    subtitle:
+      'Settle in with snowy arcade classics, festive tabletop challenges, and wintertime favorites—ready in one click.',
+    librarySubhead: 'Unwrap any title below to launch it onto the winter stage.',
+  },
+  fall: {
+    edition: 'Autumn Harvest Edition',
+    headline: 'Crisp autumn games for cozy afternoons',
+    subtitle:
+      'Enjoy timeless arcade favorites, warm tabletop boards, and thoughtful puzzles built for relaxed fall sessions.',
+    librarySubhead: 'Pick any title below to kick off a crisp autumn round.',
+  },
+  summer: {
+    edition: 'Sunny Coast Edition',
+    headline: 'Fast, sunny arcade games for summer days',
+    subtitle:
+      'Dive into bright action hits, quick-play puzzles, and beach-day classics—instant fun in a single click.',
+    librarySubhead: 'Jump into any title below for an instant summer session.',
+  },
+  halloween: {
+    edition: 'Midnight Spooky Edition',
+    headline: 'After-dark games for haunted late nights',
+    subtitle:
+      'Step into shadowy arcade thrills, eerie board duels, and midnight puzzles lurking inside your browser.',
+    librarySubhead: 'Choose any title below—if you dare—to launch it onto the dark stage.',
+  },
+};
+
 export function HomeScreen({
+  theme,
   games,
   filteredGames,
   featuredGame,
@@ -37,6 +85,8 @@ export function HomeScreen({
   onOpenJson,
   catalogRef,
 }: HomeScreenProps) {
+  const copy = THEME_COPY[theme];
+
   function scrollToLibrary() {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -56,17 +106,16 @@ export function HomeScreen({
         <div className="lg:col-span-6 flex flex-col justify-between gap-8">
           <div className="flex flex-col gap-4">
             <p className="text-xs font-semibold tracking-wide" style={{ color: 'var(--accent-text)' }}>
-              Anthony&apos;s Games · {games.length} Playable Titles
+              Anthony&apos;s Games · {copy.edition} · {games.length} Playable Titles
             </p>
             <h1
               className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.08]"
               style={{ color: 'var(--text-primary)' }}
             >
-              Classic browser games, ready in one click
+              {copy.headline}
             </h1>
             <p className="text-base leading-relaxed max-w-xl" style={{ color: 'var(--text-secondary)' }}>
-              Every game in Anthony&apos;s Games runs in pure HTML, CSS, and JavaScript inside its
-              own sandboxed iframe, organized cleanly in a single JSON catalog.
+              {copy.subtitle}
             </p>
           </div>
 
@@ -258,7 +307,7 @@ export function HomeScreen({
               All Games
             </h2>
             <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-              Choose any title below to launch it in the interactive stage.
+              {copy.librarySubhead}
             </p>
           </div>
 

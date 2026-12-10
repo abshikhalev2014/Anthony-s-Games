@@ -4,8 +4,17 @@ import { CatalogJsonModal } from './components/CatalogJsonModal';
 import { GameCard } from './components/GameCard';
 import { GameStage } from './components/GameStage';
 import { HomeScreen } from './components/HomeScreen';
+import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { ThemeModal } from './components/ThemeModal';
 import type { GameCategory, GameEntry, GamesCatalog, SiteTheme } from './types/game';
+
+const THEME_LABELS: Record<SiteTheme, string> = {
+  cyberpunk: 'Cyberpunk',
+  christmas: 'Christmas',
+  fall: 'Fall',
+  summer: 'Summer',
+  halloween: 'Halloween',
+};
 
 const CUSTOM_GAMES_KEY = 'anthonys_games_custom_games';
 const RECENT_GAMES_KEY = 'anthonys_games_recent_ids';
@@ -55,6 +64,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(THEME_STORAGE_KEY, theme);
+    document.title = `Anthony's Games — ${THEME_LABELS[theme]} Browser Arcade`;
   }, [theme]);
 
   useEffect(() => {
@@ -181,6 +191,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ color: 'var(--text-primary)' }}>
+      {theme === 'christmas' && <SnowfallOverlay />}
       {/* 3-Zone Top Bar Contract */}
       <header
         className="sticky top-0 z-30 backdrop-blur-md border-b"
@@ -262,6 +273,7 @@ export default function App() {
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-6 py-8">
         {view === 'home' ? (
           <HomeScreen
+            theme={theme}
             games={allGames}
             filteredGames={filteredGames}
             featuredGame={featuredGame}
@@ -354,7 +366,10 @@ export default function App() {
           className="max-w-[1200px] mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs"
           style={{ color: 'var(--text-muted)' }}
         >
-          <span>Anthony&apos;s Games · {allGames.length} playable browser games</span>
+          <span>
+            Anthony&apos;s Games · {THEME_LABELS[theme]} Edition · {allGames.length} playable browser
+            games
+          </span>
           <button
             type="button"
             onClick={() => setShowJsonModal(true)}

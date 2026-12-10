@@ -9,6 +9,7 @@
 :root,
 [data-theme="cyberpunk"] {
   color-scheme: dark;
+  --font-display: "Chakra Petch", system-ui, sans-serif;
   --bg-canvas: #07080f;
   --bg-grid: rgba(34, 211, 238, 0.045);
   --bg-header: rgba(7, 8, 15, 0.9);
@@ -33,6 +34,7 @@
 
 [data-theme="christmas"] {
   color-scheme: light;
+  --font-display: "Playfair Display", Georgia, serif;
   --bg-canvas: #f4f7f4;
   --bg-grid: rgba(21, 128, 61, 0.045);
   --bg-header: rgba(255, 255, 255, 0.94);
@@ -57,6 +59,7 @@
 
 [data-theme="fall"] {
   color-scheme: light;
+  --font-display: "Fraunces", Georgia, serif;
   --bg-canvas: #fbf6ee;
   --bg-grid: rgba(180, 83, 9, 0.045);
   --bg-header: rgba(255, 251, 245, 0.94);
@@ -81,6 +84,7 @@
 
 [data-theme="summer"] {
   color-scheme: light;
+  --font-display: "Outfit", system-ui, sans-serif;
   --bg-canvas: #eff8fd;
   --bg-grid: rgba(2, 132, 199, 0.045);
   --bg-header: rgba(255, 255, 255, 0.94);
@@ -105,6 +109,7 @@
 
 [data-theme="halloween"] {
   color-scheme: dark;
+  --font-display: "Cinzel", Georgia, serif;
   --bg-canvas: #0b0713;
   --bg-grid: rgba(249, 115, 22, 0.045);
   --bg-header: rgba(11, 7, 19, 0.92);
