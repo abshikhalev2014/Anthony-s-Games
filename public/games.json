@@ -1,6 +1,16 @@
 {
   "games": [
     {
+      "id": "gta-simulator",
+      "title": "GTA Simulator",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Explore an open 3D city behind the wheel or on foot in this Unity-powered urban driving and action sandbox.",
+      "controls": "WASD or Arrow keys to move/drive · Mouse to aim · Space to jump/brake",
+      "thumbnail": "./src/assets/images/thumb_gta_simulator_1796862146878.jpg",
+      "iframe": "<iframe id=\"innerFrame\" name=\"innerFrame\" title=\"GTA Simulator\" sandbox=\"allow-scripts allow-popups allow-forms allow-same-origin allow-popups-to-escape-sandbox allow-downloads allow-storage-access-by-user-activation\" frameborder=\"0\" allowfullscreen=\"\" allow=\"autoplay; fullscreen\" src=\"https://unblocked-games.s3.amazonaws.com/games/2023/unity2/gta-simulator/index.html\" style=\"overflow: auto;\"></iframe>"
+    },
+    {
       "id": "brick-breaker",
       "title": "Brick Breaker",
       "category": "Arcade",
@@ -59,16 +69,6 @@
       "controls": "Click any open square · Switch between 1P Bot and 2P Local",
       "thumbnail": "./src/assets/images/thumb_tic_tac_toe_1796855931158.jpg",
       "iframe": "<iframe src=\"./games/tic-tac-toe/index.html\" title=\"Tic-Tac-Toe\" loading=\"lazy\" frameborder=\"0\"></iframe>"
-    },
-    {
-      "id": "gta-simulator",
-      "title": "GTA Simulator",
-      "category": "Arcade",
-      "players": "1 Player",
-      "description": "Explore an open 3D city behind the wheel or on foot in this Unity-powered urban driving and action sandbox.",
-      "controls": "WASD or Arrow keys to move/drive · Mouse to aim · Space to jump/brake",
-      "thumbnail": "./src/assets/images/thumb_gta_simulator_1796862146878.jpg",
-      "iframe": "<iframe id=\"innerFrame\" name=\"innerFrame\" title=\"GTA Simulator\" sandbox=\"allow-scripts allow-popups allow-forms allow-same-origin allow-popups-to-escape-sandbox allow-downloads allow-storage-access-by-user-activation\" frameborder=\"0\" allowfullscreen=\"\" allow=\"autoplay; fullscreen\" src=\"https://unblocked-games.s3.amazonaws.com/games/2023/unity2/gta-simulator/index.html\" style=\"overflow: auto;\"></iframe>"
     }
   ]
 }
