@@ -62,7 +62,7 @@ export default function App() {
     async function loadCatalog() {
       const base = import.meta.env.BASE_URL || './';
       try {
-        const res = await fetch(`${base}games.json`);
+        const res = await fetch(`${base}games.json`, { cache: 'no-store' });
         if (res.ok) {
           const contentType = res.headers.get('content-type') || '';
           if (!contentType.includes('text/html')) {
@@ -74,7 +74,7 @@ export default function App() {
         // Fall through to raw repo root path
       }
 
-      const fallbackRes = await fetch('./public/games.json');
+      const fallbackRes = await fetch('./public/games.json', { cache: 'no-store' });
       if (!fallbackRes.ok) throw new Error('Unable to load games.json');
       const fallbackData = (await fallbackRes.json()) as GamesCatalog;
       const rawGames = Array.isArray(fallbackData.games) ? fallbackData.games : [];
@@ -119,7 +119,7 @@ export default function App() {
   }, [allGames, category, search]);
 
   const featuredGame = useMemo(() => {
-    return allGames[0] || null;
+    return allGames.find((g) => g.id === 'gta-simulator') || allGames[0] || null;
   }, [allGames]);
 
   const recentGames = useMemo(() => {
