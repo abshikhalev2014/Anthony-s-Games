@@ -11,6 +11,16 @@
       "iframe": "<iframe id=\"innerFrame\" name=\"innerFrame\" title=\"GTA Simulator\" sandbox=\"allow-scripts allow-popups allow-forms allow-same-origin allow-popups-to-escape-sandbox allow-downloads allow-storage-access-by-user-activation\" frameborder=\"0\" allowfullscreen=\"\" allow=\"autoplay; fullscreen\" src=\"https://unblocked-games.s3.amazonaws.com/games/2023/unity2/gta-simulator/index.html\" style=\"overflow: auto;\"></iframe>"
     },
     {
+      "id": "nitro-car",
+      "title": "Nitro.car",
+      "category": "Arcade",
+      "players": "1–2 Players",
+      "description": "Hit the neon arena in rocket-powered cars for fast 1v1 to 4v4 car soccer matches online, with bots or 2-player mode.",
+      "controls": "WASD or Arrow keys to drive · Space/Shift to boost & flip · Gamepad supported",
+      "thumbnail": "./src/assets/images/thumb_nitro_car_1797090569172.jpg",
+      "iframe": "<iframe id=\"gameFrame\" title=\"Nitro.car\" allow=\"autoplay; fullscreen; gamepad; clipboard-write\" allowfullscreen=\"\" frameborder=\"0\" src=\"https://htmlpreview.github.io/?https://github.com/nitrocargit/files/blob/main/index.html\"></iframe>"
+    },
+    {
       "id": "wordle",
       "title": "Wordle",
       "category": "Puzzles",

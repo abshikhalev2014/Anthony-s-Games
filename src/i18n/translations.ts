@@ -503,6 +503,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Исследуйте открытый 3D-город за рулём или пешком в этой экшен-песочнице на Unity.',
         controls: 'WASD или стрелки — движение/езда · Мышь — прицел · Пробел — прыжок/тормоз',
       },
+      'nitro-car': {
+        title: 'Nitro.car (Автофутбол)',
+        description:
+          'Гоняйте на реактивных машинах по неоновой арене в матчах автофутбола от 1v1 до 4v4 против ботов или игроков.',
+        controls: 'WASD или стрелки — движение · Пробел/Shift — ускорение и удар · Поддержка геймпада',
+      },
       wordle: {
         title: 'Wordle (Слово дня)',
         description:
@@ -787,6 +793,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         description:
           'Explora una ciudad 3D abierta al volante o a pie en este sandbox urbano de conducción y acción.',
         controls: 'WASD o flechas para moverse/conducir · Ratón para apuntar · Espacio para saltar/frenar',
+      },
+      'nitro-car': {
+        title: 'Nitro.car (Fútbol de Coches)',
+        description:
+          'Compite en una arena neón con autos propulsados por cohetes en partidos de fútbol 1v1 a 4v4 con bots o amigos.',
+        controls: 'WASD o flechas para conducir · Espacio/Shift para turbo y salto · Compatible con mando',
       },
       wordle: {
         title: 'Wordle',
@@ -1073,6 +1085,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Досліджуйте відкрите 3D-місто за кермом або пішки у міській екшен-пісочниці на Unity.',
         controls: 'WASD або стрілки — рух/керування · Миша — приціл · Пробіл — стрибок/гальма',
       },
+      'nitro-car': {
+        title: 'Nitro.car (Автофутбол)',
+        description:
+          'Мчіть на реактивних авто по неоновій арені у матчах автофутболу від 1v1 до 4v4 з ботами або друзями.',
+        controls: 'WASD або стрілки — керування · Пробіл/Shift — прискорення та удар · Підтримка геймпада',
+      },
       wordle: {
         title: 'Wordle (Слово)',
         description:
@@ -1349,6 +1367,11 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         title: 'GTA 模拟器',
         description: '在这款 Unity 打造的开放 3D 城市中驾驶车辆或自由探索街头动作沙盒。',
         controls: 'WASD 或方向键移动/驾驶 · 鼠标瞄准 · 空格跳跃/刹车',
+      },
+      'nitro-car': {
+        title: 'Nitro.car 火箭车球赛',
+        description: '驾驶喷射火箭赛车冲入霓虹球场，与电脑或好友展开 1v1 至 4v4 狂飙足球对决。',
+        controls: 'WASD 或方向键驾驶 · 空格/Shift 氮气加速与翻滚 · 支持手柄操作',
       },
       wordle: {
         title: 'Wordle 猜单词',
