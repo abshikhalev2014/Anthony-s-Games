@@ -31,7 +31,7 @@ export function ThemeModal({ currentTheme, t, onSelectTheme, onClose }: ThemeMod
       aria-labelledby="theme-modal-title"
     >
       <div
-        className="rounded-2xl w-full max-w-xl max-h-[calc(100dvh-1.5rem)] flex flex-col overflow-hidden border"
+        className="glass-modal rounded-2xl w-full max-w-xl max-h-[calc(100dvh-1.5rem)] flex flex-col overflow-hidden border"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',

@@ -36,7 +36,7 @@ export function GameStage({ game, t, onPrev, onNext }: GameStageProps) {
   return (
     <section
       aria-label="Active game stage"
-      className="rounded-2xl overflow-hidden border"
+      className="glass-surface rounded-2xl overflow-hidden border"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-strong)',

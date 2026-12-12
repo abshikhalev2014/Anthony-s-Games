@@ -48,7 +48,7 @@ export function CatalogJsonModal({ games, t, onClose }: CatalogJsonModalProps) {
       aria-labelledby="json-modal-title"
     >
       <div
-        className="rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border"
+        className="glass-modal rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden border"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',

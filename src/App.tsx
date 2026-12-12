@@ -1,21 +1,44 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Globe, Palette } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Crown, Globe, Palette, Settings } from 'lucide-react';
 import { CatalogJsonModal } from './components/CatalogJsonModal';
 import { GameCard } from './components/GameCard';
 import { GameStage } from './components/GameStage';
 import { HomeScreen } from './components/HomeScreen';
 import { LanguageModal } from './components/LanguageModal';
+import { PremiumModal } from './components/PremiumModal';
 import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { ThemeModal } from './components/ThemeModal';
 import { getLocalizedGame, TRANSLATIONS } from './i18n/translations';
-import type { GameCategory, GameEntry, GamesCatalog, SiteLanguage, SiteTheme } from './types/game';
+import type {
+  GameCategory,
+  GameEntry,
+  GamesCatalog,
+  SiteFont,
+  SiteLanguage,
+  SiteTheme,
+} from './types/game';
 
 const CUSTOM_GAMES_KEY = 'anthonys_games_custom_games';
 const RECENT_GAMES_KEY = 'anthonys_games_recent_ids';
 const THEME_STORAGE_KEY = 'anthonys_games_theme';
 const LANGUAGE_STORAGE_KEY = 'anthonys_games_language';
+const PREMIUM_UNLOCKED_KEY = 'anthonys_games_premium_unlocked';
+const FONT_STORAGE_KEY = 'anthonys_games_font';
+const LIQUID_GLASS_KEY = 'anthonys_games_liquid_glass';
 const VALID_THEMES: SiteTheme[] = ['cyberpunk', 'christmas', 'fall', 'summer', 'halloween'];
 const VALID_LANGUAGES: SiteLanguage[] = ['en', 'ru', 'es', 'uk', 'zh'];
+const VALID_FONTS: SiteFont[] = [
+  'theme-default',
+  'plus-jakarta',
+  'outfit',
+  'bricolage',
+  'playfair',
+  'fraunces',
+  'chakra',
+  'oswald',
+  'cinzel',
+  'jetbrains',
+];
 
 export default function App() {
   const [baseGames, setBaseGames] = useState<GameEntry[]>([]);
@@ -52,6 +75,29 @@ export default function App() {
     }
   });
 
+  const [premiumUnlocked, setPremiumUnlocked] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(PREMIUM_UNLOCKED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [font, setFont] = useState<SiteFont>(() => {
+    try {
+      const saved = localStorage.getItem(FONT_STORAGE_KEY) as SiteFont | null;
+      return saved && VALID_FONTS.includes(saved) ? saved : 'theme-default';
+    } catch {
+      return 'theme-default';
+    }
+  });
+  const [liquidGlass, setLiquidGlass] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(LIQUID_GLASS_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
@@ -63,8 +109,11 @@ export default function App() {
   const [showJsonModal, setShowJsonModal] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
 
   const catalogSectionRef = useRef<HTMLElement | null>(null);
+  const settingsMenuRef = useRef<HTMLDivElement | null>(null);
   const t = TRANSLATIONS[language];
 
   useEffect(() => {
@@ -77,6 +126,44 @@ export default function App() {
     document.documentElement.lang = t.htmlLang;
     document.title = t.pageTitle(t.themes[theme].label);
   }, [language, theme, t]);
+
+  useEffect(() => {
+    if (font === 'theme-default') {
+      document.documentElement.removeAttribute('data-font');
+    } else {
+      document.documentElement.setAttribute('data-font', font);
+    }
+    localStorage.setItem(FONT_STORAGE_KEY, font);
+  }, [font]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-liquid-glass', liquidGlass ? 'true' : 'false');
+    localStorage.setItem(LIQUID_GLASS_KEY, liquidGlass ? 'true' : 'false');
+  }, [liquidGlass]);
+
+  useEffect(() => {
+    localStorage.setItem(PREMIUM_UNLOCKED_KEY, premiumUnlocked ? 'true' : 'false');
+  }, [premiumUnlocked]);
+
+  useEffect(() => {
+    if (!showSettingsMenu) return;
+    function handleOutsideClick(e: MouseEvent) {
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(e.target as Node)) {
+        setShowSettingsMenu(false);
+      }
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setShowSettingsMenu(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showSettingsMenu]);
 
   useEffect(() => {
     let cancelled = false;
@@ -211,7 +298,7 @@ export default function App() {
       {theme === 'christmas' && <SnowfallOverlay />}
       {/* 3-Zone Top Bar */}
       <header
-        className="sticky top-0 z-30 backdrop-blur-md border-b"
+        className="glass-header sticky top-0 z-30 backdrop-blur-md border-b transition-colors"
         style={{
           backgroundColor: 'var(--bg-header)',
           borderColor: 'var(--border-subtle)',
@@ -272,34 +359,119 @@ export default function App() {
             </button>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            {/* Language button ALWAYS stays in English regardless of selected language */}
+          <div className="relative shrink-0" ref={settingsMenuRef}>
             <button
               type="button"
-              onClick={() => setShowLanguageModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                borderColor: 'var(--border-subtle)',
-              }}
-            >
-              <Globe className="w-3.5 h-3.5" style={{ color: 'var(--accent-text)' }} aria-hidden="true" />
-              <span>Language</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowThemeModal(true)}
+              onClick={() => setShowSettingsMenu((prev) => !prev)}
+              aria-expanded={showSettingsMenu}
+              aria-haspopup="menu"
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
               style={{
                 backgroundColor: 'var(--accent)',
                 color: 'var(--accent-ink)',
               }}
             >
-              <Palette className="w-3.5 h-3.5" aria-hidden="true" />
-              {t.nav.themeBtn}
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.nav.settingsBtn}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  showSettingsMenu ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
             </button>
+
+            {showSettingsMenu && (
+              <div
+                role="menu"
+                aria-label={t.nav.settingsBtn}
+                className="glass-modal absolute right-0 mt-2 w-56 rounded-xl border p-1.5 flex flex-col gap-1 z-40"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
+                  boxShadow: 'var(--surface-shadow)',
+                }}
+              >
+                {/* Language button ALWAYS stays in English regardless of selected language */}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowSettingsMenu(false);
+                    setShowLanguageModal(true);
+                  }}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-alt)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <Globe
+                      className="w-3.5 h-3.5 shrink-0"
+                      style={{ color: 'var(--accent-text)' }}
+                      aria-hidden="true"
+                    />
+                    <span>Language</span>
+                  </span>
+                  <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                    {language.toUpperCase()}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowSettingsMenu(false);
+                    setShowThemeModal(true);
+                  }}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-alt)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <Palette
+                      className="w-3.5 h-3.5 shrink-0"
+                      style={{ color: 'var(--accent-text)' }}
+                      aria-hidden="true"
+                    />
+                    <span>{t.nav.themeBtn}</span>
+                  </span>
+                  <span
+                    className="text-[11px] truncate max-w-[84px]"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {t.themes[theme].label}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowSettingsMenu(false);
+                    setShowPremiumModal(true);
+                  }}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-alt)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <Crown
+                      className="w-3.5 h-3.5 shrink-0"
+                      style={{ color: 'var(--accent-secondary)' }}
+                      aria-hidden="true"
+                    />
+                    <span>{t.nav.premiumBtn}</span>
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -330,7 +502,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleGoHome}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="glass-control inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   color: 'var(--text-primary)',
@@ -393,7 +565,7 @@ export default function App() {
       </main>
 
       <footer
-        className="border-t mt-8"
+        className="glass-footer border-t mt-8"
         style={{
           backgroundColor: 'var(--bg-surface-alt)',
           borderColor: 'var(--border-subtle)',
@@ -433,6 +605,20 @@ export default function App() {
           t={t}
           onSelectTheme={setTheme}
           onClose={() => setShowThemeModal(false)}
+        />
+      )}
+
+      {showPremiumModal && (
+        <PremiumModal
+          unlocked={premiumUnlocked}
+          currentFont={font}
+          liquidGlass={liquidGlass}
+          t={t}
+          onUnlock={() => setPremiumUnlocked(true)}
+          onLock={() => setPremiumUnlocked(false)}
+          onSelectFont={setFont}
+          onToggleLiquidGlass={() => setLiquidGlass((prev) => !prev)}
+          onClose={() => setShowPremiumModal(false)}
         />
       )}
     </div>

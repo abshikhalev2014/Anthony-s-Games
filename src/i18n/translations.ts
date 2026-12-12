@@ -20,6 +20,8 @@ export interface SiteTranslations {
     board: string;
     catalogJson: string;
     themeBtn: string;
+    premiumBtn: string;
+    settingsBtn: string;
   };
   categories: Record<GameCategory, string>;
   playersLabel: (players: string) => string;
@@ -95,6 +97,32 @@ export interface SiteTranslations {
     download: string;
     closeAria: string;
   };
+  premiumModal: {
+    unlockTitle: string;
+    unlockSubtitle: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    wrongPassword: string;
+    unlockBtn: string;
+    cancelBtn: string;
+    showPasswordAria: string;
+    hidePasswordAria: string;
+    menuTitle: string;
+    menuSubtitle: string;
+    fontTitle: string;
+    fontDesc: string;
+    fontDefaultName: string;
+    glassTitle: string;
+    glassDesc: string;
+    glassOn: string;
+    glassOff: string;
+    gamesTitle: string;
+    gamesDesc: string;
+    unlockGamesBtn: string;
+    comingSoon: string;
+    lockBtn: string;
+    done: string;
+  };
   themes: Record<SiteTheme, ThemeCopy>;
   games: Record<string, { title?: string; description: string; controls: string }>;
 }
@@ -111,6 +139,8 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       board: 'Board',
       catalogJson: 'Catalog JSON',
       themeBtn: 'Theme',
+      premiumBtn: 'Premium',
+      settingsBtn: 'Settings',
     },
     categories: {
       All: 'All',
@@ -195,6 +225,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       download: 'Download',
       closeAria: 'Close modal',
     },
+    premiumModal: {
+      unlockTitle: 'Unlock Premium',
+      unlockSubtitle: 'Enter the password to access Premium customization and features.',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'Enter password...',
+      wrongPassword: 'Incorrect password. Please try again.',
+      unlockBtn: 'Unlock',
+      cancelBtn: 'Cancel',
+      showPasswordAria: 'Show password',
+      hidePasswordAria: 'Hide password',
+      menuTitle: 'Premium Benefits',
+      menuSubtitle: 'Customize the entire site look and preview upcoming benefits.',
+      fontTitle: 'Change Website Font',
+      fontDesc: 'Apply a custom typeface across headings, menus, and game cards.',
+      fontDefaultName: 'Theme Default',
+      glassTitle: 'Liquid Glass',
+      glassDesc: 'Apple-inspired translucent frosted surfaces with refractive light edges.',
+      glassOn: 'On',
+      glassOff: 'Off',
+      gamesTitle: 'Premium Games',
+      gamesDesc: 'Exclusive bonus titles are currently in development.',
+      unlockGamesBtn: 'Unlock Premium Games',
+      comingSoon: 'Coming Soon',
+      lockBtn: 'Lock',
+      done: 'Done',
+    },
     themes: {
       cyberpunk: {
         label: 'Cyberpunk',
@@ -256,6 +312,8 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       board: 'Настольные',
       catalogJson: 'Каталог JSON',
       themeBtn: 'Тема',
+      premiumBtn: 'Премиум',
+      settingsBtn: 'Настройки',
     },
     categories: {
       All: 'Все',
@@ -340,6 +398,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       copied: 'Скопировано',
       download: 'Скачать',
       closeAria: 'Закрыть окно',
+    },
+    premiumModal: {
+      unlockTitle: 'Открыть Премиум',
+      unlockSubtitle: 'Введите пароль, чтобы открыть премиум-настройки и возможности.',
+      passwordLabel: 'Пароль',
+      passwordPlaceholder: 'Введите пароль...',
+      wrongPassword: 'Неверный пароль. Попробуйте ещё раз.',
+      unlockBtn: 'Разблокировать',
+      cancelBtn: 'Отмена',
+      showPasswordAria: 'Показать пароль',
+      hidePasswordAria: 'Скрыть пароль',
+      menuTitle: 'Премиум-меню',
+      menuSubtitle: 'Настройте внешний вид сайта и посмотрите будущие возможности.',
+      fontTitle: 'Изменить шрифт сайта',
+      fontDesc: 'Применяет выбранный шрифт ко всем заголовкам, меню и карточкам игр.',
+      fontDefaultName: 'Шрифт темы',
+      glassTitle: 'Liquid Glass (Жидкое стекло)',
+      glassDesc: 'Полупрозрачные поверхности со световым преломлением в стиле Apple.',
+      glassOn: 'Вкл',
+      glassOff: 'Выкл',
+      gamesTitle: 'Премиум-игры',
+      gamesDesc: 'Эксклюзивные бонусные игры сейчас в разработке.',
+      unlockGamesBtn: 'Открыть премиум-игры',
+      comingSoon: 'Скоро',
+      lockBtn: 'Заблокировать',
+      done: 'Готово',
     },
     themes: {
       cyberpunk: {
@@ -445,6 +529,8 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       board: 'Mesa',
       catalogJson: 'Catálogo JSON',
       themeBtn: 'Tema',
+      premiumBtn: 'Premium',
+      settingsBtn: 'Ajustes',
     },
     categories: {
       All: 'Todos',
@@ -529,6 +615,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       copied: 'Copiado',
       download: 'Descargar',
       closeAria: 'Cerrar ventana',
+    },
+    premiumModal: {
+      unlockTitle: 'Desbloquear Premium',
+      unlockSubtitle: 'Introduce la contraseña para abrir los beneficios y ajustes Premium.',
+      passwordLabel: 'Contraseña',
+      passwordPlaceholder: 'Introduce la contraseña...',
+      wrongPassword: 'Contraseña incorrecta. Inténtalo de nuevo.',
+      unlockBtn: 'Desbloquear',
+      cancelBtn: 'Cancelar',
+      showPasswordAria: 'Mostrar contraseña',
+      hidePasswordAria: 'Ocultar contraseña',
+      menuTitle: 'Beneficios Premium',
+      menuSubtitle: 'Personaliza el aspecto de todo el sitio y descubre próximas mejoras.',
+      fontTitle: 'Cambiar fuente del sitio',
+      fontDesc: 'Aplica una tipografía personalizada en títulos, menús y tarjetas de juegos.',
+      fontDefaultName: 'Fuente del tema',
+      glassTitle: 'Liquid Glass',
+      glassDesc: 'Superficies translúcidas con refracción de luz inspiradas en Apple.',
+      glassOn: 'Activado',
+      glassOff: 'Desactivado',
+      gamesTitle: 'Juegos Premium',
+      gamesDesc: 'Títulos exclusivos adicionales están en desarrollo.',
+      unlockGamesBtn: 'Desbloquear juegos premium',
+      comingSoon: 'Próximamente',
+      lockBtn: 'Bloquear',
+      done: 'Listo',
     },
     themes: {
       cyberpunk: {
@@ -634,6 +746,8 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       board: 'Настільні',
       catalogJson: 'Каталог JSON',
       themeBtn: 'Тема',
+      premiumBtn: 'Преміум',
+      settingsBtn: 'Налаштування',
     },
     categories: {
       All: 'Усі',
@@ -718,6 +832,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       copied: 'Скопійовано',
       download: 'Завантажити',
       closeAria: 'Закрити вікно',
+    },
+    premiumModal: {
+      unlockTitle: 'Відкрити Преміум',
+      unlockSubtitle: 'Введіть пароль, щоб отримати доступ до преміум-налаштувань.',
+      passwordLabel: 'Пароль',
+      passwordPlaceholder: 'Введіть пароль...',
+      wrongPassword: 'Неправильний пароль. Спробуйте ще раз.',
+      unlockBtn: 'Розблокувати',
+      cancelBtn: 'Скасувати',
+      showPasswordAria: 'Показати пароль',
+      hidePasswordAria: 'Приховати пароль',
+      menuTitle: 'Преміум-переваги',
+      menuSubtitle: 'Налаштуйте вигляд усього сайту та перегляньте майбутні можливості.',
+      fontTitle: 'Змінити шрифт сайту',
+      fontDesc: 'Застосовує обраний шрифт до всіх заголовків, меню та карток ігор.',
+      fontDefaultName: 'Шрифт теми',
+      glassTitle: 'Liquid Glass (Рідке скло)',
+      glassDesc: 'Напівпрозорі поверхні зі світловим заломленням у стилі Apple.',
+      glassOn: 'Увімк.',
+      glassOff: 'Вимк.',
+      gamesTitle: 'Преміум-ігри',
+      gamesDesc: 'Ексклюзивні бонусні ігри зараз у розробці.',
+      unlockGamesBtn: 'Розблокувати преміум-ігри',
+      comingSoon: 'Незабаром',
+      lockBtn: 'Заблокувати',
+      done: 'Готово',
     },
     themes: {
       cyberpunk: {
@@ -823,6 +963,8 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       board: '棋牌',
       catalogJson: 'JSON 目录',
       themeBtn: '主题',
+      premiumBtn: '高级版',
+      settingsBtn: '设置',
     },
     categories: {
       All: '全部',
@@ -905,6 +1047,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       copied: '已复制',
       download: '下载',
       closeAria: '关闭窗口',
+    },
+    premiumModal: {
+      unlockTitle: '解锁高级版',
+      unlockSubtitle: '请输入密码以开启高级版个性化选项与功能。',
+      passwordLabel: '密码',
+      passwordPlaceholder: '请输入密码...',
+      wrongPassword: '密码不正确，请重试。',
+      unlockBtn: '解锁',
+      cancelBtn: '取消',
+      showPasswordAria: '显示密码',
+      hidePasswordAria: '隐藏密码',
+      menuTitle: '高级版特权',
+      menuSubtitle: '自定义全站字体与外观，并查看即将推出的内容。',
+      fontTitle: '更改网站字体',
+      fontDesc: '为全站标题、菜单和游戏卡片更换专属字体。',
+      fontDefaultName: '跟随主题默认',
+      glassTitle: '液态玻璃 (Liquid Glass)',
+      glassDesc: '类似 Apple 的半透明磨砂玻璃与折射高光质感。',
+      glassOn: '已开启',
+      glassOff: '已关闭',
+      gamesTitle: '高级游戏',
+      gamesDesc: '更多专属精品游戏正在开发中。',
+      unlockGamesBtn: '解锁高级游戏',
+      comingSoon: '即将推出',
+      lockBtn: '重新锁定',
+      done: '完成',
     },
     themes: {
       cyberpunk: {

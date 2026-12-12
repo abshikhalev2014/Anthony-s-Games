@@ -20,7 +20,7 @@ export function GameCard({
 
   return (
     <article
-      className="group flex flex-col rounded-xl border transition-all duration-150 overflow-hidden"
+      className="glass-surface group flex flex-col rounded-xl border transition-all duration-150 overflow-hidden"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: isActive ? 'var(--accent)' : 'var(--border-subtle)',

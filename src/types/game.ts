@@ -4,6 +4,18 @@ export type SiteTheme = 'cyberpunk' | 'christmas' | 'fall' | 'summer' | 'hallowe
 
 export type SiteLanguage = 'en' | 'ru' | 'es' | 'uk' | 'zh';
 
+export type SiteFont =
+  | 'theme-default'
+  | 'plus-jakarta'
+  | 'outfit'
+  | 'bricolage'
+  | 'playfair'
+  | 'fraunces'
+  | 'chakra'
+  | 'oswald'
+  | 'cinzel'
+  | 'jetbrains';
+
 export interface GameEntry {
   id: string;
   title: string;

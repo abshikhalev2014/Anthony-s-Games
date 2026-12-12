@@ -53,7 +53,7 @@ export function HomeScreen({
       {/* Hero Section */}
       <section
         aria-label="Welcome and featured game"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch rounded-2xl p-6 md:p-8 border"
+        className="glass-surface grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch rounded-2xl p-6 md:p-8 border"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',
@@ -95,7 +95,7 @@ export function HomeScreen({
               <button
                 type="button"
                 onClick={scrollToLibrary}
-                className="inline-flex items-center gap-1.5 px-5 py-3 text-sm font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="glass-control inline-flex items-center gap-1.5 px-5 py-3 text-sm font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 style={{
                   backgroundColor: 'var(--bg-surface-alt)',
                   color: 'var(--text-primary)',
@@ -217,7 +217,7 @@ export function HomeScreen({
                 key={game.id}
                 type="button"
                 onClick={() => onPlayGame(game)}
-                className="flex items-center gap-4 p-3 rounded-xl border text-left transition-colors cursor-pointer"
+                className="glass-surface flex items-center gap-4 p-3 rounded-xl border text-left transition-colors cursor-pointer"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
@@ -270,7 +270,7 @@ export function HomeScreen({
 
           <div className="flex flex-wrap items-center gap-3">
             <div
-              className="flex items-center gap-1 p-1 border rounded-lg"
+              className="glass-control flex items-center gap-1 p-1 border rounded-lg"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-subtle)',
@@ -320,7 +320,7 @@ export function HomeScreen({
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={t.library.searchPlaceholder}
                 aria-label={t.library.searchAria}
-                className="pl-9 pr-3 py-2 text-xs border rounded-lg w-48 focus:outline-none focus:ring-2"
+                className="glass-control pl-9 pr-3 py-2 text-xs border rounded-lg w-48 focus:outline-none focus:ring-2"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
                   color: 'var(--text-primary)',
