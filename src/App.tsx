@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { ArrowLeft, Music, Settings } from 'lucide-react';
 import { AboutDevScreen } from './components/AboutDevScreen';
 import { AboutPremiumModal } from './components/AboutPremiumModal';
 import { AnthonyAIChat } from './components/AnthonyAIChat';
+import { ChiptunePlayer } from './components/ChiptunePlayer';
 import { DailyWheelModal, type WalletState } from './components/DailyWheelModal';
 import { GameCard } from './components/GameCard';
 import { GameStage } from './components/GameStage';
@@ -31,6 +32,7 @@ const PREMIUM_GAMES_UNLOCKED_KEY = 'anthonys_games_premium_games_unlocked';
 const FONT_STORAGE_KEY = 'anthonys_games_font';
 const LIQUID_GLASS_KEY = 'anthonys_games_liquid_glass';
 const WALLET_STORAGE_KEY = 'anthonys_games_wallet';
+const MUSIC_PLAYER_VISIBLE_KEY = 'anthonys_games_chiptune_visible';
 
 function getLocalDateKey(date = new Date()): string {
   const y = date.getFullYear();
@@ -149,6 +151,15 @@ export default function App() {
   const [showAboutPremiumModal, setShowAboutPremiumModal] = useState(false);
   const [showDailyWheelModal, setShowDailyWheelModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showMusicPlayer, setShowMusicPlayer] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(MUSIC_PLAYER_VISIBLE_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
+  const [musicPlaying, setMusicPlaying] = useState(false);
 
   const catalogSectionRef = useRef<HTMLElement | null>(null);
   const t = TRANSLATIONS[language];
@@ -189,6 +200,14 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(wallet));
   }, [wallet]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MUSIC_PLAYER_VISIBLE_KEY, showMusicPlayer ? 'true' : 'false');
+    } catch {
+      // Ignore storage error
+    }
+  }, [showMusicPlayer]);
 
   const todayDateKey = getLocalDateKey();
   const canSpinToday = wallet.lastSpinDate !== todayDateKey;
@@ -448,18 +467,37 @@ export default function App() {
             </button>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setShowSettingsModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-ink)',
-            }}
-          >
-            <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{t.nav.settingsBtn}</span>
-          </button>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowMusicPlayer((prev) => !prev)}
+              aria-pressed={showMusicPlayer}
+              aria-label={showMusicPlayer ? t.musicPlayer.hideAria : t.musicPlayer.showAria}
+              title={showMusicPlayer ? t.musicPlayer.hideAria : t.musicPlayer.showAria}
+              className="glass-control inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                backgroundColor: showMusicPlayer ? 'var(--bg-surface-alt)' : 'var(--bg-surface)',
+                color: showMusicPlayer || musicPlaying ? 'var(--accent-text)' : 'var(--text-secondary)',
+                borderColor: showMusicPlayer || musicPlaying ? 'var(--accent)' : 'var(--border-subtle)',
+              }}
+            >
+              <Music className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.musicPlayer.headerBtn}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSettingsModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-ink)',
+              }}
+            >
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.nav.settingsBtn}</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -649,6 +687,13 @@ export default function App() {
           onClose={() => setShowSettingsModal(false)}
         />
       )}
+
+      <ChiptunePlayer
+        t={t}
+        visible={showMusicPlayer}
+        onHide={() => setShowMusicPlayer(false)}
+        onPlayingChange={setMusicPlaying}
+      />
 
       <AnthonyAIChat
         t={t}

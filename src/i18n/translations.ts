@@ -119,6 +119,24 @@ export interface SiteTranslations {
     locked: string;
     done: string;
   };
+  musicPlayer: {
+    title: string;
+    subtitle: string;
+    playingState: string;
+    pausedState: string;
+    playAria: string;
+    pauseAria: string;
+    prevAria: string;
+    nextAria: string;
+    expandAria: string;
+    collapseAria: string;
+    muteAria: string;
+    unmuteAria: string;
+    volumeAria: string;
+    headerBtn: string;
+    hideAria: string;
+    showAria: string;
+  };
   jsonModal: {
     title: string;
     subtitle: string;
@@ -321,6 +339,24 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       unlocked: 'Unlocked',
       locked: 'Locked',
       done: 'Done',
+    },
+    musicPlayer: {
+      title: '8-Bit Synth Radio',
+      subtitle: 'Cyberpunk Chiptune Deck',
+      playingState: '8-Bit Playing',
+      pausedState: 'Music Off',
+      playAria: 'Play chiptune music',
+      pauseAria: 'Pause chiptune music',
+      prevAria: 'Previous track',
+      nextAria: 'Next track',
+      expandAria: 'Open track list and volume',
+      collapseAria: 'Close track list',
+      muteAria: 'Mute music',
+      unmuteAria: 'Unmute music',
+      volumeAria: 'Music volume',
+      headerBtn: 'Music',
+      hideAria: 'Hide music bar',
+      showAria: 'Show music bar',
     },
     jsonModal: {
       title: 'games.json Catalog',
@@ -574,6 +610,24 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       unlocked: 'Открыто',
       locked: 'Закрыто',
       done: 'Готово',
+    },
+    musicPlayer: {
+      title: '8-битное радио',
+      subtitle: 'Киберпанк-чиптюн',
+      playingState: '8-бит играет',
+      pausedState: 'Музыка выкл.',
+      playAria: 'Включить музыку',
+      pauseAria: 'Пауза',
+      prevAria: 'Предыдущий трек',
+      nextAria: 'Следующий трек',
+      expandAria: 'Список треков и громкость',
+      collapseAria: 'Свернуть плеер',
+      muteAria: 'Выключить звук',
+      unmuteAria: 'Включить звук',
+      volumeAria: 'Громкость музыки',
+      headerBtn: 'Музыка',
+      hideAria: 'Скрыть панель музыки',
+      showAria: 'Показать панель музыки',
     },
     jsonModal: {
       title: 'Каталог games.json',
@@ -1085,6 +1139,24 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       unlocked: 'Activo',
       locked: 'Bloqueado',
       done: 'Listo',
+    },
+    musicPlayer: {
+      title: 'Radio Chiptune 8-Bit',
+      subtitle: 'Pistas Cyberpunk Sintetizadas',
+      playingState: 'Sonando 8-Bit',
+      pausedState: 'Música apagada',
+      playAria: 'Reproducir música chiptune',
+      pauseAria: 'Pausar música',
+      prevAria: 'Pista anterior',
+      nextAria: 'Siguiente pista',
+      expandAria: 'Abrir pistas y volumen',
+      collapseAria: 'Cerrar reproductor',
+      muteAria: 'Silenciar música',
+      unmuteAria: 'Activar sonido',
+      volumeAria: 'Volumen de música',
+      headerBtn: 'Música',
+      hideAria: 'Ocultar barra de música',
+      showAria: 'Mostrar barra de música',
     },
     jsonModal: {
       title: 'Catálogo games.json',
@@ -1598,6 +1670,24 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       locked: 'Закрито',
       done: 'Готово',
     },
+    musicPlayer: {
+      title: '8-бітне радіо',
+      subtitle: 'Кіберпанк-чіптюн',
+      playingState: '8-біт грає',
+      pausedState: 'Музика вимк.',
+      playAria: 'Увімкнути музику',
+      pauseAria: 'Пауза',
+      prevAria: 'Попередній трек',
+      nextAria: 'Наступний трек',
+      expandAria: 'Список треків і гучність',
+      collapseAria: 'Згорнути плеєр',
+      muteAria: 'Вимкнути звук',
+      unmuteAria: 'Увімкнути звук',
+      volumeAria: 'Гучність музики',
+      headerBtn: 'Музика',
+      hideAria: 'Сховати панель музики',
+      showAria: 'Показати панель музики',
+    },
     jsonModal: {
       title: 'Каталог games.json',
       subtitle: 'Кожна гра збережена зі своїм HTML iframe у форматі JSON.',
@@ -2105,6 +2195,24 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       unlocked: '已解锁',
       locked: '未解锁',
       done: '完成',
+    },
+    musicPlayer: {
+      title: '8-Bit 芯片音乐台',
+      subtitle: '赛博朋克电子音轨',
+      playingState: '8-Bit 播放中',
+      pausedState: '音乐已关闭',
+      playAria: '播放芯片音乐',
+      pauseAria: '暂停音乐',
+      prevAria: '上一首',
+      nextAria: '下一首',
+      expandAria: '打开曲目列表与音量',
+      collapseAria: '收起播放器',
+      muteAria: '静音',
+      unmuteAria: '取消静音',
+      volumeAria: '音量大小',
+      headerBtn: '音乐',
+      hideAria: '隐藏音乐栏',
+      showAria: '显示音乐栏',
     },
     jsonModal: {
       title: 'games.json 目录',
