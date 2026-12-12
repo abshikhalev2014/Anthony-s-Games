@@ -1,22 +1,42 @@
-import { useRef, useState } from 'react';
-import { Maximize2, Minimize2, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Lightbulb, Maximize2, Minimize2, RotateCcw, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/translations';
-import type { GameEntry } from '../types/game';
+import type { GameEntry, SiteLanguage } from '../types/game';
 import { parseIframeFromJson } from '../utils/iframeParser';
 
 interface GameStageProps {
   game: GameEntry;
   t: SiteTranslations;
+  language: SiteLanguage;
+  hintTokens: number;
   onPrev: () => void;
   onNext: () => void;
+  onConsumeHintToken: () => boolean;
+  onOpenDailyWheel: () => void;
 }
 
-export function GameStage({ game, t, onPrev, onNext }: GameStageProps) {
+export function GameStage({
+  game,
+  t,
+  language,
+  hintTokens,
+  onPrev,
+  onNext,
+  onConsumeHintToken,
+  onOpenDailyWheel,
+}: GameStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [hintText, setHintText] = useState('');
+  const [hintLoading, setHintLoading] = useState(false);
 
   const parsed = parseIframeFromJson(game.iframe, game.title);
+
+  useEffect(() => {
+    setHintText('');
+    setHintLoading(false);
+  }, [game.id]);
 
   async function toggleFullscreen() {
     if (!stageRef.current) return;
@@ -30,6 +50,48 @@ export function GameStage({ game, t, onPrev, onNext }: GameStageProps) {
       }
     } catch {
       // Fullscreen unavailable in restricted iframe preview
+    }
+  }
+
+  async function handleRequestHint() {
+    if (hintLoading) return;
+    if (hintTokens <= 0) {
+      onOpenDailyWheel();
+      return;
+    }
+
+    setHintLoading(true);
+    setHintText('');
+    try {
+      const res = await fetch('/api/anthony-ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: 'user',
+              text: `Give me 1 short, practical pro strategy hint for "${game.title}" in 2 sentences max.`,
+            },
+          ],
+          language,
+          activeGame: {
+            title: game.title,
+            category: game.category,
+            controls: game.controls,
+          },
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { reply?: string; error?: string };
+      if (!res.ok || !data.reply) {
+        throw new Error(data.error || t.stage.hintUnavailable);
+      }
+      if (onConsumeHintToken()) {
+        setHintText(data.reply);
+      }
+    } catch {
+      setHintText(game.controls);
+    } finally {
+      setHintLoading(false);
     }
   }
 
@@ -58,7 +120,7 @@ export function GameStage({ game, t, onPrev, onNext }: GameStageProps) {
           </h1>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onPrev}
@@ -86,6 +148,20 @@ export function GameStage({ game, t, onPrev, onNext }: GameStageProps) {
           >
             {t.stage.next}
             <ChevronRight className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleRequestHint()}
+            disabled={hintLoading}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums disabled:opacity-60"
+            style={{
+              backgroundColor: 'var(--bg-surface-alt)',
+              color: hintTokens > 0 ? 'var(--accent-secondary)' : 'var(--text-muted)',
+              borderColor: hintTokens > 0 ? 'var(--border-strong)' : 'var(--border-subtle)',
+            }}
+          >
+            <Lightbulb className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{hintLoading ? '...' : t.dailyWheel.stageHintBtn(hintTokens)}</span>
           </button>
           <button
             type="button"
@@ -123,6 +199,31 @@ export function GameStage({ game, t, onPrev, onNext }: GameStageProps) {
           </button>
         </div>
       </div>
+
+      {hintText && (
+        <div
+          className="px-5 py-2.5 border-b flex items-center justify-between gap-3 text-xs"
+          style={{
+            backgroundColor: 'var(--bg-surface-alt)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <p className="flex items-start gap-2">
+            <Lightbulb className="w-3.5 h-3.5 mt-0.5 shrink-0" style={{ color: 'var(--accent-secondary)' }} aria-hidden="true" />
+            <span>{hintText}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setHintText('')}
+            aria-label={t.jsonModal.closeAria}
+            className="p-1 rounded-md cursor-pointer shrink-0"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       <div
         ref={stageRef}

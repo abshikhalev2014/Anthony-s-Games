@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, Crown, Globe, Palette, Settings } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Crown, Disc3, Globe, Palette, Settings } from 'lucide-react';
 import { AboutDevScreen } from './components/AboutDevScreen';
 import { AnthonyAIChat } from './components/AnthonyAIChat';
+import { DailyWheelModal, type WalletState } from './components/DailyWheelModal';
 import { GameCard } from './components/GameCard';
 import { GameStage } from './components/GameStage';
 import { HomeScreen } from './components/HomeScreen';
@@ -27,6 +28,23 @@ const PREMIUM_UNLOCKED_KEY = 'anthonys_games_premium_unlocked';
 const PREMIUM_GAMES_UNLOCKED_KEY = 'anthonys_games_premium_games_unlocked';
 const FONT_STORAGE_KEY = 'anthonys_games_font';
 const LIQUID_GLASS_KEY = 'anthonys_games_liquid_glass';
+const WALLET_STORAGE_KEY = 'anthonys_games_wallet';
+
+function getLocalDateKey(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+const DEFAULT_WALLET: WalletState = {
+  chips: 0,
+  hintTokens: 1,
+  lastSpinDate: '',
+  streak: 0,
+  lastRewardType: null,
+  lastRewardAmount: 0,
+};
 const VALID_THEMES: SiteTheme[] = ['cyberpunk', 'christmas', 'fall', 'summer', 'halloween'];
 const VALID_LANGUAGES: SiteLanguage[] = ['en', 'ru', 'es', 'uk', 'zh'];
 const VALID_FONTS: SiteFont[] = [
@@ -106,6 +124,14 @@ export default function App() {
       return false;
     }
   });
+  const [wallet, setWallet] = useState<WalletState>(() => {
+    try {
+      const saved = localStorage.getItem(WALLET_STORAGE_KEY);
+      return saved ? { ...DEFAULT_WALLET, ...(JSON.parse(saved) as Partial<WalletState>) } : DEFAULT_WALLET;
+    } catch {
+      return DEFAULT_WALLET;
+    }
+  });
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -118,6 +144,7 @@ export default function App() {
   const [showThemeModal, setShowThemeModal] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [showDailyWheelModal, setShowDailyWheelModal] = useState(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
 
   const catalogSectionRef = useRef<HTMLElement | null>(null);
@@ -156,6 +183,13 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(PREMIUM_GAMES_UNLOCKED_KEY, premiumGamesUnlocked ? 'true' : 'false');
   }, [premiumGamesUnlocked]);
+
+  useEffect(() => {
+    localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(wallet));
+  }, [wallet]);
+
+  const todayDateKey = getLocalDateKey();
+  const canSpinToday = wallet.lastSpinDate !== todayDateKey;
 
   const canPlayPremium = premiumUnlocked && premiumGamesUnlocked;
 
@@ -308,6 +342,46 @@ export default function App() {
     const nextGame = playableGames[nextIdx];
     setActiveId(nextGame.id);
     recordRecent(nextGame.id);
+  }
+
+  function handleGrantReward(type: 'chips' | 'hints', amount: number) {
+    const today = getLocalDateKey();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayKey = getLocalDateKey(yesterday);
+
+    setWallet((prev) => {
+      if (prev.lastSpinDate === today) return prev;
+      const nextStreak = prev.lastSpinDate === yesterdayKey ? prev.streak + 1 : 1;
+      return {
+        chips: prev.chips + (type === 'chips' ? amount : 0),
+        hintTokens: prev.hintTokens + (type === 'hints' ? amount : 0),
+        lastSpinDate: today,
+        streak: nextStreak,
+        lastRewardType: type,
+        lastRewardAmount: amount,
+      };
+    });
+  }
+
+  function handleExchangeChips() {
+    setWallet((prev) => {
+      if (prev.chips < 100) return prev;
+      return {
+        ...prev,
+        chips: prev.chips - 100,
+        hintTokens: prev.hintTokens + 1,
+      };
+    });
+  }
+
+  function handleConsumeHintToken(): boolean {
+    if (wallet.hintTokens <= 0) return false;
+    setWallet((prev) => ({
+      ...prev,
+      hintTokens: Math.max(0, prev.hintTokens - 1),
+    }));
+    return true;
   }
 
   function handleNavCategory(nextCat: GameCategory) {
@@ -486,6 +560,35 @@ export default function App() {
                   role="menuitem"
                   onClick={() => {
                     setShowSettingsMenu(false);
+                    setShowDailyWheelModal(true);
+                  }}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
+                  style={{
+                    backgroundColor: 'var(--bg-surface-alt)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <Disc3
+                      className="w-3.5 h-3.5 shrink-0"
+                      style={{ color: 'var(--accent-text)' }}
+                      aria-hidden="true"
+                    />
+                    <span>{t.dailyWheel.menuBtn}</span>
+                  </span>
+                  <span
+                    className="text-[11px] font-semibold"
+                    style={{ color: canSpinToday ? 'var(--accent-text)' : 'var(--text-muted)' }}
+                  >
+                    {canSpinToday ? t.dailyWheel.readyShort : `${wallet.chips}`}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShowSettingsMenu(false);
                     setShowPremiumModal(true);
                   }}
                   className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
@@ -522,11 +625,14 @@ export default function App() {
             search={search}
             hasCustomGames={customGames.length > 0}
             canPlayPremium={canPlayPremium}
+            wallet={wallet}
+            canSpinToday={canSpinToday}
             loading={loading}
             loadError={loadError}
             onSelectCategory={setCategory}
             onSearchChange={setSearch}
             onPlayGame={handlePlayGame}
+            onOpenDailyWheel={() => setShowDailyWheelModal(true)}
             catalogRef={catalogSectionRef}
           />
         ) : view === 'about' ? (
@@ -553,8 +659,12 @@ export default function App() {
               <GameStage
                 game={activeGame}
                 t={t}
+                language={language}
+                hintTokens={wallet.hintTokens}
                 onPrev={() => handleStepGame(-1)}
                 onNext={() => handleStepGame(1)}
+                onConsumeHintToken={handleConsumeHintToken}
+                onOpenDailyWheel={() => setShowDailyWheelModal(true)}
               />
             )}
 
@@ -651,6 +761,17 @@ export default function App() {
           onSelectFont={setFont}
           onToggleLiquidGlass={() => setLiquidGlass((prev) => !prev)}
           onClose={() => setShowPremiumModal(false)}
+        />
+      )}
+
+      {showDailyWheelModal && (
+        <DailyWheelModal
+          wallet={wallet}
+          canSpinToday={canSpinToday}
+          t={t}
+          onGrantReward={handleGrantReward}
+          onExchangeChips={handleExchangeChips}
+          onClose={() => setShowDailyWheelModal(false)}
         />
       )}
 

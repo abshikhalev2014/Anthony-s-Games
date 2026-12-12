@@ -81,6 +81,7 @@ export interface SiteTranslations {
     controlsLabel: string;
     invalidTitle: string;
     invalidDesc: string;
+    hintUnavailable: string;
   };
   footer: {
     summary: (themeLabel: string, count: number) => string;
@@ -152,6 +153,29 @@ export interface SiteTranslations {
     closeAria: string;
     thinking: string;
     errorFallback: string;
+  };
+  dailyWheel: {
+    heroBtn: string;
+    menuBtn: string;
+    readyShort: string;
+    walletSummary: (chips: number, hints: number, canSpin: boolean) => string;
+    title: string;
+    subtitle: string;
+    chipsLabel: string;
+    hintsLabel: string;
+    streakLabel: string;
+    streakDays: (days: number) => string;
+    sliceChips: string;
+    sliceHints: string;
+    spinShort: string;
+    spinBtn: string;
+    spinningBtn: string;
+    wonChips: (amount: number) => string;
+    wonHints: (amount: number) => string;
+    nextSpinIn: (countdown: string) => string;
+    exchangeBtn: string;
+    stageHintBtn: (count: number) => string;
+    done: string;
   };
   themes: Record<SiteTheme, ThemeCopy>;
   games: Record<string, { title?: string; description: string; controls: string }>;
@@ -239,6 +263,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       controlsLabel: 'Controls:',
       invalidTitle: 'Invalid game source',
       invalidDesc: 'This game entry does not use a valid path or URL.',
+      hintUnavailable: 'Hint unavailable right now.',
     },
     footer: {
       summary: (themeLabel, count) =>
@@ -312,6 +337,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       closeAria: 'Close Anthony AI',
       thinking: 'Anthony AI is thinking...',
       errorFallback: 'Could not reach Anthony AI right now.',
+    },
+    dailyWheel: {
+      heroBtn: 'Daily Wheel',
+      menuBtn: 'Daily Wheel',
+      readyShort: 'Ready',
+      walletSummary: (chips, hints, canSpin) =>
+        `${chips} Chips · ${hints} Hint Tokens · ${canSpin ? 'Daily spin ready' : 'Next spin tomorrow'}`,
+      title: 'Daily Reward Wheel',
+      subtitle:
+        'Spin once per day to collect Bonus Chips or Hint Tokens. Come back daily to grow your streak!',
+      chipsLabel: 'Bonus Chips',
+      hintsLabel: 'Hint Tokens',
+      streakLabel: 'Streak',
+      streakDays: (days) => (days === 1 ? '1 day' : `${days} days`),
+      sliceChips: 'CHIPS',
+      sliceHints: 'TOKENS',
+      spinShort: 'SPIN',
+      spinBtn: 'Spin Daily Wheel',
+      spinningBtn: 'Spinning...',
+      wonChips: (amount) => `You won +${amount} Bonus Chips!`,
+      wonHints: (amount) =>
+        amount === 1 ? 'You won +1 Hint Token!' : `You won +${amount} Hint Tokens!`,
+      nextSpinIn: (countdown) => `Next daily spin unlocks in ${countdown}`,
+      exchangeBtn: 'Trade 100 Chips for +1 Hint Token',
+      stageHintBtn: (count) => (count > 0 ? `Hint (${count})` : 'Get Hints'),
+      done: 'Done',
     },
     themes: {
       cyberpunk: {
@@ -445,6 +496,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       controlsLabel: 'Управление:',
       invalidTitle: 'Неверный источник игры',
       invalidDesc: 'Проверьте путь или ссылку на игру.',
+      hintUnavailable: 'Подсказка сейчас недоступна.',
     },
     footer: {
       summary: (themeLabel, count) =>
@@ -518,6 +570,31 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       closeAria: 'Закрыть Anthony AI',
       thinking: 'Anthony AI думает...',
       errorFallback: 'Не удалось получить ответ от Anthony AI.',
+    },
+    dailyWheel: {
+      heroBtn: 'Колесо дня',
+      menuBtn: 'Колесо дня',
+      readyShort: 'Готово',
+      walletSummary: (chips, hints, canSpin) =>
+        `${chips} фишек · ${hints} подсказок · ${canSpin ? 'Вращение доступно' : 'Следующее завтра'}`,
+      title: 'Ежедневное колесо наград',
+      subtitle:
+        'Крутите колесо раз в день, чтобы получать бонусные фишки или жетоны подсказок. Заходите каждый день!',
+      chipsLabel: 'Фишки',
+      hintsLabel: 'Подсказки',
+      streakLabel: 'Серия',
+      streakDays: (days) => `${days} дн.`,
+      sliceChips: 'ФИШКИ',
+      sliceHints: 'ЖЕТОНЫ',
+      spinShort: 'КРУТИТЬ',
+      spinBtn: 'Крутить колесо',
+      spinningBtn: 'Вращается...',
+      wonChips: (amount) => `Вы выиграли +${amount} бонусных фишек!`,
+      wonHints: (amount) => `Вы выиграли +${amount} жетон(а) подсказок!`,
+      nextSpinIn: (countdown) => `Следующее вращение через ${countdown}`,
+      exchangeBtn: 'Обменять 100 фишек на +1 подсказку',
+      stageHintBtn: (count) => (count > 0 ? `Подсказка (${count})` : 'Жетоны'),
+      done: 'Готово',
     },
     themes: {
       cyberpunk: {
@@ -910,6 +987,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       controlsLabel: 'Controles:',
       invalidTitle: 'Fuente de juego no válida',
       invalidDesc: 'La entrada del juego no utiliza una ruta o URL válida.',
+      hintUnavailable: 'Pista no disponible ahora.',
     },
     footer: {
       summary: (themeLabel, count) =>
@@ -983,6 +1061,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       closeAria: 'Cerrar Anthony AI',
       thinking: 'Anthony AI está pensando...',
       errorFallback: 'No se pudo conectar con Anthony AI ahora.',
+    },
+    dailyWheel: {
+      heroBtn: 'Ruleta Diaria',
+      menuBtn: 'Ruleta Diaria',
+      readyShort: 'Lista',
+      walletSummary: (chips, hints, canSpin) =>
+        `${chips} Fichas · ${hints} Pistas · ${canSpin ? 'Giro diario disponible' : 'Vuelve mañana'}`,
+      title: 'Ruleta de Recompensa Diaria',
+      subtitle:
+        'Gira una vez al día para ganar Fichas Extra o Fichas de Pista. ¡Vuelve cada día para mantener tu racha!',
+      chipsLabel: 'Fichas Extra',
+      hintsLabel: 'Fichas de Pista',
+      streakLabel: 'Racha',
+      streakDays: (days) => (days === 1 ? '1 día' : `${days} días`),
+      sliceChips: 'FICHAS',
+      sliceHints: 'PISTAS',
+      spinShort: 'GIRAR',
+      spinBtn: 'Girar Ruleta Diaria',
+      spinningBtn: 'Girando...',
+      wonChips: (amount) => `¡Ganaste +${amount} Fichas Extra!`,
+      wonHints: (amount) =>
+        amount === 1 ? '¡Ganaste +1 Ficha de Pista!' : `¡Ganaste +${amount} Fichas de Pista!`,
+      nextSpinIn: (countdown) => `Próximo giro diario en ${countdown}`,
+      exchangeBtn: 'Cambiar 100 Fichas por +1 Pista',
+      stageHintBtn: (count) => (count > 0 ? `Pista (${count})` : 'Conseguir Pistas'),
+      done: 'Listo',
     },
     themes: {
       cyberpunk: {
@@ -1375,6 +1479,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       controlsLabel: 'Керування:',
       invalidTitle: 'Некоректне джерело гри',
       invalidDesc: 'Перевірте, чи шлях або посилання на гру коректні.',
+      hintUnavailable: 'Підказка зараз недоступна.',
     },
     footer: {
       summary: (themeLabel, count) =>
@@ -1448,6 +1553,31 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       closeAria: 'Закрити Anthony AI',
       thinking: 'Anthony AI думає...',
       errorFallback: 'Зараз не вдалося з’єднатися з Anthony AI.',
+    },
+    dailyWheel: {
+      heroBtn: 'Колесо дня',
+      menuBtn: 'Колесо дня',
+      readyShort: 'Готово',
+      walletSummary: (chips, hints, canSpin) =>
+        `${chips} фішок · ${hints} підказок · ${canSpin ? 'Обертання доступне' : 'Наступне завтра'}`,
+      title: 'Щоденне колесо нагород',
+      subtitle:
+        'Обертайте раз на день, щоб отримати бонусні фішки або жетони підказок. Заходьте щодня!',
+      chipsLabel: 'Фішки',
+      hintsLabel: 'Підказки',
+      streakLabel: 'Серія',
+      streakDays: (days) => `${days} дн.`,
+      sliceChips: 'ФІШКИ',
+      sliceHints: 'ЖЕТОНИ',
+      spinShort: 'КРУТИТИ',
+      spinBtn: 'Крутити колесо',
+      spinningBtn: 'Обертається...',
+      wonChips: (amount) => `Ви виграли +${amount} бонусних фішок!`,
+      wonHints: (amount) => `Ви виграли +${amount} жетон(и) підказок!`,
+      nextSpinIn: (countdown) => `Наступне обертання через ${countdown}`,
+      exchangeBtn: 'Обміняти 100 фішок на +1 підказку',
+      stageHintBtn: (count) => (count > 0 ? `Підказка (${count})` : 'Жетони'),
+      done: 'Готово',
     },
     themes: {
       cyberpunk: {
@@ -1837,6 +1967,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       controlsLabel: '操作说明：',
       invalidTitle: '无效的游戏来源',
       invalidDesc: '请检查该游戏条目的路径或网址是否有效。',
+      hintUnavailable: '暂时无法获取提示。',
     },
     footer: {
       summary: (themeLabel, count) =>
@@ -1909,6 +2040,30 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       closeAria: '关闭 Anthony AI',
       thinking: 'Anthony AI 正在思考...',
       errorFallback: '暂时无法连接 Anthony AI。',
+    },
+    dailyWheel: {
+      heroBtn: '每日转盘',
+      menuBtn: '每日转盘',
+      readyShort: '可抽奖',
+      walletSummary: (chips, hints, canSpin) =>
+        `${chips} 筹码 · ${hints} 提示币 · ${canSpin ? '今日可转' : '明日再来'}`,
+      title: '每日奖励幸运转盘',
+      subtitle: '每天可转动一次赢取奖励筹码或提示币，连续登录积累你的每日连胜！',
+      chipsLabel: '奖励筹码',
+      hintsLabel: '提示币',
+      streakLabel: '连续签到',
+      streakDays: (days) => `${days} 天`,
+      sliceChips: '筹码',
+      sliceHints: '提示币',
+      spinShort: '抽奖',
+      spinBtn: '立即转动转盘',
+      spinningBtn: '旋转中...',
+      wonChips: (amount) => `恭喜获得 +${amount} 奖励筹码！`,
+      wonHints: (amount) => `恭喜获得 +${amount} 枚提示币！`,
+      nextSpinIn: (countdown) => `距离下次抽奖还有 ${countdown}`,
+      exchangeBtn: '用 100 筹码兑换 +1 提示币',
+      stageHintBtn: (count) => (count > 0 ? `提示 (${count})` : '获取提示币'),
+      done: '完成',
     },
     themes: {
       cyberpunk: {

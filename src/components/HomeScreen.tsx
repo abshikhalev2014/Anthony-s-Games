@@ -1,6 +1,7 @@
-import { ArrowRight, Play, Search } from 'lucide-react';
+import { ArrowRight, Disc3, Play, Search } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/translations';
 import type { GameCategory, GameEntry, SiteTheme } from '../types/game';
+import type { WalletState } from './DailyWheelModal';
 import { GameCard } from './GameCard';
 
 interface HomeScreenProps {
@@ -14,11 +15,14 @@ interface HomeScreenProps {
   search: string;
   hasCustomGames: boolean;
   canPlayPremium: boolean;
+  wallet: WalletState;
+  canSpinToday: boolean;
   loading: boolean;
   loadError: string;
   onSelectCategory: (cat: GameCategory) => void;
   onSearchChange: (value: string) => void;
   onPlayGame: (game: GameEntry) => void;
+  onOpenDailyWheel: () => void;
   catalogRef: React.RefObject<HTMLElement | null>;
 }
 
@@ -35,11 +39,14 @@ export function HomeScreen({
   search,
   hasCustomGames,
   canPlayPremium,
+  wallet,
+  canSpinToday,
   loading,
   loadError,
   onSelectCategory,
   onSearchChange,
   onPlayGame,
+  onOpenDailyWheel,
   catalogRef,
 }: HomeScreenProps) {
   const copy = t.themes[theme];
@@ -105,7 +112,24 @@ export function HomeScreen({
                 {t.hero.browseLibrary}
                 <ArrowRight className="w-4 h-4" style={{ color: 'var(--accent-secondary)' }} aria-hidden="true" />
               </button>
+              <button
+                type="button"
+                onClick={onOpenDailyWheel}
+                className="glass-control inline-flex items-center gap-1.5 px-5 py-3 text-sm font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--bg-surface-alt)',
+                  color: canSpinToday ? 'var(--accent-text)' : 'var(--text-primary)',
+                  borderColor: canSpinToday ? 'var(--accent)' : 'var(--border-subtle)',
+                }}
+              >
+                <Disc3 className="w-4 h-4" style={{ color: 'var(--accent-text)' }} aria-hidden="true" />
+                <span>{t.dailyWheel.heroBtn}</span>
+              </button>
             </div>
+
+            <p className="text-xs font-medium tabular-nums" style={{ color: 'var(--text-muted)' }}>
+              {t.dailyWheel.walletSummary(wallet.chips, wallet.hintTokens, canSpinToday)}
+            </p>
 
             <div
               className="pt-5 border-t grid grid-cols-3 gap-4"
