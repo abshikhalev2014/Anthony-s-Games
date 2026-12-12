@@ -19,6 +19,7 @@ export interface SiteTranslations {
     puzzles: string;
     board: string;
     catalogJson: string;
+    aboutDev: string;
     themeBtn: string;
     premiumBtn: string;
     settingsBtn: string;
@@ -82,6 +83,13 @@ export interface SiteTranslations {
   footer: {
     summary: (themeLabel: string, count: number) => string;
     inspectJson: string;
+    aboutDev: string;
+  };
+  aboutDev: {
+    kicker: string;
+    heading: string;
+    subscribeBtn: string;
+    browseBtn: (count: number) => string;
   };
   themeModal: {
     title: string;
@@ -138,6 +146,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       puzzles: 'Puzzles',
       board: 'Board',
       catalogJson: 'Catalog JSON',
+      aboutDev: 'About Dev',
       themeBtn: 'Theme',
       premiumBtn: 'Premium',
       settingsBtn: 'Settings',
@@ -210,6 +219,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       summary: (themeLabel, count) =>
         `Anthony's Games · ${themeLabel} Edition · ${count} playable browser games`,
       inspectJson: 'Inspect games.json',
+      aboutDev: 'About Dev',
+    },
+    aboutDev: {
+      kicker: "Developer Note · Anthony's Games",
+      heading: 'About the Dev',
+      subscribeBtn: 'Subscribe to @SwimmingSkillz on YT',
+      browseBtn: (count) => `Play All ${count} Games`,
     },
     themeModal: {
       title: 'Choose Theme',
@@ -311,6 +327,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       puzzles: 'Головоломки',
       board: 'Настольные',
       catalogJson: 'Каталог JSON',
+      aboutDev: 'О разработчике',
       themeBtn: 'Тема',
       premiumBtn: 'Премиум',
       settingsBtn: 'Настройки',
@@ -384,6 +401,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       summary: (themeLabel, count) =>
         `Игры Энтони · Тема «${themeLabel}» · ${count} браузерных игр`,
       inspectJson: 'Открыть games.json',
+      aboutDev: 'О разработчике',
+    },
+    aboutDev: {
+      kicker: 'От автора · Игры Энтони',
+      heading: 'О разработчике',
+      subscribeBtn: 'Подписаться на @SwimmingSkillz на YT',
+      browseBtn: (count) => `Играть во все ${count} игр`,
     },
     themeModal: {
       title: 'Выбор темы',
@@ -588,6 +612,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       puzzles: 'Puzles',
       board: 'Mesa',
       catalogJson: 'Catálogo JSON',
+      aboutDev: 'Sobre el Dev',
       themeBtn: 'Tema',
       premiumBtn: 'Premium',
       settingsBtn: 'Ajustes',
@@ -661,6 +686,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       summary: (themeLabel, count) =>
         `Juegos de Anthony · Edición ${themeLabel} · ${count} juegos de navegador`,
       inspectJson: 'Ver games.json',
+      aboutDev: 'Sobre el Dev',
+    },
+    aboutDev: {
+      kicker: 'Nota del creador · Juegos de Anthony',
+      heading: 'Sobre el desarrollador',
+      subscribeBtn: 'Suscríbete a @SwimmingSkillz en YT',
+      browseBtn: (count) => `Jugar los ${count} juegos`,
     },
     themeModal: {
       title: 'Elegir tema',
@@ -865,6 +897,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       puzzles: 'Головоломки',
       board: 'Настільні',
       catalogJson: 'Каталог JSON',
+      aboutDev: 'Про автора',
       themeBtn: 'Тема',
       premiumBtn: 'Преміум',
       settingsBtn: 'Налаштування',
@@ -938,6 +971,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       summary: (themeLabel, count) =>
         `Ігри Ентоні · Тема «${themeLabel}» · ${count} браузерних ігор`,
       inspectJson: 'Переглянути games.json',
+      aboutDev: 'Про автора',
+    },
+    aboutDev: {
+      kicker: 'Від розробника · Ігри Ентоні',
+      heading: 'Про розробника',
+      subscribeBtn: 'Підписатися на @SwimmingSkillz на YT',
+      browseBtn: (count) => `Грати в усі ${count} ігор`,
     },
     themeModal: {
       title: 'Обрати тему',
@@ -1142,6 +1182,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       puzzles: '益智',
       board: '棋牌',
       catalogJson: 'JSON 目录',
+      aboutDev: '关于开发者',
       themeBtn: '主题',
       premiumBtn: '高级版',
       settingsBtn: '设置',
@@ -1213,6 +1254,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       summary: (themeLabel, count) =>
         `Anthony 的游戏厅 · ${themeLabel}主题 · 共 ${count} 款网页游戏`,
       inspectJson: '查看 games.json',
+      aboutDev: '关于开发者',
+    },
+    aboutDev: {
+      kicker: '开发者寄语 · Anthony 的游戏厅',
+      heading: '关于开发者',
+      subscribeBtn: '在 YouTube 订阅 @SwimmingSkillz',
+      browseBtn: (count) => `畅玩全部 ${count} 款游戏`,
     },
     themeModal: {
       title: '选择主题',

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, Crown, Globe, Palette, Settings } from 'lucide-react';
+import { AboutDevScreen } from './components/AboutDevScreen';
 import { CatalogJsonModal } from './components/CatalogJsonModal';
 import { GameCard } from './components/GameCard';
 import { GameStage } from './components/GameStage';
@@ -101,7 +102,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
-  const [view, setView] = useState<'home' | 'play'>('home');
+  const [view, setView] = useState<'home' | 'play' | 'about'>('home');
   const [activeId, setActiveId] = useState<string>('');
   const [category, setCategory] = useState<GameCategory>('All');
   const [search, setSearch] = useState('');
@@ -272,6 +273,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function handleOpenAboutDev() {
+    setView('about');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function handleStepGame(delta: number) {
     if (allGames.length === 0 || !activeGame) return;
     const idx = allGames.findIndex((g) => g.id === activeGame.id);
@@ -356,6 +362,17 @@ export default function App() {
               className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {t.nav.catalogJson}
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenAboutDev}
+              className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                color: view === 'about' ? 'var(--accent-text)' : 'var(--text-secondary)',
+                fontWeight: view === 'about' ? 600 : 500,
+              }}
+            >
+              {t.nav.aboutDev}
             </button>
           </nav>
 
@@ -496,6 +513,8 @@ export default function App() {
             onOpenJson={() => setShowJsonModal(true)}
             catalogRef={catalogSectionRef}
           />
+        ) : view === 'about' ? (
+          <AboutDevScreen t={t} gamesCount={allGames.length} onBackHome={handleGoHome} />
         ) : (
           <div className="flex flex-col gap-10">
             <div className="flex items-center justify-between gap-4">
@@ -576,14 +595,25 @@ export default function App() {
           style={{ color: 'var(--text-muted)' }}
         >
           <span>{t.footer.summary(t.themes[theme].label, allGames.length)}</span>
-          <button
-            type="button"
-            onClick={() => setShowJsonModal(true)}
-            className="hover:underline cursor-pointer"
-            style={{ color: 'var(--accent-text)' }}
-          >
-            {t.footer.inspectJson}
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setShowJsonModal(true)}
+              className="hover:underline cursor-pointer"
+              style={{ color: 'var(--accent-text)' }}
+            >
+              {t.footer.inspectJson}
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={handleOpenAboutDev}
+              className="hover:underline cursor-pointer"
+              style={{ color: 'var(--accent-text)' }}
+            >
+              {t.footer.aboutDev}
+            </button>
+          </div>
         </div>
       </footer>
 
