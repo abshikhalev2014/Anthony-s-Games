@@ -11,6 +11,16 @@
       "iframe": "<iframe id=\"innerFrame\" name=\"innerFrame\" title=\"GTA Simulator\" sandbox=\"allow-scripts allow-popups allow-forms allow-same-origin allow-popups-to-escape-sandbox allow-downloads allow-storage-access-by-user-activation\" frameborder=\"0\" allowfullscreen=\"\" allow=\"autoplay; fullscreen\" src=\"https://unblocked-games.s3.amazonaws.com/games/2023/unity2/gta-simulator/index.html\" style=\"overflow: auto;\"></iframe>"
     },
     {
+      "id": "wordle",
+      "title": "Wordle",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Guess the hidden 5-letter word in six tries using color-coded green and yellow letter clues.",
+      "controls": "Type letters A–Z on keyboard or tap keys · Enter to submit · Backspace to erase",
+      "thumbnail": "./src/assets/images/thumb_wordle_1797040808296.jpg",
+      "iframe": "<iframe src=\"./games/wordle/index.html\" title=\"Wordle\" allow=\"autoplay; fullscreen; gamepad; clipboard-write\" allowfullscreen=\"\" scrolling=\"no\" frameborder=\"0\"></iframe>"
+    },
+    {
       "id": "brick-breaker",
       "title": "Brick Breaker",
       "category": "Arcade",

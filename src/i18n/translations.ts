@@ -479,6 +479,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Исследуйте открытый 3D-город за рулём или пешком в этой экшен-песочнице на Unity.',
         controls: 'WASD или стрелки — движение/езда · Мышь — прицел · Пробел — прыжок/тормоз',
       },
+      wordle: {
+        title: 'Wordle (Слово дня)',
+        description:
+          'Угадайте загаданное слово из 5 букв за 6 попыток по зелёным и жёлтым подсказкам.',
+        controls: 'Вводите буквы A–Z с клавиатуры или экранных клавиш · Enter — проверить · Backspace — стереть',
+      },
       'brick-breaker': {
         title: 'Разбиватель кирпичей',
         description:
@@ -695,6 +701,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         description:
           'Explora una ciudad 3D abierta al volante o a pie en este sandbox urbano de conducción y acción.',
         controls: 'WASD o flechas para moverse/conducir · Ratón para apuntar · Espacio para saltar/frenar',
+      },
+      wordle: {
+        title: 'Wordle',
+        description:
+          'Adivina la palabra oculta de 5 letras en seis intentos con pistas en verde y amarillo.',
+        controls: 'Escribe letras A–Z con el teclado o tocando teclas · Enter para enviar · Retroceso para borrar',
       },
       'brick-breaker': {
         title: 'Rompeladrillos',
@@ -913,6 +925,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Досліджуйте відкрите 3D-місто за кермом або пішки у міській екшен-пісочниці на Unity.',
         controls: 'WASD або стрілки — рух/керування · Миша — приціл · Пробіл — стрибок/гальма',
       },
+      wordle: {
+        title: 'Wordle (Слово)',
+        description:
+          'Відгадайте загадане слово з 5 літер за 6 спроб за зеленими та жовтими підказками.',
+        controls: 'Вводьте літери A–Z з клавіатури чи екранних клавіш · Enter — надіслати · Backspace — стерти',
+      },
       'brick-breaker': {
         title: 'Розбивач цеглин',
         description:
@@ -1121,6 +1139,11 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         title: 'GTA 模拟器',
         description: '在这款 Unity 打造的开放 3D 城市中驾驶车辆或自由探索街头动作沙盒。',
         controls: 'WASD 或方向键移动/驾驶 · 鼠标瞄准 · 空格跳跃/刹车',
+      },
+      wordle: {
+        title: 'Wordle 猜单词',
+        description: '在六次机会内根据绿色和黄色字母提示猜出隐藏的 5 字母英文单词。',
+        controls: '键盘输入或点击字母键 A–Z · Enter 提交 · Backspace 删除',
       },
       'brick-breaker': {
         title: '打砖块',
