@@ -509,6 +509,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Гоняйте на реактивных машинах по неоновой арене в матчах автофутбола от 1v1 до 4v4 против ботов или игроков.',
         controls: 'WASD или стрелки — движение · Пробел/Shift — ускорение и удар · Поддержка геймпада',
       },
+      'basket-hoop': {
+        title: 'Баскетбольное кольцо',
+        description:
+          'Нажимайте или кликайте, чтобы подбрасывать баскетбольный мяч и забрасывать его точно в движущееся кольцо.',
+        controls: 'Клик, касание или Пробел — подбросить мяч в кольцо',
+      },
       wordle: {
         title: 'Wordle (Слово дня)',
         description:
@@ -799,6 +805,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         description:
           'Compite en una arena neón con autos propulsados por cohetes en partidos de fútbol 1v1 a 4v4 con bots o amigos.',
         controls: 'WASD o flechas para conducir · Espacio/Shift para turbo y salto · Compatible con mando',
+      },
+      'basket-hoop': {
+        title: 'Basket Hoop (Canasta)',
+        description:
+          'Haz clic o toca la pantalla para impulsar el balón hacia arriba y encestar en aros móviles antes de que acabe el tiempo.',
+        controls: 'Clic, toque o barra espaciadora para lanzar el balón hacia el aro',
       },
       wordle: {
         title: 'Wordle',
@@ -1091,6 +1103,12 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Мчіть на реактивних авто по неоновій арені у матчах автофутболу від 1v1 до 4v4 з ботами або друзями.',
         controls: 'WASD або стрілки — керування · Пробіл/Shift — прискорення та удар · Підтримка геймпада',
       },
+      'basket-hoop': {
+        title: 'Баскетбольне кільце',
+        description:
+          'Натискайте або клікайте, щоб підкидати баскетбольний м’яч і закидати його в рухомі кільця до завершення часу.',
+        controls: 'Клік, дотик або Пробіл — підкинути м’яч у кільце',
+      },
       wordle: {
         title: 'Wordle (Слово)',
         description:
@@ -1372,6 +1390,11 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         title: 'Nitro.car 火箭车球赛',
         description: '驾驶喷射火箭赛车冲入霓虹球场，与电脑或好友展开 1v1 至 4v4 狂飙足球对决。',
         controls: 'WASD 或方向键驾驶 · 空格/Shift 氮气加速与翻滚 · 支持手柄操作',
+      },
+      'basket-hoop': {
+        title: '街机投篮 (Basket Hoop)',
+        description: '点击或轻触屏幕将篮球向上弹起，在倒计时结束前精准投入移动的篮筐。',
+        controls: '鼠标点击、触屏点击或按空格键弹球入筐',
       },
       wordle: {
         title: 'Wordle 猜单词',

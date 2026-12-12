@@ -21,6 +21,16 @@
       "iframe": "<iframe id=\"gameFrame\" title=\"Nitro.car\" allow=\"autoplay; fullscreen; gamepad; clipboard-write\" allowfullscreen=\"\" frameborder=\"0\" src=\"https://htmlpreview.github.io/?https://github.com/nitrocargit/files/blob/main/index.html\"></iframe>"
     },
     {
+      "id": "basket-hoop",
+      "title": "Basket Hoop",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Tap or click to launch the basketball upward and dunk cleanly through moving arcade hoops before time runs out.",
+      "controls": "Click, tap, or press Space to bounce the ball into the hoop",
+      "thumbnail": "./src/assets/images/thumb_basket_hoop_1797092293929.jpg",
+      "iframe": "<iframe id=\"innerFrame\" name=\"innerFrame\" title=\"Basket Hoop\" sandbox=\"allow-scripts allow-popups allow-forms allow-same-origin allow-popups-to-escape-sandbox allow-downloads allow-storage-access-by-user-activation\" frameborder=\"0\" allowfullscreen=\"\" allow=\"autoplay; fullscreen\" src=\"https://storage.googleapis.com/freezenova/all/2024/construct/311/basket-hoop/pre-gg.html\" style=\"overflow: auto;\"></iframe>"
+    },
+    {
       "id": "wordle",
       "title": "Wordle",
       "category": "Puzzles",
