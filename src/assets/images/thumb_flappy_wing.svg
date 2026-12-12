@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="75%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>
+    <linearGradient id="pipe" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#16a34a"/><stop offset="40%" stop-color="#4ade80"/><stop offset="100%" stop-color="#14532d"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="650" cy="110" r="55" fill="#fef08a" opacity="0.9"/>
+  <rect x="470" y="0" width="110" height="190" fill="url(#pipe)" stroke="#052e16" stroke-width="5"/>
+  <rect x="458" y="165" width="134" height="36" rx="6" fill="url(#pipe)" stroke="#052e16" stroke-width="5"/>
+  <rect x="470" y="365" width="110" height="190" fill="url(#pipe)" stroke="#052e16" stroke-width="5"/>
+  <rect x="458" y="365" width="134" height="36" rx="6" fill="url(#pipe)" stroke="#052e16" stroke-width="5"/>
+  <rect x="0" y="540" width="800" height="60" fill="#22c55e"/>
+  <g transform="translate(270,270) rotate(-14)">
+    <ellipse cx="0" cy="0" rx="52" ry="40" fill="#facc15" stroke="#713f12" stroke-width="5"/>
+    <ellipse cx="-16" cy="8" rx="24" ry="15" fill="#fef08a" stroke="#713f12" stroke-width="4"/>
+    <circle cx="24" cy="-12" r="14" fill="#ffffff"/>
+    <circle cx="28" cy="-12" r="6" fill="#0f172a"/>
+    <polygon points="48,-4 76,8 48,20" fill="#f97316" stroke="#7c2d12" stroke-width="4"/>
+  </g>
+</svg>

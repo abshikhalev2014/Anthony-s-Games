@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#050814"/>
+  <rect x="70" y="60" width="660" height="480" rx="22" fill="none" stroke="#2563eb" stroke-width="14"/>
+  <rect x="170" y="150" width="160" height="70" rx="14" fill="none" stroke="#2563eb" stroke-width="12"/>
+  <rect x="470" y="150" width="160" height="70" rx="14" fill="none" stroke="#2563eb" stroke-width="12"/>
+  <!-- Pellets -->
+  <circle cx="420" cy="360" r="12" fill="#fde68a"/><circle cx="490" cy="360" r="12" fill="#fde68a"/><circle cx="560" cy="360" r="12" fill="#fde68a"/>
+  <!-- Chaser -->
+  <path d="M250 360 L325 316 A86 86 0 1 0 325 404 Z" fill="#facc15"/>
+  <!-- Ghost -->
+  <path d="M585 360 A46 46 0 0 1 677 360 L677 415 L654 395 L631 415 L608 395 L585 415 Z" fill="#f43f5e"/>
+  <circle cx="615" cy="350" r="10" fill="#fff"/><circle cx="647" cy="350" r="10" fill="#fff"/>
+</svg>

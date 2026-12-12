@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chroma Flood</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #0d111a; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 660px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #141c2f; border: 1px solid #263452; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #94a3b8; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .btn {
+        background: #f472b6; color: #1e1b4b; border: 0; border-radius: 8px;
+        padding: 7px 14px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+      }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      }
+      .grid {
+        display: grid; grid-template-columns: repeat(14, 1fr);
+        width: min(356px, 82vw, 52vh); aspect-ratio: 1 / 1;
+        border: 3px solid #334155; border-radius: 12px; overflow: hidden;
+        box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      }
+      .cell { width: 100%; height: 100%; transition: background-color 140ms ease; }
+      .swatches { display: flex; gap: 10px; align-items: center; justify-content: center; }
+      .swatch {
+        width: 42px; height: 42px; border-radius: 11px; border: 2px solid rgba(255,255,255,0.22);
+        cursor: pointer; font-weight: 900; font-size: 0.78rem; color: rgba(255,255,255,0.92);
+        text-shadow: 0 1px 2px rgba(0,0,0,0.65); transition: transform 100ms ease;
+      }
+      .swatch:hover { transform: scale(1.06); }
+      .swatch.active { outline: 3px solid #ffffff; transform: scale(0.92); opacity: 0.65; cursor: default; }
+      .hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(13, 17, 26, 0.84);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #141c2f; border: 2px solid #f472b6; border-radius: 14px;
+        padding: 18px 22px; text-align: center; max-width: 290px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .panel p { margin: 0 0 12px; font-size: 0.82rem; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Moves</span><span id="moves" class="stat-v" style="color:#f472b6;">0 / 25</span></div>
+          <div class="stat"><span class="stat-l">Flooded</span><span id="pct" class="stat-v" style="color:#38bdf8;">0%</span></div>
+          <div class="stat"><span class="stat-l">Wins</span><span id="wins" class="stat-v" style="color:#34d399;">0</span></div>
+        </div>
+        <button id="new-btn" class="btn" type="button">New Board</button>
+      </header>
+      <main class="stage">
+        <div id="grid" class="grid" aria-label="Color flood board"></div>
+        <div id="swatches" class="swatches"></div>
+        <div id="overlay" class="overlay hidden">
+          <div class="panel">
+            <h2 id="ov-title">Board Flooded!</h2>
+            <p id="ov-desc">100% unified.</p>
+            <button id="ov-btn" class="btn" type="button">Play Again</button>
+          </div>
+        </div>
+      </main>
+      <p class="hint">Pick swatches (or keys 1–6) to flood outward from the top-left corner within 25 moves</p>
+    </div>
+    <script>
+      (() => {
+        const N = 14, MAX_MOVES = 25;
+        const PALETTE = ['#ef4444', '#f59e0b', '#10b981', '#0ea5e9', '#8b5cf6', '#ec4899'];
+        const gridEl = document.getElementById('grid');
+        const swatchEl = document.getElementById('swatches');
+        const movesEl = document.getElementById('moves');
+        const pctEl = document.getElementById('pct');
+        const winsEl = document.getElementById('wins');
+        const overlay = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+
+        let wins = Number(localStorage.getItem('chroma_flood_wins') || '0');
+        winsEl.textContent = String(wins);
+
+        let board = [], moves = 0, over = false;
+
+        function getRegion() {
+          const target = board[0][0];
+          const visited = Array.from({ length: N }, () => Array(N).fill(false));
+          const stack = [[0, 0]];
+          visited[0][0] = true;
+          const cells = [];
+          while (stack.length) {
+            const [r, c] = stack.pop();
+            cells.push([r, c]);
+            for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < N && nc >= 0 && nc < N && !visited[nr][nc] && board[nr][nc] === target) {
+                visited[nr][nc] = true;
+                stack.push([nr, nc]);
+              }
+            }
+          }
+          return cells;
+        }
+
+        function newBoard() {
+          board = Array.from({ length: N }, () =>
+            Array.from({ length: N }, () => Math.floor(Math.random() * PALETTE.length))
+          );
+          moves = 0; over = false;
+          overlay.classList.add('hidden');
+          render();
+        }
+
+        function chooseColor(colorIdx) {
+          if (over || board[0][0] === colorIdx) return;
+          const region = getRegion();
+          for (const [r, c] of region) board[r][c] = colorIdx;
+          moves++;
+          render();
+
+          const after = getRegion();
+          if (after.length === N * N) {
+            over = true;
+            wins++;
+            localStorage.setItem('chroma_flood_wins', String(wins));
+            winsEl.textContent = String(wins);
+            ovTitle.textContent = 'Board Unified!';
+            ovDesc.textContent = `Flooded all 196 tiles in ${moves} moves.`;
+            overlay.classList.remove('hidden');
+          } else if (moves >= MAX_MOVES) {
+            over = true;
+            ovTitle.textContent = 'Out of Moves';
+            ovDesc.textContent = `Reached ${Math.round((after.length / (N * N)) * 100)}% coverage.`;
+            overlay.classList.remove('hidden');
+          }
+        }
+
+        function render() {
+          const regionCount = getRegion().length;
+          movesEl.textContent = `${moves} / ${MAX_MOVES}`;
+          pctEl.textContent = `${Math.round((regionCount / (N * N)) * 100)}%`;
+
+          gridEl.innerHTML = '';
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              const d = document.createElement('div');
+              d.className = 'cell';
+              d.style.backgroundColor = PALETTE[board[r][c]];
+              d.addEventListener('click', () => chooseColor(board[r][c]));
+              gridEl.appendChild(d);
+            }
+          }
+
+          swatchEl.innerHTML = '';
+          PALETTE.forEach((hex, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `swatch ${board[0][0] === idx ? 'active' : ''}`;
+            b.style.backgroundColor = hex;
+            b.textContent = String(idx + 1);
+            b.addEventListener('click', () => chooseColor(idx));
+            swatchEl.appendChild(b);
+          });
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key >= '1' && e.key <= '6') chooseColor(Number(e.key) - 1);
+        });
+        document.getElementById('new-btn').addEventListener('click', newBoard);
+        document.getElementById('ov-btn').addEventListener('click', newBoard);
+
+        newBoard();
+      })();
+    </script>
+  </body>
+</html>

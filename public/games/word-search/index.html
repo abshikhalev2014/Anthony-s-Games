@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Word Hunt Grid</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #0f172a; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 780px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; align-items: center; }
+      .stat {
+        background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #94a3b8; text-transform: uppercase; }
+      .stat-v { font-size: 0.88rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .controls { display: flex; gap: 6px; }
+      select, .btn {
+        background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+        border-radius: 8px; padding: 6px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      }
+      .btn.primary { background: #22d3ee; color: #083344; border-color: transparent; }
+      .main {
+        flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 16px;
+      }
+      .grid {
+        display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px;
+        width: min(390px, 68vw, 66vh); aspect-ratio: 1 / 1;
+        background: #1e293b; border: 2px solid #38bdf8; border-radius: 14px;
+        padding: 8px; touch-action: none;
+      }
+      .cell {
+        border-radius: 6px; background: #0f172a; color: #e2e8f0;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 1rem; cursor: pointer;
+      }
+      .cell.selecting { background: #0284c7; color: #ffffff; }
+      .cell.found { background: #059669; color: #ffffff; }
+      .cell.hint { outline: 2px solid #fbbf24; background: #78350f; }
+      .word-list {
+        width: 155px; background: #1e293b; border: 1px solid #334155;
+        border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+      }
+      .wl-title { font-size: 0.65rem; text-transform: uppercase; color: #94a3b8; font-weight: 800; }
+      .word {
+        font-size: 0.84rem; font-weight: 700; letter-spacing: 0.04em;
+        padding: 4px 8px; border-radius: 6px; background: #0f172a;
+      }
+      .word.done { text-decoration: line-through; opacity: 0.5; color: #34d399; }
+      .hint-text { text-align: center; font-size: 0.72rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Found</span><span id="found-cnt" class="stat-v" style="color:#34d399;">0 / 7</span></div>
+          <div class="stat"><span class="stat-l">Hints</span><span id="hints-used" class="stat-v" style="color:#fbbf24;">0</span></div>
+        </div>
+        <div class="controls">
+          <select id="pack-sel" aria-label="Theme pack">
+            <option value="0">Space</option>
+            <option value="1">Gaming</option>
+            <option value="2">Nature</option>
+            <option value="3">Coding</option>
+          </select>
+          <button id="hint-btn" class="btn" type="button">Hint</button>
+          <button id="new-btn" class="btn primary" type="button">New Grid</button>
+        </div>
+      </header>
+      <main class="main">
+        <div id="grid" class="grid"></div>
+        <aside class="word-list">
+          <div class="wl-title">Find Words</div>
+          <div id="words" style="display:flex;flex-direction:column;gap:5px;"></div>
+        </aside>
+      </main>
+      <p class="hint-text">Click and drag across letters horizontally, vertically, or diagonally to highlight words</p>
+    </div>
+    <script>
+      (() => {
+        const N = 10;
+        const PACKS = [
+          ['PLANET', 'ORBIT', 'COMET', 'NEBULA', 'ROCKET', 'GALAXY', 'STAR'],
+          ['ARCADE', 'JOYSTICK', 'PIXEL', 'LEVEL', 'SCORE', 'QUEST', 'BOSS'],
+          ['FOREST', 'RIVER', 'CANYON', 'MEADOW', 'SUMMIT', 'OCEAN', 'LEAF'],
+          ['SCRIPT', 'BUTTON', 'CANVAS', 'ARRAY', 'OBJECT', 'SYNTAX', 'LOOP'],
+        ];
+        const DIRS = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+
+        const gridEl = document.getElementById('grid');
+        const wordsEl = document.getElementById('words');
+        const foundEl = document.getElementById('found-cnt');
+        const hintsEl = document.getElementById('hints-used');
+        const packSel = document.getElementById('pack-sel');
+
+        let grid = [], placements = [], foundWords = new Set(), foundCells = new Set(), hintCells = new Set();
+        let dragStart = null, selected = [], hintsUsed = 0;
+
+        function buildGrid() {
+          const words = [...PACKS[Number(packSel.value)]].sort((a, b) => b.length - a.length);
+          grid = Array.from({ length: N }, () => Array(N).fill(''));
+          placements = [];
+          foundWords = new Set(); foundCells = new Set(); hintCells = new Set();
+          hintsUsed = 0;
+
+          for (const word of words) {
+            for (let attempt = 0; attempt < 220; attempt++) {
+              const [dr, dc] = DIRS[Math.floor(Math.random() * DIRS.length)];
+              const r0 = Math.floor(Math.random() * N);
+              const c0 = Math.floor(Math.random() * N);
+              const rEnd = r0 + dr * (word.length - 1);
+              const cEnd = c0 + dc * (word.length - 1);
+              if (rEnd < 0 || rEnd >= N || cEnd < 0 || cEnd >= N) continue;
+
+              let ok = true;
+              const coords = [];
+              for (let k = 0; k < word.length; k++) {
+                const rr = r0 + dr * k, cc = c0 + dc * k;
+                if (grid[rr][cc] !== '' && grid[rr][cc] !== word[k]) { ok = false; break; }
+                coords.push([rr, cc]);
+              }
+              if (ok) {
+                coords.forEach(([rr, cc], k) => { grid[rr][cc] = word[k]; });
+                placements.push({ word, coords });
+                break;
+              }
+            }
+          }
+
+          const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (!grid[r][c]) grid[r][c] = alpha[Math.floor(Math.random() * alpha.length)];
+            }
+          }
+          render();
+        }
+
+        function lineCells(r0, c0, r1, c1) {
+          const dr = r1 - r0, dc = c1 - c0;
+          if (dr === 0 && dc === 0) return [[r0, c0]];
+          if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return [];
+          const steps = Math.max(Math.abs(dr), Math.abs(dc));
+          const sr = dr === 0 ? 0 : dr / Math.abs(dr);
+          const sc = dc === 0 ? 0 : dc / Math.abs(dc);
+          const out = [];
+          for (let k = 0; k <= steps; k++) out.push([r0 + sr * k, c0 + sc * k]);
+          return out;
+        }
+
+        function commitSelection() {
+          if (selected.length < 2) { selected = []; renderClasses(); return; }
+          const str = selected.map(([r, c]) => grid[r][c]).join('');
+          const rev = [...str].reverse().join('');
+          const match = placements.find((p) => !foundWords.has(p.word) && (p.word === str || p.word === rev));
+          if (match) {
+            foundWords.add(match.word);
+            match.coords.forEach(([r, c]) => foundCells.add(`${r},${c}`));
+          }
+          selected = [];
+          dragStart = null;
+          render();
+        }
+
+        function cellFromPoint(clientX, clientY) {
+          const el = document.elementFromPoint(clientX, clientY);
+          if (!el || !el.dataset || el.dataset.r === undefined) return null;
+          return [Number(el.dataset.r), Number(el.dataset.c)];
+        }
+
+        function renderClasses() {
+          const selSet = new Set(selected.map(([r, c]) => `${r},${c}`));
+          [...gridEl.children].forEach((el) => {
+            const key = `${el.dataset.r},${el.dataset.c}`;
+            el.className = 'cell';
+            if (foundCells.has(key)) el.classList.add('found');
+            else if (selSet.has(key)) el.classList.add('selecting');
+            else if (hintCells.has(key)) el.classList.add('hint');
+          });
+        }
+
+        function render() {
+          foundEl.textContent = `${foundWords.size} / ${placements.length}`;
+          hintsEl.textContent = String(hintsUsed);
+          gridEl.innerHTML = '';
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              const d = document.createElement('div');
+              d.className = 'cell';
+              d.textContent = grid[r][c];
+              d.dataset.r = String(r);
+              d.dataset.c = String(c);
+              gridEl.appendChild(d);
+            }
+          }
+          renderClasses();
+
+          wordsEl.innerHTML = '';
+          for (const p of placements) {
+            const d = document.createElement('div');
+            d.className = `word ${foundWords.has(p.word) ? 'done' : ''}`;
+            d.textContent = p.word;
+            wordsEl.appendChild(d);
+          }
+        }
+
+        gridEl.addEventListener('pointerdown', (e) => {
+          const pos = cellFromPoint(e.clientX, e.clientY);
+          if (!pos) return;
+          dragStart = pos;
+          selected = [pos];
+          renderClasses();
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!dragStart) return;
+          const pos = cellFromPoint(e.clientX, e.clientY);
+          if (!pos) return;
+          const line = lineCells(dragStart[0], dragStart[1], pos[0], pos[1]);
+          if (line.length) {
+            selected = line;
+            renderClasses();
+          }
+        });
+        window.addEventListener('pointerup', () => {
+          if (dragStart) commitSelection();
+        });
+
+        document.getElementById('hint-btn').addEventListener('click', () => {
+          const rem = placements.find((p) => !foundWords.has(p.word));
+          if (!rem) return;
+          const [r, c] = rem.coords[0];
+          hintCells.add(`${r},${c}`);
+          hintsUsed++;
+          hintsEl.textContent = String(hintsUsed);
+          renderClasses();
+        });
+
+        packSel.addEventListener('change', buildGrid);
+        document.getElementById('new-btn').addEventListener('click', buildGrid);
+
+        buildGrid();
+      })();
+    </script>
+  </body>
+</html>

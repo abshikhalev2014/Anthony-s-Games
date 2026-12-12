@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Naval Strike</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #061321; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 820px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #133152; flex-shrink: 0;
+      }
+      .banner {
+        font-size: 0.8rem; font-weight: 700; padding: 5px 12px; border-radius: 8px;
+        background: #0c223a; border: 1px solid #1d4e89; color: #38bdf8;
+      }
+      .controls { display: flex; gap: 6px; }
+      .btn {
+        background: #0c223a; color: #f8fafc; border: 1px solid #1d4e89;
+        border-radius: 8px; padding: 6px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      }
+      .btn.primary { background: #38bdf8; color: #082f49; border-color: transparent; }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+      }
+      .grid-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      .grid-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #93c5fd; }
+      .grid {
+        display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px;
+        width: min(310px, 42vw, 56vh); aspect-ratio: 1 / 1;
+        background: #0b2545; border: 2px solid #0284c7; border-radius: 10px; padding: 5px;
+      }
+      .cell {
+        border-radius: 3px; background: #0d315c; border: 1px solid #154378;
+        cursor: pointer; display: flex; align-items: center; justify-content: center;
+        font-size: 0.75rem; font-weight: 900;
+      }
+      .cell.ship { background: #475569; border-color: #94a3b8; }
+      .cell.miss { background: #07192f; color: #64748b; }
+      .cell.hit { background: #dc2626; border-color: #fca5a5; color: #ffffff; }
+      .cell.sunk { background: #7f1d1d; border-color: #f87171; color: #fecaca; }
+      .cell.preview { background: #0284c7; }
+      .hint { text-align: center; font-size: 0.72rem; color: #93c5fd; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(6, 19, 33, 0.85);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #0c223a; border: 2px solid #38bdf8; border-radius: 14px;
+        padding: 18px 22px; text-align: center; max-width: 290px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .panel p { margin: 0 0 12px; font-size: 0.82rem; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <span id="status" class="banner">Place Carrier (5 cells) or click Auto-Deploy</span>
+        <div class="controls">
+          <button id="rot-btn" class="btn" type="button">Rotate: Horiz (R)</button>
+          <button id="auto-btn" class="btn" type="button">Auto-Deploy</button>
+          <button id="new-btn" class="btn primary" type="button">New Fleet</button>
+        </div>
+      </header>
+      <main class="stage">
+        <div class="grid-col">
+          <div class="grid-title">Your Waters (<span id="p-left">5</span> ships)</div>
+          <div id="p-grid" class="grid"></div>
+        </div>
+        <div class="grid-col">
+          <div class="grid-title">Enemy Radar (<span id="e-left">5</span> ships)</div>
+          <div id="e-grid" class="grid"></div>
+        </div>
+        <div id="overlay" class="overlay hidden">
+          <div class="panel">
+            <h2 id="ov-title">Victory!</h2>
+            <p id="ov-desc">Enemy fleet sunk.</p>
+            <button id="ov-btn" class="btn primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </main>
+      <p class="hint">Deploy your 5 ships on the left grid, then click squares on Enemy Radar to sink the AI fleet</p>
+    </div>
+    <script>
+      (() => {
+        const N = 10;
+        const FLEET = [
+          { name: 'Carrier', len: 5 },
+          { name: 'Battleship', len: 4 },
+          { name: 'Cruiser', len: 3 },
+          { name: 'Submarine', len: 3 },
+          { name: 'Destroyer', len: 2 },
+        ];
+        const pGridEl = document.getElementById('p-grid');
+        const eGridEl = document.getElementById('e-grid');
+        const statusEl = document.getElementById('status');
+        const pLeftEl = document.getElementById('p-left');
+        const eLeftEl = document.getElementById('e-left');
+        const rotBtn = document.getElementById('rot-btn');
+        const overlay = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+
+        let phase, horiz, placeIdx, hoverPos, over;
+        let pBoard, eBoard, pShots, eShots, pShips, eShips, aiQueue;
+
+        function emptyGrid() { return Array.from({ length: N }, () => Array(N).fill(-1)); }
+        function emptyBool() { return Array.from({ length: N }, () => Array(N).fill(false)); }
+
+        function canPlace(board, r, c, len, isHoriz) {
+          for (let k = 0; k < len; k++) {
+            const rr = r + (isHoriz ? 0 : k), cc = c + (isHoriz ? k : 0);
+            if (rr >= N || cc >= N || board[rr][cc] !== -1) return false;
+          }
+          return true;
+        }
+
+        function placeShip(board, ships, idx, r, c, len, isHoriz) {
+          const cells = [];
+          for (let k = 0; k < len; k++) {
+            const rr = r + (isHoriz ? 0 : k), cc = c + (isHoriz ? k : 0);
+            board[rr][cc] = idx;
+            cells.push([rr, cc]);
+          }
+          ships[idx] = { ...FLEET[idx], cells, sunk: false };
+        }
+
+        function randomFleet() {
+          const b = emptyGrid(), ships = [];
+          FLEET.forEach((f, idx) => {
+            while (true) {
+              const isH = Math.random() < 0.5;
+              const r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N);
+              if (canPlace(b, r, c, f.len, isH)) {
+                placeShip(b, ships, idx, r, c, f.len, isH);
+                break;
+              }
+            }
+          });
+          return { b, ships };
+        }
+
+        function newGame() {
+          phase = 'PLACE'; horiz = true; placeIdx = 0; hoverPos = null; over = false;
+          pBoard = emptyGrid(); pShips = [];
+          const rf = randomFleet();
+          eBoard = rf.b; eShips = rf.ships;
+          pShots = emptyBool(); // shots enemy fired at player
+          eShots = emptyBool(); // shots player fired at enemy
+          aiQueue = [];
+          overlay.classList.add('hidden');
+          rotBtn.textContent = 'Rotate: Horiz (R)';
+          statusEl.textContent = `Place ${FLEET[0].name} (${FLEET[0].len} cells) or Auto-Deploy`;
+          render();
+        }
+
+        function autoDeployPlayer() {
+          if (phase !== 'PLACE') return;
+          const rf = randomFleet();
+          pBoard = rf.b; pShips = rf.ships;
+          phase = 'BATTLE';
+          statusEl.textContent = 'Battle Ready — Fire at Enemy Radar!';
+          render();
+        }
+
+        function checkSunk(ships, shots) {
+          for (const s of ships) {
+            if (!s.sunk && s.cells.every(([r, c]) => shots[r][c])) {
+              s.sunk = true;
+              return s.name;
+            }
+          }
+          return null;
+        }
+
+        function aiTurn() {
+          if (over) return;
+          let r, c;
+          while (aiQueue.length) {
+            const cand = aiQueue.shift();
+            if (!pShots[cand[0]][cand[1]]) { r = cand[0]; c = cand[1]; break; }
+          }
+          if (r === undefined) {
+            const cands = [];
+            for (let rr = 0; rr < N; rr++) {
+              for (let cc = 0; cc < N; cc++) {
+                if (!pShots[rr][cc] && (rr + cc) % 2 === 0) cands.push([rr, cc]);
+              }
+            }
+            const pool = cands.length ? cands : [];
+            if (!pool.length) {
+              for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) if (!pShots[rr][cc]) pool.push([rr, cc]);
+            }
+            [r, c] = pool[Math.floor(Math.random() * pool.length)];
+          }
+          pShots[r][c] = true;
+          if (pBoard[r][c] !== -1) {
+            for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < N && nc >= 0 && nc < N && !pShots[nr][nc]) aiQueue.push([nr, nc]);
+            }
+            const sunkName = checkSunk(pShips, pShots);
+            if (sunkName) statusEl.textContent = `Enemy sunk your ${sunkName}!`;
+          }
+          if (pShips.every((s) => s.sunk)) {
+            over = true;
+            ovTitle.textContent = 'Fleet Lost';
+            ovDesc.textContent = 'Enemy radar sank all 5 of your ships.';
+            overlay.classList.remove('hidden');
+          }
+          render();
+        }
+
+        function fireAtEnemy(r, c) {
+          if (phase !== 'BATTLE' || over || eShots[r][c]) return;
+          eShots[r][c] = true;
+          if (eBoard[r][c] !== -1) {
+            const sunkName = checkSunk(eShips, eShots);
+            statusEl.textContent = sunkName ? `Direct Hit! Enemy ${sunkName} sunk!` : 'Direct Hit! Enemy firing...';
+          } else {
+            statusEl.textContent = 'Splash — Miss! Enemy firing...';
+          }
+
+          if (eShips.every((s) => s.sunk)) {
+            over = true;
+            render();
+            ovTitle.textContent = 'Victory!';
+            ovDesc.textContent = 'All 5 enemy warships sunk.';
+            overlay.classList.remove('hidden');
+            return;
+          }
+          render();
+          setTimeout(aiTurn, 220);
+        }
+
+        function render() {
+          pLeftEl.textContent = String(phase === 'PLACE' ? 5 : pShips.filter((s) => !s.sunk).length);
+          eLeftEl.textContent = String(eShips.filter((s) => !s.sunk).length);
+
+          const previewSet = new Set();
+          if (phase === 'PLACE' && hoverPos) {
+            const len = FLEET[placeIdx].len;
+            if (canPlace(pBoard, hoverPos[0], hoverPos[1], len, horiz)) {
+              for (let k = 0; k < len; k++) {
+                previewSet.add(`${hoverPos[0] + (horiz ? 0 : k)},${hoverPos[1] + (horiz ? k : 0)}`);
+              }
+            }
+          }
+
+          pGridEl.innerHTML = '';
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              const cell = document.createElement('div');
+              cell.className = 'cell';
+              const sIdx = pBoard[r][c];
+              if (sIdx !== -1) cell.classList.add('ship');
+              if (previewSet.has(`${r},${c}`)) cell.classList.add('preview');
+              if (pShots[r][c]) {
+                if (sIdx !== -1) {
+                  cell.classList.add(pShips[sIdx]?.sunk ? 'sunk' : 'hit');
+                  cell.textContent = '✕';
+                } else {
+                  cell.classList.add('miss');
+                  cell.textContent = '•';
+                }
+              }
+              cell.addEventListener('mouseenter', () => {
+                if (phase === 'PLACE') { hoverPos = [r, c]; render(); }
+              });
+              cell.addEventListener('click', () => {
+                if (phase !== 'PLACE') return;
+                const ship = FLEET[placeIdx];
+                if (!canPlace(pBoard, r, c, ship.len, horiz)) return;
+                placeShip(pBoard, pShips, placeIdx, r, c, ship.len, horiz);
+                placeIdx++;
+                if (placeIdx >= FLEET.length) {
+                  phase = 'BATTLE';
+                  statusEl.textContent = 'Battle Ready — Fire at Enemy Radar!';
+                } else {
+                  statusEl.textContent = `Place ${FLEET[placeIdx].name} (${FLEET[placeIdx].len} cells)`;
+                }
+                render();
+              });
+              pGridEl.appendChild(cell);
+            }
+          }
+
+          eGridEl.innerHTML = '';
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              const cell = document.createElement('div');
+              cell.className = 'cell';
+              const sIdx = eBoard[r][c];
+              if (eShots[r][c]) {
+                if (sIdx !== -1) {
+                  cell.classList.add(eShips[sIdx]?.sunk ? 'sunk' : 'hit');
+                  cell.textContent = '✕';
+                } else {
+                  cell.classList.add('miss');
+                  cell.textContent = '•';
+                }
+              }
+              cell.addEventListener('click', () => fireAtEnemy(r, c));
+              eGridEl.appendChild(cell);
+            }
+          }
+        }
+
+        function toggleRotate() {
+          horiz = !horiz;
+          rotBtn.textContent = horiz ? 'Rotate: Horiz (R)' : 'Rotate: Vert (R)';
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'r' || e.key === 'R') toggleRotate();
+        });
+        rotBtn.addEventListener('click', toggleRotate);
+        document.getElementById('auto-btn').addEventListener('click', autoDeployPlayer);
+        document.getElementById('new-btn').addEventListener('click', newGame);
+        document.getElementById('ov-btn').addEventListener('click', newGame);
+
+        newGame();
+      })();
+    </script>
+  </body>
+</html>

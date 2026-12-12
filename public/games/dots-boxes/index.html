@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dots &amp; Boxes</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #0a101f; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 700px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; align-items: center; }
+      .stat {
+        background: #111b33; border: 1px solid #26395e; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #94a3b8; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .turn-pill {
+        font-size: 0.78rem; font-weight: 800; padding: 5px 11px; border-radius: 8px;
+        background: #111b33; border: 1px solid #334155;
+      }
+      .controls { display: flex; gap: 6px; }
+      select, .btn {
+        background: #111b33; color: #f8fafc; border: 1px solid #334155;
+        border-radius: 8px; padding: 6px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      }
+      .btn.primary { background: #38bdf8; color: #082f49; border-color: transparent; }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .board-box {
+        position: relative; width: min(410px, 86vw, 64vh); aspect-ratio: 1 / 1;
+        background: #0f172a; border: 2px solid #38bdf8; border-radius: 16px;
+        box-shadow: 0 20px 44px rgba(0,0,0,0.55); overflow: hidden;
+      }
+      canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+      .hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(10, 16, 31, 0.84);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #111b33; border: 2px solid #38bdf8; border-radius: 14px;
+        padding: 18px 22px; text-align: center; max-width: 280px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .panel p { margin: 0 0 12px; font-size: 0.82rem; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Blue (P1)</span><span id="s1" class="stat-v" style="color:#38bdf8;">0</span></div>
+          <div class="stat"><span class="stat-l" id="p2-lbl">Bot</span><span id="s2" class="stat-v" style="color:#fb7185;">0</span></div>
+          <span id="turn" class="turn-pill" style="color:#38bdf8;">Blue's Turn</span>
+        </div>
+        <div class="controls">
+          <select id="size-sel" aria-label="Grid size">
+            <option value="4" selected>4×4 Boxes</option>
+            <option value="5">5×5 Boxes</option>
+          </select>
+          <select id="mode-sel" aria-label="Game mode">
+            <option value="ai" selected>1P vs Smart Bot</option>
+            <option value="2p">2P Local</option>
+          </select>
+          <button id="new-btn" class="btn primary" type="button">New Grid</button>
+        </div>
+      </header>
+      <main class="stage">
+        <div class="board-box">
+          <canvas id="c" width="420" height="420"></canvas>
+          <div id="overlay" class="overlay hidden">
+            <div class="panel">
+              <h2 id="ov-title">Game Over</h2>
+              <p id="ov-desc">Boxes tallied.</p>
+              <button id="ov-btn" class="btn primary" type="button">Play Again</button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <p class="hint">Click between dots to draw a wall · Completing the 4th wall claims the box and grants an extra turn</p>
+    </div>
+    <script>
+      (() => {
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        const s1El = document.getElementById('s1');
+        const s2El = document.getElementById('s2');
+        const p2Lbl = document.getElementById('p2-lbl');
+        const turnEl = document.getElementById('turn');
+        const sizeSel = document.getElementById('size-sel');
+        const modeSel = document.getElementById('mode-sel');
+        const overlay = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+
+        let B, hEdges, vEdges, boxes, turn, scores, hoverEdge, over, busy;
+
+        function start() {
+          B = Number(sizeSel.value);
+          hEdges = Array.from({ length: B + 1 }, () => Array(B).fill(0));
+          vEdges = Array.from({ length: B }, () => Array(B + 1).fill(0));
+          boxes = Array.from({ length: B }, () => Array(B).fill(0));
+          turn = 1; scores = { 1: 0, 2: 0 }; hoverEdge = null; over = false; busy = false;
+          p2Lbl.textContent = modeSel.value === 'ai' ? 'Bot' : 'Red (P2)';
+          overlay.classList.add('hidden');
+          draw();
+        }
+
+        function boxEdgesCount(r, c) {
+          return (hEdges[r][c] ? 1 : 0) + (hEdges[r + 1][c] ? 1 : 0) + (vEdges[r][c] ? 1 : 0) + (vEdges[r][c + 1] ? 1 : 0);
+        }
+
+        function allUnclaimedEdges() {
+          const out = [];
+          for (let r = 0; r <= B; r++) for (let c = 0; c < B; c++) if (!hEdges[r][c]) out.push({ type: 'h', r, c });
+          for (let r = 0; r < B; r++) for (let c = 0; c <= B; c++) if (!vEdges[r][c]) out.push({ type: 'v', r, c });
+          return out;
+        }
+
+        function adjBoxes(edge) {
+          const out = [];
+          if (edge.type === 'h') {
+            if (edge.r > 0) out.push([edge.r - 1, edge.c]);
+            if (edge.r < B) out.push([edge.r, edge.c]);
+          } else {
+            if (edge.c > 0) out.push([edge.r, edge.c - 1]);
+            if (edge.c < B) out.push([edge.r, edge.c]);
+          }
+          return out;
+        }
+
+        function pickAiEdge() {
+          const free = allUnclaimedEdges();
+          if (!free.length) return null;
+          // 1. Complete a 3-sided box immediately
+          const scorers = free.filter((e) => adjBoxes(e).some(([br, bc]) => boxEdgesCount(br, bc) === 3));
+          if (scorers.length) return scorers[Math.floor(Math.random() * scorers.length)];
+          // 2. Otherwise pick an edge that does NOT create a 3-sided giveaway
+          const safe = free.filter((e) => adjBoxes(e).every(([br, bc]) => boxEdgesCount(br, bc) < 2));
+          if (safe.length) return safe[Math.floor(Math.random() * safe.length)];
+          // 3. Fallback
+          return free[Math.floor(Math.random() * free.length)];
+        }
+
+        function claimEdge(edge) {
+          if (over || !edge) return;
+          if (edge.type === 'h') {
+            if (hEdges[edge.r][edge.c]) return;
+            hEdges[edge.r][edge.c] = turn;
+          } else {
+            if (vEdges[edge.r][edge.c]) return;
+            vEdges[edge.r][edge.c] = turn;
+          }
+
+          let claimedAny = false;
+          for (const [br, bc] of adjBoxes(edge)) {
+            if (!boxes[br][bc] && boxEdgesCount(br, bc) === 4) {
+              boxes[br][bc] = turn;
+              scores[turn]++;
+              claimedAny = true;
+            }
+          }
+
+          if (scores[1] + scores[2] === B * B) {
+            over = true;
+            draw();
+            ovTitle.textContent = scores[1] > scores[2] ? 'Blue Wins!' : scores[2] > scores[1] ? `${p2Lbl.textContent} Wins!` : 'Draw!';
+            ovDesc.textContent = `Boxes — Blue: ${scores[1]} · ${p2Lbl.textContent}: ${scores[2]}`;
+            setTimeout(() => overlay.classList.remove('hidden'), 240);
+            return;
+          }
+
+          if (!claimedAny) turn = turn === 1 ? 2 : 1;
+          draw();
+
+          if (modeSel.value === 'ai' && turn === 2 && !over) {
+            busy = true;
+            setTimeout(() => {
+              busy = false;
+              claimEdge(pickAiEdge());
+            }, 340);
+          }
+        }
+
+        function nearestEdge(mx, my) {
+          const pad = 34;
+          const step = (canvas.width - pad * 2) / B;
+          let best = null, bestD = 20;
+          for (let r = 0; r <= B; r++) {
+            for (let c = 0; c < B; c++) {
+              if (hEdges[r][c]) continue;
+              const cx = pad + (c + 0.5) * step, cy = pad + r * step;
+              const d = Math.hypot(mx - cx, my - cy);
+              if (d < bestD && Math.abs(my - cy) < 14) { bestD = d; best = { type: 'h', r, c }; }
+            }
+          }
+          for (let r = 0; r < B; r++) {
+            for (let c = 0; c <= B; c++) {
+              if (vEdges[r][c]) continue;
+              const cx = pad + c * step, cy = pad + (r + 0.5) * step;
+              const d = Math.hypot(mx - cx, my - cy);
+              if (d < bestD && Math.abs(mx - cx) < 14) { bestD = d; best = { type: 'v', r, c }; }
+            }
+          }
+          return best;
+        }
+
+        function draw() {
+          const pad = 34;
+          const step = (canvas.width - pad * 2) / B;
+          s1El.textContent = String(scores[1]);
+          s2El.textContent = String(scores[2]);
+          turnEl.textContent = over ? 'Match Complete' : turn === 1 ? "Blue's Turn" : (modeSel.value === 'ai' ? 'Bot Thinking...' : "Red's Turn");
+          turnEl.style.color = turn === 1 ? '#38bdf8' : '#fb7185';
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          // Claimed boxes
+          for (let r = 0; r < B; r++) {
+            for (let c = 0; c < B; c++) {
+              if (!boxes[r][c]) continue;
+              ctx.fillStyle = boxes[r][c] === 1 ? 'rgba(56, 189, 248, 0.25)' : 'rgba(251, 113, 133, 0.25)';
+              ctx.fillRect(pad + c * step + 4, pad + r * step + 4, step - 8, step - 8);
+              ctx.fillStyle = boxes[r][c] === 1 ? '#38bdf8' : '#fb7185';
+              ctx.font = 'bold 20px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(boxes[r][c] === 1 ? 'P1' : (modeSel.value === 'ai' ? 'AI' : 'P2'), pad + (c + 0.5) * step, pad + (r + 0.5) * step);
+            }
+          }
+
+          // Guide lines
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          for (let r = 0; r <= B; r++) {
+            for (let c = 0; c < B; c++) {
+              ctx.beginPath(); ctx.moveTo(pad + c * step, pad + r * step); ctx.lineTo(pad + (c + 1) * step, pad + r * step); ctx.stroke();
+            }
+          }
+          for (let r = 0; r < B; r++) {
+            for (let c = 0; c <= B; c++) {
+              ctx.beginPath(); ctx.moveTo(pad + c * step, pad + r * step); ctx.lineTo(pad + c * step, pad + (r + 1) * step); ctx.stroke();
+            }
+          }
+
+          // Hover preview
+          if (hoverEdge && !over && !busy) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            if (hoverEdge.type === 'h') {
+              ctx.moveTo(pad + hoverEdge.c * step, pad + hoverEdge.r * step);
+              ctx.lineTo(pad + (hoverEdge.c + 1) * step, pad + hoverEdge.r * step);
+            } else {
+              ctx.moveTo(pad + hoverEdge.c * step, pad + hoverEdge.r * step);
+              ctx.lineTo(pad + hoverEdge.c * step, pad + (hoverEdge.r + 1) * step);
+            }
+            ctx.stroke();
+          }
+
+          // Claimed edges
+          ctx.lineWidth = 7;
+          for (let r = 0; r <= B; r++) {
+            for (let c = 0; c < B; c++) {
+              if (!hEdges[r][c]) continue;
+              ctx.strokeStyle = hEdges[r][c] === 1 ? '#38bdf8' : '#fb7185';
+              ctx.beginPath(); ctx.moveTo(pad + c * step, pad + r * step); ctx.lineTo(pad + (c + 1) * step, pad + r * step); ctx.stroke();
+            }
+          }
+          for (let r = 0; r < B; r++) {
+            for (let c = 0; c <= B; c++) {
+              if (!vEdges[r][c]) continue;
+              ctx.strokeStyle = vEdges[r][c] === 1 ? '#38bdf8' : '#fb7185';
+              ctx.beginPath(); ctx.moveTo(pad + c * step, pad + r * step); ctx.lineTo(pad + c * step, pad + (r + 1) * step); ctx.stroke();
+            }
+          }
+
+          // Dots
+          ctx.fillStyle = '#f8fafc';
+          for (let r = 0; r <= B; r++) {
+            for (let c = 0; c <= B; c++) {
+              ctx.beginPath(); ctx.arc(pad + c * step, pad + r * step, 6, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+
+        function mouseCoords(e) {
+          const rect = canvas.getBoundingClientRect();
+          return [
+            ((e.clientX - rect.left) / rect.width) * canvas.width,
+            ((e.clientY - rect.top) / rect.height) * canvas.height,
+          ];
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (modeSel.value === 'ai' && turn === 2) return;
+          const [x, y] = mouseCoords(e);
+          hoverEdge = nearestEdge(x, y);
+          draw();
+        });
+        canvas.addEventListener('click', (e) => {
+          if (busy || (modeSel.value === 'ai' && turn === 2)) return;
+          const [x, y] = mouseCoords(e);
+          const edge = nearestEdge(x, y);
+          if (edge) claimEdge(edge);
+        });
+        sizeSel.addEventListener('change', start);
+        modeSel.addEventListener('change', start);
+        document.getElementById('new-btn').addEventListener('click', start);
+        document.getElementById('ov-btn').addEventListener('click', start);
+
+        start();
+      })();
+    </script>
+  </body>
+</html>

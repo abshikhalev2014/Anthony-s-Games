@@ -189,6 +189,206 @@
       "controls": "Click any gold move dot to place a disc · 1P Strategy Bot or 2P Local",
       "thumbnail": "./src/assets/images/thumb_reversi.svg",
       "iframe": "<iframe src=\"./games/reversi-othello/index.html\" title=\"Reversi\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "block-drop",
+      "title": "Block Drop",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Rotate and stack falling neon blocks to clear full horizontal rows, hold backup pieces, and climb speed levels.",
+      "controls": "Arrow keys or A/D to move · Up to rotate · Space to hard drop · C to hold",
+      "thumbnail": "./src/assets/images/thumb_block_drop.svg",
+      "iframe": "<iframe src=\"./games/block-drop/index.html\" title=\"Block Drop\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "flappy-wing",
+      "title": "Sky Hopper",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Tap or flap smoothly through emerald sky gates, collect Bronze-to-Platinum medals, and beat your flight streak.",
+      "controls": "Click, tap, or press Space / Up Arrow to flap",
+      "thumbnail": "./src/assets/images/thumb_flappy_wing.svg",
+      "iframe": "<iframe src=\"./games/flappy-wing/index.html\" title=\"Sky Hopper\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "dino-sprint",
+      "title": "Cyber Runner",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Dash endlessly across a neon horizon, leaping over cyber hazards and ducking below speeding patrol drones.",
+      "controls": "Space / Up / Tap to jump · Down / S to duck",
+      "thumbnail": "./src/assets/images/thumb_dino_sprint.svg",
+      "iframe": "<iframe src=\"./games/dino-sprint/index.html\" title=\"Cyber Runner\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "whack-bot",
+      "title": "Whack-a-Bot",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Smash popping blue and golden arcade bots in a 45-second combo blitz while dodging red hazard bombs.",
+      "controls": "Click popping bots or press keys 1–9",
+      "thumbnail": "./src/assets/images/thumb_whack_bot.svg",
+      "iframe": "<iframe src=\"./games/whack-bot/index.html\" title=\"Whack-a-Bot\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "frogger-dash",
+      "title": "Highway Hop",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Dodge multi-lane highway cars and hop across drifting river logs to safely reach all five lilypad bays.",
+      "controls": "Arrow keys, WASD, or on-screen directional buttons",
+      "thumbnail": "./src/assets/images/thumb_frogger_dash.svg",
+      "iframe": "<iframe src=\"./games/frogger-dash/index.html\" title=\"Highway Hop\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "pac-maze",
+      "title": "Dot Chaser",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Gobble every energy dot in the glowing maze and grab power orbs to turn chasing cyber-ghosts vulnerable.",
+      "controls": "Arrow keys, WASD, or D-pad buttons to steer",
+      "thumbnail": "./src/assets/images/thumb_pac_maze.svg",
+      "iframe": "<iframe src=\"./games/pac-maze/index.html\" title=\"Dot Chaser\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "cannon-defender",
+      "title": "Missile Shield",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Protect four skyline energy domes from incoming meteor barrages using timed mid-air interceptor blasts.",
+      "controls": "Click or tap anywhere in the sky to launch defense blasts",
+      "thumbnail": "./src/assets/images/thumb_cannon_defender.svg",
+      "iframe": "<iframe src=\"./games/cannon-defender/index.html\" title=\"Missile Shield\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "gravity-flip",
+      "title": "Gravity Switch",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Flip gravity instantaneously between floor and ceiling to weave past laser walls and snatch energy shards.",
+      "controls": "Click, tap, or press Space / Up / Down to flip gravity",
+      "thumbnail": "./src/assets/images/thumb_gravity_flip.svg",
+      "iframe": "<iframe src=\"./games/gravity-flip/index.html\" title=\"Gravity Switch\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "slide-15",
+      "title": "15 Slide Puzzle",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Slide numbered tiles across solvable 3x3, 4x4, and 5x5 boards until every number locks into sequence.",
+      "controls": "Click adjacent tiles or use Arrow keys / WASD",
+      "thumbnail": "./src/assets/images/thumb_slide_15.svg",
+      "iframe": "<iframe src=\"./games/slide-15/index.html\" title=\"15 Slide Puzzle\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "color-flood",
+      "title": "Chroma Flood",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Expand from the top-left corner and unify all 196 color tiles across the mosaic within 25 moves.",
+      "controls": "Click color swatches or press keys 1–6",
+      "thumbnail": "./src/assets/images/thumb_color_flood.svg",
+      "iframe": "<iframe src=\"./games/color-flood/index.html\" title=\"Chroma Flood\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "simon-pulse",
+      "title": "Echo Sequence",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Follow the escalating synth light-and-sound pattern across four neon quadrants for as many rounds as you can.",
+      "controls": "Click colored quadrants or press keys 1–4",
+      "thumbnail": "./src/assets/images/thumb_simon_pulse.svg",
+      "iframe": "<iframe src=\"./games/simon-pulse/index.html\" title=\"Echo Sequence\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "math-sprint",
+      "title": "Quick Calc Rush",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Race a 60-second clock solving adaptive arithmetic problems where consecutive streaks multiply your score.",
+      "controls": "Click an answer card or press keys 1–4",
+      "thumbnail": "./src/assets/images/thumb_math_sprint.svg",
+      "iframe": "<iframe src=\"./games/math-sprint/index.html\" title=\"Quick Calc Rush\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "word-search",
+      "title": "Word Hunt Grid",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Swipe across themed 10x10 letter grids in all 8 directions to uncover Space, Gaming, Nature, and Coding words.",
+      "controls": "Click and drag across letters · Use Hint to spotlight a starting letter",
+      "thumbnail": "./src/assets/images/thumb_word_search.svg",
+      "iframe": "<iframe src=\"./games/word-search/index.html\" title=\"Word Hunt Grid\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "pipe-flow",
+      "title": "Circuit Link",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Draw non-overlapping colored conduits between matching terminals across 5x5, 6x6, and 7x7 puzzle circuits.",
+      "controls": "Click and drag between matching colored dots",
+      "thumbnail": "./src/assets/images/thumb_pipe_flow.svg",
+      "iframe": "<iframe src=\"./games/pipe-flow/index.html\" title=\"Circuit Link\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "chess-arena",
+      "title": "Chess Duel",
+      "category": "Board",
+      "players": "1–2 Players",
+      "description": "Full 8x8 chess with legal move guides, castling, en passant, pawn promotion, undo, and a tactical bot opponent.",
+      "controls": "Click a piece then click a highlighted target · 1P Bot or 2P Local",
+      "thumbnail": "./src/assets/images/thumb_chess_arena.svg",
+      "iframe": "<iframe src=\"./games/chess-arena/index.html\" title=\"Chess Duel\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "battleship-grid",
+      "title": "Naval Strike",
+      "category": "Board",
+      "players": "1 Player",
+      "description": "Deploy your 5-ship fleet across 10x10 waters and out-duel a smart target-hunting enemy radar AI.",
+      "controls": "Click grid to place ships (R to rotate) or Auto-Deploy · Click Enemy Radar to fire",
+      "thumbnail": "./src/assets/images/thumb_battleship_grid.svg",
+      "iframe": "<iframe src=\"./games/battleship-grid/index.html\" title=\"Naval Strike\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "mancala-pit",
+      "title": "Mancala Stones",
+      "category": "Board",
+      "players": "1–2 Players",
+      "description": "Sow gemstone pebbles counterclockwise across 6 pits, earn bonus turns in your store, and capture opponent rows.",
+      "controls": "Click any pit on your row to sow stones · 1P Bot or 2P Local",
+      "thumbnail": "./src/assets/images/thumb_mancala_pit.svg",
+      "iframe": "<iframe src=\"./games/mancala-pit/index.html\" title=\"Mancala Stones\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "blackjack-21",
+      "title": "Blackjack 21",
+      "category": "Board",
+      "players": "1 Player",
+      "description": "Play classic green-felt 21 with chip betting, Hit, Stand, Double Down, and 3:2 natural Blackjack payouts.",
+      "controls": "Place chips and click Deal · H to Hit · S to Stand · D to Double",
+      "thumbnail": "./src/assets/images/thumb_blackjack_21.svg",
+      "iframe": "<iframe src=\"./games/blackjack-21/index.html\" title=\"Blackjack 21\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "gomoku-five",
+      "title": "Five in a Row",
+      "category": "Board",
+      "players": "1–2 Players",
+      "description": "Place black and white stones on a 15x15 wooden board to connect five in an unbroken line before the bot does.",
+      "controls": "Click any grid intersection · Switch 1P Strategy Bot or 2P Local",
+      "thumbnail": "./src/assets/images/thumb_gomoku_five.svg",
+      "iframe": "<iframe src=\"./games/gomoku-five/index.html\" title=\"Five in a Row\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "dots-boxes",
+      "title": "Dots & Boxes",
+      "category": "Board",
+      "players": "1–2 Players",
+      "description": "Claim edges between dots to close boxes, chain extra turns, and outscore a giveaway-dodging bot.",
+      "controls": "Click between dots to draw edges · Choose 4x4 or 5x5 and 1P/2P",
+      "thumbnail": "./src/assets/images/thumb_dots_boxes.svg",
+      "iframe": "<iframe src=\"./games/dots-boxes/index.html\" title=\"Dots & Boxes\" loading=\"lazy\" frameborder=\"0\"></iframe>"
     }
   ]
 }

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Missile Shield</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #060814; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 800px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #94a3b8; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .btn {
+        background: #fb7185; color: #0f172a; border: 0; border-radius: 8px;
+        padding: 7px 14px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+      }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        border-radius: 14px; border: 2px solid #fb7185; overflow: hidden;
+        background: radial-gradient(circle at 50% 25%, #172554 0%, #050814 75%);
+        box-shadow: 0 20px 44px rgba(0,0,0,0.55);
+      }
+      canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+      .hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Score</span><span id="score" class="stat-v" style="color:#fbbf24;">0</span></div>
+          <div class="stat"><span class="stat-l">Wave</span><span id="wave" class="stat-v" style="color:#38bdf8;">1</span></div>
+          <div class="stat"><span class="stat-l">Domes</span><span id="domes" class="stat-v" style="color:#4ade80;">4</span></div>
+          <div class="stat"><span class="stat-l">Best</span><span id="best" class="stat-v" style="color:#fb7185;">0</span></div>
+        </div>
+        <button id="restart-btn" class="btn" type="button">New Defense</button>
+      </header>
+      <main class="stage">
+        <canvas id="c" width="760" height="430"></canvas>
+      </main>
+      <p class="hint">Click or tap anywhere in the sky to launch interceptor blasts before meteors strike your domes</p>
+    </div>
+    <script>
+      (() => {
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const waveEl = document.getElementById('wave');
+        const domesEl = document.getElementById('domes');
+        const bestEl = document.getElementById('best');
+
+        let best = Number(localStorage.getItem('missile_shield_best') || '0');
+        bestEl.textContent = String(best);
+
+        const TURRET_X = 380, TURRET_Y = 398;
+        let domes, meteors, shots, blasts, score, wave, waveRemaining, spawnTick, over;
+
+        function initGame() {
+          domes = [110, 235, 525, 650].map((x) => ({ x, alive: true }));
+          meteors = []; shots = []; blasts = [];
+          score = 0; wave = 1; waveRemaining = 10; spawnTick = 30; over = false;
+          updateHud();
+        }
+
+        function updateHud() {
+          scoreEl.textContent = String(score);
+          waveEl.textContent = String(wave);
+          domesEl.textContent = String(domes.filter((d) => d.alive).length);
+          if (score > best) {
+            best = score;
+            bestEl.textContent = String(best);
+            localStorage.setItem('missile_shield_best', String(best));
+          }
+        }
+
+        function fireAt(tx, ty) {
+          if (over) { initGame(); return; }
+          if (shots.length >= 6 || ty > TURRET_Y - 20) return;
+          const dx = tx - TURRET_X, dy = ty - TURRET_Y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const speed = 10.5;
+          shots.push({
+            x: TURRET_X, y: TURRET_Y,
+            vx: (dx / dist) * speed, vy: (dy / dist) * speed,
+            tx, ty,
+          });
+        }
+
+        function spawnMeteor() {
+          const alive = domes.filter((d) => d.alive);
+          if (alive.length === 0) return;
+          const target = alive[Math.floor(Math.random() * alive.length)];
+          const sx = 30 + Math.random() * (canvas.width - 60);
+          const dx = target.x - sx, dy = 398 - 0;
+          const dist = Math.hypot(dx, dy);
+          const spd = Math.min(3.4, 1.35 + wave * 0.22 + Math.random() * 0.45);
+          meteors.push({ sx, sy: 0, x: sx, y: 0, vx: (dx / dist) * spd, vy: (dy / dist) * spd, target });
+        }
+
+        function update() {
+          if (over) return;
+
+          if (waveRemaining > 0) {
+            spawnTick--;
+            if (spawnTick <= 0) {
+              spawnMeteor();
+              waveRemaining--;
+              spawnTick = Math.max(20, 62 - wave * 5);
+            }
+          } else if (meteors.length === 0) {
+            score += domes.filter((d) => d.alive).length * 50;
+            wave++;
+            waveRemaining = 8 + wave * 3;
+            spawnTick = 45;
+            updateHud();
+          }
+
+          for (let i = shots.length - 1; i >= 0; i--) {
+            const s = shots[i];
+            s.x += s.vx; s.y += s.vy;
+            if (Math.hypot(s.tx - s.x, s.ty - s.y) <= 12 || s.y <= s.ty) {
+              blasts.push({ x: s.tx, y: s.ty, r: 4, maxR: 48, growing: true });
+              shots.splice(i, 1);
+            }
+          }
+
+          for (let i = blasts.length - 1; i >= 0; i--) {
+            const b = blasts[i];
+            if (b.growing) {
+              b.r += 2.8;
+              if (b.r >= b.maxR) b.growing = false;
+            } else {
+              b.r -= 1.6;
+              if (b.r <= 0) blasts.splice(i, 1);
+            }
+          }
+
+          for (let i = meteors.length - 1; i >= 0; i--) {
+            const m = meteors[i];
+            m.x += m.vx; m.y += m.vy;
+
+            let hitBlast = false;
+            for (const b of blasts) {
+              if (Math.hypot(m.x - b.x, m.y - b.y) <= b.r + 5) {
+                hitBlast = true;
+                break;
+              }
+            }
+            if (hitBlast) {
+              score += 25;
+              blasts.push({ x: m.x, y: m.y, r: 4, maxR: 30, growing: true });
+              meteors.splice(i, 1);
+              updateHud();
+              continue;
+            }
+
+            if (m.y >= 395) {
+              if (m.target && Math.abs(m.x - m.target.x) < 28) m.target.alive = false;
+              blasts.push({ x: m.x, y: 396, r: 6, maxR: 34, growing: true });
+              meteors.splice(i, 1);
+              updateHud();
+              if (domes.every((d) => !d.alive)) over = true;
+            }
+          }
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          // Ground
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 398, canvas.width, 32);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, 398); ctx.lineTo(canvas.width, 398); ctx.stroke();
+
+          // Domes
+          for (const d of domes) {
+            if (d.alive) {
+              ctx.fillStyle = '#22c55e';
+              ctx.beginPath(); ctx.arc(d.x, 398, 22, Math.PI, 0); ctx.fill();
+              ctx.fillStyle = '#86efac';
+              ctx.fillRect(d.x - 10, 384, 20, 4);
+            } else {
+              ctx.fillStyle = '#334155';
+              ctx.fillRect(d.x - 16, 393, 32, 5);
+            }
+          }
+
+          // Center battery
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.moveTo(TURRET_X - 18, 398); ctx.lineTo(TURRET_X, 376); ctx.lineTo(TURRET_X + 18, 398); ctx.closePath(); ctx.fill();
+
+          // Meteors
+          for (const m of meteors) {
+            ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(m.sx, m.sy); ctx.lineTo(m.x, m.y); ctx.stroke();
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath(); ctx.arc(m.x, m.y, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Interceptor trails
+          for (const s of shots) {
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(TURRET_X, TURRET_Y); ctx.lineTo(s.x, s.y); ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Blasts
+          for (const b of blasts) {
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+
+          if (over) {
+            ctx.fillStyle = 'rgba(6, 8, 20, 0.84)';
+            ctx.beginPath(); ctx.roundRect(220, 140, 320, 135, 16); ctx.fill();
+            ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+            ctx.font = 'bold 26px system-ui'; ctx.fillText('ALL DOMES LOST', 380, 184);
+            ctx.fillStyle = '#cbd5e1'; ctx.font = '600 15px system-ui';
+            ctx.fillText(`Score: ${score}  ·  Wave ${wave}`, 380, 216);
+            ctx.fillStyle = '#fb7185'; ctx.font = 'bold 14px system-ui';
+            ctx.fillText('Click anywhere to defend again', 380, 248);
+          }
+        }
+
+        function loop() {
+          update(); draw();
+          requestAnimationFrame(loop);
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const tx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+          const ty = ((e.clientY - rect.top) / rect.height) * canvas.height;
+          fireAt(tx, ty);
+        });
+        document.getElementById('restart-btn').addEventListener('click', initGame);
+
+        initGame();
+        loop();
+      })();
+    </script>
+  </body>
+</html>

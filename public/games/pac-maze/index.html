@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dot Chaser</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #060914; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 680px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #0f172a; border: 1px solid #1e3a8a; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #93c5fd; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .btn {
+        background: #facc15; color: #1c1917; border: 0; border-radius: 8px;
+        padding: 7px 14px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+      }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .maze-box {
+        position: relative; height: min(100%, 440px); aspect-ratio: 19 / 17;
+        border: 2px solid #2563eb; border-radius: 14px; overflow: hidden;
+        background: #050814; box-shadow: 0 20px 44px rgba(0,0,0,0.55);
+      }
+      canvas { display: block; width: 100%; height: 100%; }
+      .dpad { display: flex; justify-content: center; gap: 6px; flex-shrink: 0; }
+      .pad-btn {
+        background: #0f172a; border: 1px solid #334155; color: #e2e8f0; border-radius: 8px;
+        padding: 6px 14px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(6, 9, 20, 0.84);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #0f172a; border: 2px solid #facc15; border-radius: 14px;
+        padding: 18px 22px; text-align: center; max-width: 290px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .panel p { margin: 0 0 12px; font-size: 0.82rem; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Score</span><span id="score" class="stat-v" style="color:#facc15;">0</span></div>
+          <div class="stat"><span class="stat-l">Stage</span><span id="stage-num" class="stat-v" style="color:#38bdf8;">1</span></div>
+          <div class="stat"><span class="stat-l">Lives</span><span id="lives" class="stat-v" style="color:#fb7185;">3</span></div>
+          <div class="stat"><span class="stat-l">Best</span><span id="best" class="stat-v" style="color:#34d399;">0</span></div>
+        </div>
+        <button id="restart-btn" class="btn" type="button">New Maze</button>
+      </header>
+      <main class="stage">
+        <div class="maze-box">
+          <canvas id="c" width="532" height="476"></canvas>
+          <div id="overlay" class="overlay hidden">
+            <div class="panel">
+              <h2 id="ov-title">Maze Cleared!</h2>
+              <p id="ov-desc">Ready for the next round.</p>
+              <button id="ov-btn" class="btn" type="button">Continue</button>
+            </div>
+          </div>
+        </div>
+      </main>
+      <div class="dpad">
+        <button id="b-left" class="pad-btn" type="button">◀</button>
+        <button id="b-up" class="pad-btn" type="button">▲</button>
+        <button id="b-down" class="pad-btn" type="button">▼</button>
+        <button id="b-right" class="pad-btn" type="button">▶</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const TILE = 28;
+        // 19 cols x 17 rows: # wall, . pellet, o power orb, ' ' empty, P player, G ghost spawn
+        const MAP_TEMPLATE = [
+          '###################',
+          '#o.......#.......o#',
+          '#.##.###.#.###.##.#',
+          '#.................#',
+          '#.##.#.#####.#.##.#',
+          '#....#...#...#....#',
+          '####.### # ###.####',
+          '   #.#  GGG  #.#   ',
+          '####.# ## ## #.####',
+          '    .  #   #  .    ',
+          '####.# ##### #.####',
+          '   #.#       #.#   ',
+          '####.#.#####.#.####',
+          '#........#........#',
+          '#.##.###.#.###.##.#',
+          '#o..#....P....#..o#',
+          '###################',
+        ];
+        const ROWS = MAP_TEMPLATE.length, COLS = MAP_TEMPLATE[0].length;
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const stageEl = document.getElementById('stage-num');
+        const livesEl = document.getElementById('lives');
+        const bestEl = document.getElementById('best');
+        const overlay = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+        const ovBtn = document.getElementById('ov-btn');
+
+        let best = Number(localStorage.getItem('dot_chaser_best') || '0');
+        bestEl.textContent = String(best);
+
+        let grid, pelletsLeft, score, stageNum, lives, paused, over;
+        let player, ghosts, frightenedTimer, tickCount, stepTimer;
+
+        const DIRS = [
+          { dx: 1, dy: 0 },
+          { dx: -1, dy: 0 },
+          { dx: 0, dy: 1 },
+          { dx: 0, dy: -1 },
+        ];
+
+        function buildMap() {
+          grid = MAP_TEMPLATE.map((row) => row.split(''));
+          pelletsLeft = 0;
+          const ghostStarts = [];
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              const ch = grid[r][c];
+              if (ch === '.' || ch === 'o') pelletsLeft++;
+              if (ch === 'P') {
+                player = { x: c, y: r, dx: 1, dy: 0, nextDx: 1, nextDy: 0 };
+                grid[r][c] = ' ';
+              } else if (ch === 'G') {
+                ghostStarts.push({ x: c, y: r });
+                grid[r][c] = ' ';
+              }
+            }
+          }
+          const colors = ['#f43f5e', '#38bdf8', '#fb923c', '#e879f9'];
+          ghosts = ghostStarts.map((pos, idx) => ({
+            x: pos.x,
+            y: pos.y,
+            homeX: pos.x,
+            homeY: pos.y,
+            dx: idx % 2 === 0 ? 1 : -1,
+            dy: 0,
+            color: colors[idx % colors.length],
+          }));
+          // Add one 4th ghost if template had 3 Gs
+          if (ghosts.length === 3) {
+            ghosts.push({
+              x: ghostStarts[1].x,
+              y: ghostStarts[1].y + 1,
+              homeX: ghostStarts[1].x,
+              homeY: ghostStarts[1].y,
+              dx: 0,
+              dy: -1,
+              color: colors[3],
+            });
+          }
+          frightenedTimer = 0;
+        }
+
+        function resetPositions() {
+          player.x = 9; player.y = 15; player.dx = 1; player.dy = 0; player.nextDx = 1; player.nextDy = 0;
+          ghosts.forEach((g, idx) => {
+            g.x = g.homeX; g.y = g.homeY; g.dx = idx % 2 === 0 ? 1 : -1; g.dy = 0;
+          });
+          frightenedTimer = 0;
+        }
+
+        function updateHud() {
+          scoreEl.textContent = String(score);
+          stageEl.textContent = String(stageNum);
+          livesEl.textContent = String(lives);
+          if (score > best) {
+            best = score;
+            bestEl.textContent = String(best);
+            localStorage.setItem('dot_chaser_best', String(best));
+          }
+        }
+
+        function startNewGame() {
+          score = 0; stageNum = 1; lives = 3; paused = false; over = false; tickCount = 0;
+          buildMap();
+          overlay.classList.add('hidden');
+          updateHud();
+        }
+
+        function nextStage() {
+          stageNum++;
+          paused = false;
+          buildMap();
+          overlay.classList.add('hidden');
+          updateHud();
+        }
+
+        function isWall(x, y) {
+          if (y < 0 || y >= ROWS) return true;
+          const wx = (x + COLS) % COLS;
+          return grid[y][wx] === '#';
+        }
+
+        function step() {
+          if (paused || over) return;
+          tickCount++;
+
+          // Player turn check
+          if (!isWall(player.x + player.nextDx, player.y + player.nextDy)) {
+            player.dx = player.nextDx;
+            player.dy = player.nextDy;
+          }
+          if (!isWall(player.x + player.dx, player.y + player.dy)) {
+            player.x = (player.x + player.dx + COLS) % COLS;
+            player.y += player.dy;
+          }
+
+          const cell = grid[player.y][player.x];
+          if (cell === '.' || cell === 'o') {
+            grid[player.y][player.x] = ' ';
+            pelletsLeft--;
+            score += cell === 'o' ? 50 : 10;
+            if (cell === 'o') frightenedTimer = 42;
+            updateHud();
+            if (pelletsLeft <= 0) {
+              paused = true;
+              ovTitle.textContent = `Stage ${stageNum} Cleared!`;
+              ovDesc.textContent = `Score: ${score} · Ready for faster chasers?`;
+              ovBtn.textContent = 'Next Stage';
+              overlay.classList.remove('hidden');
+              return;
+            }
+          }
+
+          if (frightenedTimer > 0) frightenedTimer--;
+
+          // Move ghosts (slower when frightened)
+          const ghostStep = frightenedTimer > 0 ? tickCount % 2 === 0 : true;
+          for (const g of ghosts) {
+            if (checkCollision(g)) return;
+            if (!ghostStep) continue;
+
+            const valid = DIRS.filter((d) => {
+              if (d.dx === -g.dx && d.dy === -g.dy) return false;
+              return !isWall(g.x + d.dx, g.y + d.dy);
+            });
+            let choices = valid;
+            if (choices.length === 0) {
+              choices = DIRS.filter((d) => !isWall(g.x + d.dx, g.y + d.dy));
+            }
+            if (choices.length > 0) {
+              // Mix smart chase with slight randomness so ghosts spread out
+              let pick = choices[Math.floor(Math.random() * choices.length)];
+              if (frightenedTimer === 0 && Math.random() < 0.65) {
+                choices.sort((a, b) => {
+                  const da = Math.hypot(g.x + a.dx - player.x, g.y + a.dy - player.y);
+                  const db = Math.hypot(g.x + b.dx - player.x, g.y + b.dy - player.y);
+                  return da - db;
+                });
+                pick = choices[0];
+              } else if (frightenedTimer > 0) {
+                choices.sort((a, b) => {
+                  const da = Math.hypot(g.x + a.dx - player.x, g.y + a.dy - player.y);
+                  const db = Math.hypot(g.x + b.dx - player.x, g.y + b.dy - player.y);
+                  return db - da;
+                });
+                pick = choices[0];
+              }
+              g.dx = pick.dx; g.dy = pick.dy;
+              g.x = (g.x + g.dx + COLS) % COLS;
+              g.y += g.dy;
+            }
+            if (checkCollision(g)) return;
+          }
+        }
+
+        function checkCollision(g) {
+          if (g.x === player.x && g.y === player.y) {
+            if (frightenedTimer > 0) {
+              score += 200;
+              g.x = g.homeX; g.y = g.homeY;
+              updateHud();
+              return false;
+            } else {
+              lives--;
+              updateHud();
+              if (lives <= 0) {
+                over = true;
+                ovTitle.textContent = 'Game Over';
+                ovDesc.textContent = `Final Score: ${score}`;
+                ovBtn.textContent = 'Play Again';
+                overlay.classList.remove('hidden');
+              } else {
+                resetPositions();
+              }
+              return true;
+            }
+          }
+          return false;
+        }
+
+        function draw() {
+          ctx.fillStyle = '#050814';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              const ch = grid[r][c];
+              const px = c * TILE, py = r * TILE;
+              if (ch === '#') {
+                ctx.fillStyle = '#1d4ed8';
+                ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+                ctx.fillStyle = '#0b163b';
+                ctx.fillRect(px + 6, py + 6, TILE - 12, TILE - 12);
+              } else if (ch === '.') {
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath(); ctx.arc(px + TILE / 2, py + TILE / 2, 3, 0, Math.PI * 2); ctx.fill();
+              } else if (ch === 'o') {
+                ctx.fillStyle = '#fef08a';
+                const pulse = 5.5 + Math.sin(Date.now() * 0.008) * 1.5;
+                ctx.beginPath(); ctx.arc(px + TILE / 2, py + TILE / 2, pulse, 0, Math.PI * 2); ctx.fill();
+              }
+            }
+          }
+
+          // Ghosts
+          for (const g of ghosts) {
+            const gx = g.x * TILE + TILE / 2, gy = g.y * TILE + TILE / 2;
+            const scared = frightenedTimer > 0;
+            ctx.fillStyle = scared ? (frightenedTimer < 12 && tickCount % 2 === 0 ? '#e2e8f0' : '#2563eb') : g.color;
+            ctx.beginPath();
+            ctx.arc(gx, gy - 2, 10, Math.PI, 0);
+            ctx.lineTo(gx + 10, gy + 10);
+            ctx.lineTo(gx - 10, gy + 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(gx - 3.5, gy - 2, 2.5, 0, Math.PI * 2); ctx.arc(gx + 3.5, gy - 2, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Player
+          const px = player.x * TILE + TILE / 2, py = player.y * TILE + TILE / 2;
+          const angle = Math.atan2(player.dy, player.dx);
+          const mouth = (tickCount % 2 === 0 ? 0.28 : 0.08) * Math.PI;
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.arc(px, py, 11, angle + mouth, angle + Math.PI * 2 - mouth);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        function queueDir(dx, dy) {
+          player.nextDx = dx;
+          player.nextDy = dy;
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+          if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') queueDir(0, -1);
+          else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') queueDir(0, 1);
+          else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') queueDir(-1, 0);
+          else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') queueDir(1, 0);
+        });
+
+        document.getElementById('b-up').addEventListener('click', () => queueDir(0, -1));
+        document.getElementById('b-down').addEventListener('click', () => queueDir(0, 1));
+        document.getElementById('b-left').addEventListener('click', () => queueDir(-1, 0));
+        document.getElementById('b-right').addEventListener('click', () => queueDir(1, 0));
+        document.getElementById('restart-btn').addEventListener('click', startNewGame);
+        ovBtn.addEventListener('click', () => over ? startNewGame() : nextStage());
+
+        startNewGame();
+        setInterval(() => {
+          step();
+          draw();
+        }, 145);
+      })();
+    </script>
+  </body>
+</html>

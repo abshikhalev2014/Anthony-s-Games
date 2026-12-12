@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blackjack 21</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #072617; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 780px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #14532d; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #0b3b24; border: 1px solid #166534; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #86efac; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .btn {
+        background: #0b3b24; color: #f8fafc; border: 1px solid #22c55e;
+        border-radius: 8px; padding: 7px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      }
+      .btn.gold { background: #facc15; color: #1c1917; border-color: transparent; font-weight: 800; }
+      .btn.hit { background: #22c55e; color: #052e16; border-color: transparent; font-weight: 800; }
+      .btn.stand { background: #ef4444; color: #ffffff; border-color: transparent; font-weight: 800; }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .table {
+        flex: 1; min-height: 0; border-radius: 18px; border: 3px solid #78350f;
+        background: radial-gradient(circle at 50% 40%, #15803d 0%, #0f5132 65%, #06301d 100%);
+        padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between;
+        box-shadow: inset 0 0 36px rgba(0,0,0,0.45), 0 18px 40px rgba(0,0,0,0.45);
+      }
+      .hand-zone { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      .zone-lbl { font-size: 0.74rem; font-weight: 800; color: #dcfce7; text-transform: uppercase; letter-spacing: 0.06em; }
+      .cards { display: flex; justify-content: center; gap: 10px; min-height: 102px; align-items: center; flex-wrap: wrap; }
+      .card {
+        width: 72px; height: 102px; border-radius: 10px; background: #ffffff;
+        border: 1px solid #cbd5e1; box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+        display: flex; flex-direction: column; justify-content: space-between; padding: 6px 8px;
+        font-weight: 900; animation: dealIn 160ms ease;
+      }
+      .card.red { color: #dc2626; }
+      .card.black { color: #0f172a; }
+      .card.back {
+        background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px);
+        border: 2px solid #f8fafc;
+      }
+      .c-rank { font-size: 0.95rem; line-height: 1; }
+      .c-suit { font-size: 1.55rem; text-align: center; line-height: 1; }
+      .banner {
+        text-align: center; font-size: 1rem; font-weight: 800; padding: 6px 14px;
+        border-radius: 999px; background: rgba(6, 48, 29, 0.72); border: 1px solid rgba(255,255,255,0.2);
+        align-self: center;
+      }
+      .action-bar {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; flex-shrink: 0;
+      }
+      @keyframes dealIn {
+        0% { transform: translateY(-10px) scale(0.92); opacity: 0.5; }
+        100% { transform: translateY(0) scale(1); opacity: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Chips</span><span id="chips" class="stat-v" style="color:#fde047;">$500</span></div>
+          <div class="stat"><span class="stat-l">Bet</span><span id="bet" class="stat-v" style="color:#38bdf8;">$25</span></div>
+        </div>
+        <button id="refill-btn" class="btn" type="button">Reset $500 Chips</button>
+      </header>
+      <main class="table">
+        <div class="hand-zone">
+          <div class="zone-lbl">Dealer (<span id="d-score">0</span>)</div>
+          <div id="d-cards" class="cards"></div>
+        </div>
+        <div id="banner" class="banner">Place your bet and press Deal!</div>
+        <div class="hand-zone">
+          <div class="zone-lbl">Your Hand (<span id="p-score">0</span>)</div>
+          <div id="p-cards" class="cards"></div>
+        </div>
+      </main>
+      <div class="action-bar" id="bet-bar">
+        <button class="btn" data-bet="10" type="button">+$10</button>
+        <button class="btn" data-bet="25" type="button">+$25</button>
+        <button class="btn" data-bet="50" type="button">+$50</button>
+        <button id="clear-bet" class="btn" type="button">Min $10</button>
+        <button id="deal-btn" class="btn gold" type="button">Deal Hand</button>
+      </div>
+      <div class="action-bar" id="play-bar" style="display:none;">
+        <button id="hit-btn" class="btn hit" type="button">Hit (H)</button>
+        <button id="stand-btn" class="btn stand" type="button">Stand (S)</button>
+        <button id="double-btn" class="btn gold" type="button">Double (D)</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const SUITS = ['♠', '♥', '♦', '♣'];
+        const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        const chipsEl = document.getElementById('chips');
+        const betEl = document.getElementById('bet');
+        const dScoreEl = document.getElementById('d-score');
+        const pScoreEl = document.getElementById('p-score');
+        const dCardsEl = document.getElementById('d-cards');
+        const pCardsEl = document.getElementById('p-cards');
+        const bannerEl = document.getElementById('banner');
+        const betBar = document.getElementById('bet-bar');
+        const playBar = document.getElementById('play-bar');
+        const doubleBtn = document.getElementById('double-btn');
+
+        let chips = Number(localStorage.getItem('bj21_chips') || '500');
+        let bet = Math.min(25, Math.max(10, chips));
+        let shoe = [], pHand = [], dHand = [], playing = false, revealDealer = false;
+
+        function buildShoe() {
+          shoe = [];
+          for (let d = 0; d < 4; d++) {
+            for (const s of SUITS) for (const r of RANKS) shoe.push({ r, s });
+          }
+          for (let i = shoe.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shoe[i], shoe[j]] = [shoe[j], shoe[i]];
+          }
+        }
+
+        function drawCard() {
+          if (shoe.length < 15) buildShoe();
+          return shoe.pop();
+        }
+
+        function handTotal(hand) {
+          let sum = 0, aces = 0;
+          for (const c of hand) {
+            if (c.r === 'A') { sum += 11; aces++; }
+            else if (['K','Q','J'].includes(c.r)) sum += 10;
+            else sum += Number(c.r);
+          }
+          while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+          return sum;
+        }
+
+        function saveChips() {
+          localStorage.setItem('bj21_chips', String(chips));
+          chipsEl.textContent = '$' + chips;
+          betEl.textContent = '$' + bet;
+        }
+
+        function renderCard(c, hidden = false) {
+          const el = document.createElement('div');
+          if (hidden) { el.className = 'card back'; return el; }
+          const isRed = c.s === '♥' || c.s === '♦';
+          el.className = `card ${isRed ? 'red' : 'black'}`;
+          el.innerHTML = `<span class="c-rank">${c.r}</span><span class="c-suit">${c.s}</span><span class="c-rank" style="text-align:right;transform:rotate(180deg);">${c.r}</span>`;
+          return el;
+        }
+
+        function renderTable() {
+          saveChips();
+          dCardsEl.innerHTML = '';
+          dHand.forEach((c, idx) => dCardsEl.appendChild(renderCard(c, idx === 1 && !revealDealer)));
+          pCardsEl.innerHTML = '';
+          pHand.forEach((c) => pCardsEl.appendChild(renderCard(c, false)));
+
+          pScoreEl.textContent = String(handTotal(pHand));
+          dScoreEl.textContent = revealDealer ? String(handTotal(dHand)) : (dHand.length ? String(handTotal([dHand[0]])) : '0');
+          betBar.style.display = playing ? 'none' : 'flex';
+          playBar.style.display = playing ? 'flex' : 'none';
+          doubleBtn.disabled = !playing || pHand.length !== 2 || chips < bet;
+        }
+
+        function finishHand(msg, payout) {
+          playing = false;
+          revealDealer = true;
+          chips += payout;
+          if (chips < 10) {
+            chips = 500;
+            msg += ' · Bankroll refilled to $500!';
+          }
+          bet = Math.min(bet, chips);
+          bannerEl.textContent = msg;
+          renderTable();
+        }
+
+        function deal() {
+          if (playing) return;
+          if (bet > chips) bet = chips;
+          if (bet < 10) bet = 10;
+          chips -= bet;
+          pHand = [drawCard(), drawCard()];
+          dHand = [drawCard(), drawCard()];
+          playing = true; revealDealer = false;
+
+          const pTot = handTotal(pHand), dTot = handTotal(dHand);
+          if (pTot === 21 && dTot === 21) { finishHand('Both Blackjack — Push!', bet); return; }
+          if (pTot === 21) { finishHand('BLACKJACK! Paid 3:2!', Math.floor(bet * 2.5)); return; }
+          if (dTot === 21) { finishHand('Dealer has Blackjack.', 0); return; }
+
+          bannerEl.textContent = 'Hit, Stand, or Double Down';
+          renderTable();
+        }
+
+        function hit() {
+          if (!playing) return;
+          pHand.push(drawCard());
+          const tot = handTotal(pHand);
+          if (tot > 21) { finishHand(`Bust at ${tot}! Dealer wins.`, 0); return; }
+          if (tot === 21) { stand(); return; }
+          renderTable();
+        }
+
+        function stand() {
+          if (!playing) return;
+          revealDealer = true;
+          while (handTotal(dHand) < 17) dHand.push(drawCard());
+          const pTot = handTotal(pHand), dTot = handTotal(dHand);
+          if (dTot > 21) finishHand(`Dealer busts at ${dTot}! You win $${bet * 2}!`, bet * 2);
+          else if (pTot > dTot) finishHand(`You win ${pTot} vs ${dTot}!`, bet * 2);
+          else if (pTot < dTot) finishHand(`Dealer wins ${dTot} vs ${pTot}.`, 0);
+          else finishHand(`Push at ${pTot}! Bet returned.`, bet);
+        }
+
+        function doubleDown() {
+          if (!playing || pHand.length !== 2 || chips < bet) return;
+          chips -= bet;
+          bet *= 2;
+          pHand.push(drawCard());
+          const tot = handTotal(pHand);
+          if (tot > 21) {
+            finishHand(`Doubled & busted at ${tot}!`, 0);
+          } else {
+            stand();
+          }
+          bet = Math.min(25, chips);
+          saveChips();
+        }
+
+        betBar.querySelectorAll('[data-bet]').forEach((b) => {
+          b.addEventListener('click', () => {
+            if (playing) return;
+            bet = Math.min(chips, bet + Number(b.dataset.bet));
+            saveChips();
+          });
+        });
+        document.getElementById('clear-bet').addEventListener('click', () => { bet = Math.min(10, chips); saveChips(); });
+        document.getElementById('deal-btn').addEventListener('click', deal);
+        document.getElementById('hit-btn').addEventListener('click', hit);
+        document.getElementById('stand-btn').addEventListener('click', stand);
+        document.getElementById('double-btn').addEventListener('click', doubleDown);
+        document.getElementById('refill-btn').addEventListener('click', () => {
+          playing = false; pHand = []; dHand = []; chips = 500; bet = 25;
+          bannerEl.textContent = 'Bankroll reset to $500. Press Deal!';
+          renderTable();
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'h' || e.key === 'H') hit();
+          else if (e.key === 's' || e.key === 'S') stand();
+          else if (e.key === 'd' || e.key === 'D') doubleDown();
+          else if (e.key === ' ' && !playing) { e.preventDefault(); deal(); }
+        });
+
+        buildShoe();
+        renderTable();
+      })();
+    </script>
+  </body>
+</html>

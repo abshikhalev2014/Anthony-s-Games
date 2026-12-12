@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#170e29"/>
+  <g transform="translate(160,80)">
+    <circle cx="120" cy="120" r="95" fill="#07040f" stroke="#4c1d95" stroke-width="10"/>
+    <circle cx="360" cy="120" r="95" fill="#07040f" stroke="#4c1d95" stroke-width="10"/>
+    <circle cx="120" cy="340" r="95" fill="#07040f" stroke="#4c1d95" stroke-width="10"/>
+    <circle cx="360" cy="340" r="95" fill="#07040f" stroke="#4c1d95" stroke-width="10"/>
+    <!-- Popping Gold Bot -->
+    <rect x="295" y="40" width="130" height="140" rx="26" fill="#facc15" stroke="#fef9c3" stroke-width="5"/>
+    <circle cx="338" cy="95" r="12" fill="#0f172a"/><circle cx="382" cy="95" r="12" fill="#0f172a"/>
+    <!-- Popping Blue Bot -->
+    <rect x="55" y="260" width="130" height="140" rx="26" fill="#38bdf8" stroke="#bae6fd" stroke-width="5"/>
+    <circle cx="98" cy="315" r="12" fill="#0f172a"/><circle cx="142" cy="315" r="12" fill="#0f172a"/>
+  </g>
+</svg>

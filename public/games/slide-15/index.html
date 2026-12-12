@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>15 Slide Puzzle</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #0b1120; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 660px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #111c33; border: 1px solid #1e3a5f; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #94a3b8; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .controls { display: flex; gap: 6px; }
+      select, .btn {
+        background: #111c33; color: #f8fafc; border: 1px solid #334155;
+        border-radius: 8px; padding: 6px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      }
+      .btn.primary { background: #38bdf8; color: #082f49; border-color: transparent; }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .board {
+        display: grid; gap: 8px;
+        width: min(390px, 84vw, 62vh); aspect-ratio: 1 / 1;
+        background: #111c33; border: 2px solid #38bdf8; border-radius: 16px;
+        padding: 12px; box-shadow: 0 20px 44px rgba(0,0,0,0.5);
+      }
+      .tile {
+        border-radius: 10px; border: 0; font-weight: 900; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        transition: transform 90ms ease, background 120ms ease;
+        font-variant-numeric: tabular-nums;
+      }
+      .tile.filled {
+        background: linear-gradient(145deg, #1e3a8a, #1d4ed8);
+        color: #f8fafc; box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 4px 10px rgba(0,0,0,0.35);
+      }
+      .tile.filled.correct {
+        background: linear-gradient(145deg, #059669, #047857);
+      }
+      .tile.empty { background: #091020; border: 1px dashed #1e293b; cursor: default; }
+      .hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(11, 17, 32, 0.84);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #111c33; border: 2px solid #34d399; border-radius: 14px;
+        padding: 18px 22px; text-align: center; max-width: 290px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; color: #34d399; }
+      .panel p { margin: 0 0 12px; font-size: 0.82rem; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Moves</span><span id="moves" class="stat-v" style="color:#38bdf8;">0</span></div>
+          <div class="stat"><span class="stat-l">Time</span><span id="time" class="stat-v">0s</span></div>
+          <div class="stat"><span class="stat-l">Best</span><span id="best" class="stat-v" style="color:#34d399;">—</span></div>
+        </div>
+        <div class="controls">
+          <select id="size-sel" aria-label="Grid size">
+            <option value="3">3×3 (8)</option>
+            <option value="4" selected>4×4 (15)</option>
+            <option value="5">5×5 (24)</option>
+          </select>
+          <button id="shuffle-btn" class="btn primary" type="button">Shuffle</button>
+        </div>
+      </header>
+      <main class="stage">
+        <div id="board" class="board"></div>
+        <div id="overlay" class="overlay hidden">
+          <div class="panel">
+            <h2>Puzzle Solved!</h2>
+            <p id="ov-desc">Order restored.</p>
+            <button id="ov-btn" class="btn primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </main>
+      <p class="hint">Click any tile adjacent to the gap (or use Arrow keys / WASD) to slide numbers into order</p>
+    </div>
+    <script>
+      (() => {
+        const boardEl = document.getElementById('board');
+        const movesEl = document.getElementById('moves');
+        const timeEl = document.getElementById('time');
+        const bestEl = document.getElementById('best');
+        const sizeSel = document.getElementById('size-sel');
+        const overlay = document.getElementById('overlay');
+        const ovDesc = document.getElementById('ov-desc');
+
+        let N = 4, tiles = [], moves = 0, secs = 0, timerId = null, solved = false;
+
+        function bestKey() { return `slide15_best_${N}`; }
+
+        function updateHud() {
+          movesEl.textContent = String(moves);
+          timeEl.textContent = secs + 's';
+          const b = localStorage.getItem(bestKey());
+          bestEl.textContent = b ? `${b}m` : '—';
+        }
+
+        function isSolved() {
+          for (let i = 0; i < N * N - 1; i++) {
+            if (tiles[i] !== i + 1) return false;
+          }
+          return tiles[N * N - 1] === 0;
+        }
+
+        function newGame() {
+          N = Number(sizeSel.value);
+          tiles = Array.from({ length: N * N }, (_, i) => (i + 1) % (N * N));
+          let blank = N * N - 1, prev = -1;
+          const steps = N * N * 18;
+          for (let s = 0; s < steps; s++) {
+            const r = Math.floor(blank / N), c = blank % N;
+            const nbrs = [];
+            if (r > 0) nbrs.push(blank - N);
+            if (r < N - 1) nbrs.push(blank + N);
+            if (c > 0) nbrs.push(blank - 1);
+            if (c < N - 1) nbrs.push(blank + 1);
+            const cand = nbrs.filter((n) => n !== prev);
+            const pick = cand[Math.floor(Math.random() * cand.length)];
+            [tiles[blank], tiles[pick]] = [tiles[pick], tiles[blank]];
+            prev = blank;
+            blank = pick;
+          }
+          if (isSolved()) {
+            [tiles[N * N - 1], tiles[N * N - 2]] = [tiles[N * N - 2], tiles[N * N - 1]];
+          }
+          moves = 0; secs = 0; solved = false;
+          clearInterval(timerId);
+          timerId = setInterval(() => {
+            if (!solved) { secs++; timeEl.textContent = secs + 's'; }
+          }, 1000);
+          overlay.classList.add('hidden');
+          updateHud();
+          render();
+        }
+
+        function slideIndex(idx) {
+          if (solved) return;
+          const blank = tiles.indexOf(0);
+          const r1 = Math.floor(idx / N), c1 = idx % N;
+          const r2 = Math.floor(blank / N), c2 = blank % N;
+          if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+
+          [tiles[blank], tiles[idx]] = [tiles[idx], tiles[blank]];
+          moves++;
+          updateHud();
+          render();
+
+          if (isSolved()) {
+            solved = true;
+            clearInterval(timerId);
+            const prevBest = Number(localStorage.getItem(bestKey()) || '0');
+            if (!prevBest || moves < prevBest) {
+              localStorage.setItem(bestKey(), String(moves));
+            }
+            updateHud();
+            ovDesc.textContent = `Solved ${N}×${N} grid in ${moves} moves and ${secs}s.`;
+            overlay.classList.remove('hidden');
+          }
+        }
+
+        function render() {
+          boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+          boardEl.innerHTML = '';
+          const fontSize = N === 3 ? '1.8rem' : N === 4 ? '1.35rem' : '1.05rem';
+          tiles.forEach((val, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.style.fontSize = fontSize;
+            if (val === 0) {
+              btn.className = 'tile empty';
+              btn.disabled = true;
+            } else {
+              const inPlace = val === idx + 1;
+              btn.className = `tile filled ${inPlace ? 'correct' : ''}`;
+              btn.textContent = String(val);
+              btn.addEventListener('click', () => slideIndex(idx));
+            }
+            boardEl.appendChild(btn);
+          });
+        }
+
+        window.addEventListener('keydown', (e) => {
+          const blank = tiles.indexOf(0);
+          const r = Math.floor(blank / N), c = blank % N;
+          let target = -1;
+          if (e.key === 'ArrowUp' || e.key === 'w') target = r < N - 1 ? blank + N : -1;
+          else if (e.key === 'ArrowDown' || e.key === 's') target = r > 0 ? blank - N : -1;
+          else if (e.key === 'ArrowLeft' || e.key === 'a') target = c < N - 1 ? blank + 1 : -1;
+          else if (e.key === 'ArrowRight' || e.key === 'd') target = c > 0 ? blank - 1 : -1;
+          if (target !== -1) {
+            e.preventDefault();
+            slideIndex(target);
+          }
+        });
+
+        sizeSel.addEventListener('change', newGame);
+        document.getElementById('shuffle-btn').addEventListener('click', newGame);
+        document.getElementById('ov-btn').addEventListener('click', newGame);
+
+        newGame();
+      })();
+    </script>
+  </body>
+</html>

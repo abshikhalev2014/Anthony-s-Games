@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mancala Stones</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #17110d; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 780px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #38281d; flex-shrink: 0;
+      }
+      .turn-pill {
+        font-size: 0.8rem; font-weight: 800; padding: 5px 12px; border-radius: 8px;
+        background: #291d15; border: 1px solid #594131; color: #fbbf24;
+      }
+      .controls { display: flex; gap: 6px; }
+      select, .btn {
+        background: #291d15; color: #f8fafc; border: 1px solid #594131;
+        border-radius: 8px; padding: 6px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      }
+      .btn.primary { background: #f59e0b; color: #1c1917; border-color: transparent; }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .tray {
+        width: min(700px, 95vw);
+        background: linear-gradient(145deg, #5c3a21, #3e2412);
+        border: 3px solid #925c33; border-radius: 26px;
+        padding: 18px; display: grid; grid-template-columns: 78px 1fr 78px; gap: 14px;
+        box-shadow: 0 22px 48px rgba(0,0,0,0.6), inset 0 2px 6px rgba(255,255,255,0.12);
+      }
+      .store {
+        background: #26150a; border: 2px solid #784826; border-radius: 18px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 6px; padding: 10px 6px; box-shadow: inset 0 6px 14px rgba(0,0,0,0.7);
+      }
+      .store-lbl { font-size: 0.62rem; font-weight: 800; color: #d6d3d1; text-transform: uppercase; }
+      .store-cnt { font-size: 1.7rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+      .rows { display: flex; flex-direction: column; gap: 14px; }
+      .row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+      .pit {
+        aspect-ratio: 1 / 1; border-radius: 50%; border: 2px solid #784826;
+        background: radial-gradient(circle at 50% 60%, #1c0f06, #311b0c);
+        box-shadow: inset 0 5px 12px rgba(0,0,0,0.75);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        cursor: default; position: relative; transition: transform 100ms ease, border-color 120ms ease;
+      }
+      .pit.playable { cursor: pointer; border-color: #fbbf24; }
+      .pit.playable:hover { transform: scale(1.06); }
+      .pit-num { font-size: 1.15rem; font-weight: 900; color: #f8fafc; font-variant-numeric: tabular-nums; }
+      .pebbles { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 70%; }
+      .pebble { width: 6px; height: 6px; border-radius: 50%; }
+      .hint { text-align: center; font-size: 0.72rem; color: #a8a29e; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(23, 17, 13, 0.84);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #291d15; border: 2px solid #f59e0b; border-radius: 14px;
+        padding: 18px 22px; text-align: center; max-width: 290px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .panel p { margin: 0 0 12px; font-size: 0.82rem; color: #e7e5e4; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <span id="status" class="turn-pill">Player 1's Turn (Bottom Row)</span>
+        <div class="controls">
+          <select id="mode-sel" aria-label="Game mode">
+            <option value="ai" selected>1P vs Smart Bot</option>
+            <option value="2p">2P Local</option>
+          </select>
+          <button id="new-btn" class="btn primary" type="button">New Board</button>
+        </div>
+      </header>
+      <main class="stage">
+        <div class="tray">
+          <div class="store">
+            <span class="store-lbl" id="top-lbl">Bot</span>
+            <span id="store-top" class="store-cnt" style="color:#38bdf8;">0</span>
+          </div>
+          <div class="rows">
+            <div id="row-top" class="row"></div>
+            <div id="row-bot" class="row"></div>
+          </div>
+          <div class="store">
+            <span class="store-lbl">You / P1</span>
+            <span id="store-bot" class="store-cnt" style="color:#fbbf24;">0</span>
+          </div>
+        </div>
+        <div id="overlay" class="overlay hidden">
+          <div class="panel">
+            <h2 id="ov-title">Game Over</h2>
+            <p id="ov-desc">Final count.</p>
+            <button id="ov-btn" class="btn primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </main>
+      <p class="hint">Click a bottom pit to sow stones counterclockwise · Land in your right store for a bonus turn, or empty pit to capture across!</p>
+    </div>
+    <script>
+      (() => {
+        // Indices: 0..5 = P1 bottom pits (L->R), 6 = P1 store, 7..12 = P2/AI top pits (R->L), 13 = P2 store
+        const GEM_COLS = ['#38bdf8', '#fbbf24', '#34d399', '#fb7185', '#c084fc'];
+        const rowTop = document.getElementById('row-top');
+        const rowBot = document.getElementById('row-bot');
+        const storeBot = document.getElementById('store-bot');
+        const storeTop = document.getElementById('store-top');
+        const statusEl = document.getElementById('status');
+        const modeSel = document.getElementById('mode-sel');
+        const topLbl = document.getElementById('top-lbl');
+        const overlay = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+
+        let pits, turn, over, busy;
+
+        function startGame() {
+          pits = [4,4,4,4,4,4, 0, 4,4,4,4,4,4, 0];
+          turn = 1; over = false; busy = false;
+          topLbl.textContent = modeSel.value === 'ai' ? 'Bot' : 'Player 2';
+          overlay.classList.add('hidden');
+          render('Your Turn — Pick a bottom pit');
+        }
+
+        function simulateSow(arr, idx, player) {
+          const b = [...arr];
+          let stones = b[idx];
+          b[idx] = 0;
+          let pos = idx;
+          const oppStore = player === 1 ? 13 : 6;
+          const myStore = player === 1 ? 6 : 13;
+
+          while (stones > 0) {
+            pos = (pos + 1) % 14;
+            if (pos === oppStore) continue;
+            b[pos]++;
+            stones--;
+          }
+
+          let extraTurn = pos === myStore;
+          const isMyPit = player === 1 ? pos >= 0 && pos <= 5 : pos >= 7 && pos <= 12;
+          if (isMyPit && b[pos] === 1) {
+            const opp = 12 - pos;
+            if (b[opp] > 0) {
+              b[myStore] += b[opp] + 1;
+              b[pos] = 0;
+              b[opp] = 0;
+            }
+          }
+          return { b, extraTurn };
+        }
+
+        function checkEnd(b) {
+          const botSum = b.slice(0, 6).reduce((a, v) => a + v, 0);
+          const topSum = b.slice(7, 13).reduce((a, v) => a + v, 0);
+          if (botSum === 0 || topSum === 0) {
+            b[6] += botSum;
+            b[13] += topSum;
+            for (let i = 0; i < 6; i++) b[i] = 0;
+            for (let i = 7; i < 13; i++) b[i] = 0;
+            return true;
+          }
+          return false;
+        }
+
+        function bestAiPit() {
+          let bestIdx = -1, bestScore = -Infinity;
+          for (let idx = 7; idx <= 12; idx++) {
+            if (pits[idx] === 0) continue;
+            const sim = simulateSow(pits, idx, 2);
+            const sc = (sim.b[13] - sim.b[6]) + (sim.extraTurn ? 3 : 0);
+            if (sc > bestScore) { bestScore = sc; bestIdx = idx; }
+          }
+          return bestIdx;
+        }
+
+        function playPit(idx) {
+          if (over || busy || pits[idx] === 0) return;
+          if (turn === 1 && (idx < 0 || idx > 5)) return;
+          if (turn === 2 && (idx < 7 || idx > 12)) return;
+
+          const res = simulateSow(pits, idx, turn);
+          pits = res.b;
+
+          if (checkEnd(pits)) {
+            over = true;
+            render('Match Complete');
+            const p1 = pits[6], p2 = pits[13];
+            ovTitle.textContent = p1 > p2 ? 'Player 1 Wins!' : p2 > p1 ? (modeSel.value === 'ai' ? 'Bot Wins!' : 'Player 2 Wins!') : 'Tie Match!';
+            ovDesc.textContent = `Final Stones — You: ${p1} · ${topLbl.textContent}: ${p2}`;
+            setTimeout(() => overlay.classList.remove('hidden'), 280);
+            return;
+          }
+
+          if (res.extraTurn) {
+            render(turn === 1 ? 'Bonus Turn! Pick again' : `${topLbl.textContent} got a bonus turn!`);
+          } else {
+            turn = turn === 1 ? 2 : 1;
+            render(turn === 1 ? "Your Turn — Pick a bottom pit" : `${topLbl.textContent}'s Turn`);
+          }
+
+          if (modeSel.value === 'ai' && turn === 2 && !over) {
+            busy = true;
+            setTimeout(() => {
+              busy = false;
+              const move = bestAiPit();
+              if (move !== -1) playPit(move);
+            }, 460);
+          }
+        }
+
+        function makePitEl(idx, canClick) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pit ${canClick ? 'playable' : ''}`;
+          const cnt = pits[idx];
+          const num = document.createElement('span');
+          num.className = 'pit-num';
+          num.textContent = String(cnt);
+          btn.appendChild(num);
+
+          const dots = document.createElement('div');
+          dots.className = 'pebbles';
+          const showCount = Math.min(cnt, 10);
+          for (let i = 0; i < showCount; i++) {
+            const d = document.createElement('span');
+            d.className = 'pebble';
+            d.style.background = GEM_COLS[(idx + i) % GEM_COLS.length];
+            dots.appendChild(d);
+          }
+          btn.appendChild(dots);
+          if (canClick) btn.addEventListener('click', () => playPit(idx));
+          return btn;
+        }
+
+        function render(msg) {
+          if (msg) statusEl.textContent = msg;
+          storeBot.textContent = String(pits[6]);
+          storeTop.textContent = String(pits[13]);
+
+          rowTop.innerHTML = '';
+          // Top row displays indices 12 down to 7 left-to-right
+          for (let idx = 12; idx >= 7; idx--) {
+            const canClick = !over && !busy && turn === 2 && modeSel.value === '2p' && pits[idx] > 0;
+            rowTop.appendChild(makePitEl(idx, canClick));
+          }
+
+          rowBot.innerHTML = '';
+          for (let idx = 0; idx <= 5; idx++) {
+            const canClick = !over && !busy && turn === 1 && pits[idx] > 0;
+            rowBot.appendChild(makePitEl(idx, canClick));
+          }
+        }
+
+        modeSel.addEventListener('change', startGame);
+        document.getElementById('new-btn').addEventListener('click', startGame);
+        document.getElementById('ov-btn').addEventListener('click', startGame);
+
+        startGame();
+      })();
+    </script>
+  </body>
+</html>

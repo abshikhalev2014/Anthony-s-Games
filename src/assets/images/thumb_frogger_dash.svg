@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="120" fill="#064e3b"/>
+  <rect y="120" width="800" height="180" fill="#0c4a6e"/>
+  <rect y="300" width="800" height="60" fill="#14532d"/>
+  <rect y="360" width="800" height="180" fill="#1e293b"/>
+  <rect y="540" width="800" height="60" fill="#14532d"/>
+  <rect x="120" y="160" width="210" height="54" rx="16" fill="#92400e" stroke="#d97706" stroke-width="4"/>
+  <rect x="440" y="228" width="220" height="54" rx="16" fill="#78350f" stroke="#d97706" stroke-width="4"/>
+  <rect x="160" y="388" width="140" height="56" rx="12" fill="#fb7185"/>
+  <rect x="490" y="460" width="150" height="56" rx="12" fill="#fbbf24"/>
+  <!-- Frog -->
+  <rect x="364" y="306" width="72" height="52" rx="18" fill="#4ade80" stroke="#052e16" stroke-width="4"/>
+  <circle cx="384" cy="322" r="6" fill="#052e16"/><circle cx="416" cy="322" r="6" fill="#052e16"/>
+</svg>

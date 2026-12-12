@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Block Drop</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #070b14; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 720px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+      .stat {
+        background: #111827; border: 1px solid #1f2937; border-radius: 8px;
+        padding: 3px 10px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+      .stat-v { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .controls { display: flex; gap: 6px; }
+      .btn {
+        background: #111827; color: #f8fafc; border: 1px solid #334155;
+        border-radius: 8px; padding: 6px 11px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+      }
+      .btn.primary { background: #22d3ee; color: #020617; border-color: transparent; font-weight: 700; }
+      .main {
+        flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 14px;
+      }
+      .board-wrap {
+        position: relative; height: min(100%, 460px); aspect-ratio: 10 / 20;
+        background: #0b1120; border: 2px solid #22d3ee; border-radius: 12px;
+        box-shadow: 0 18px 40px rgba(0,0,0,0.55); overflow: hidden;
+      }
+      canvas { display: block; width: 100%; height: 100%; }
+      .side {
+        display: flex; flex-direction: column; gap: 10px; width: 118px; flex-shrink: 0;
+      }
+      .box {
+        background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 8px; text-align: center;
+      }
+      .box-title { font-size: 0.62rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px; }
+      .mini { width: 84px; height: 64px; margin: 0 auto; display: block; }
+      .touch-pad {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0;
+      }
+      .pad-btn {
+        background: #111827; border: 1px solid #334155; color: #e2e8f0; border-radius: 8px;
+        padding: 7px 4px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      }
+      .pad-btn:active { background: #1e293b; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(7, 11, 20, 0.84);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+        padding: 16px;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #0f172a; border: 1px solid #22d3ee; border-radius: 12px;
+        padding: 16px 18px; text-align: center; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.15rem; }
+      .panel p { margin: 0 0 12px; font-size: 0.78rem; color: #cbd5e1; }
+      @media (max-width: 520px) {
+        .side { width: 92px; }
+        .mini { width: 68px; height: 52px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Score</span><span id="score" class="stat-v" style="color:#22d3ee;">0</span></div>
+          <div class="stat"><span class="stat-l">Lines</span><span id="lines" class="stat-v">0</span></div>
+          <div class="stat"><span class="stat-l">Level</span><span id="level" class="stat-v" style="color:#fbbf24;">1</span></div>
+          <div class="stat"><span class="stat-l">Best</span><span id="best" class="stat-v" style="color:#34d399;">0</span></div>
+        </div>
+        <div class="controls">
+          <button id="pause-btn" class="btn" type="button">Pause</button>
+          <button id="restart-btn" class="btn primary" type="button">Restart</button>
+        </div>
+      </header>
+      <main class="main">
+        <div class="board-wrap">
+          <canvas id="board" width="240" height="480"></canvas>
+          <div id="overlay" class="overlay hidden">
+            <div class="panel">
+              <h2 id="ov-title">Game Over</h2>
+              <p id="ov-desc">Stack reached the top.</p>
+              <button id="ov-btn" class="btn primary" type="button">Play Again</button>
+            </div>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="box">
+            <div class="box-title">Next</div>
+            <canvas id="next" class="mini" width="96" height="72"></canvas>
+          </div>
+          <div class="box">
+            <div class="box-title">Hold (C)</div>
+            <canvas id="hold" class="mini" width="96" height="72"></canvas>
+          </div>
+          <div class="box" style="font-size:0.65rem;color:#94a3b8;line-height:1.45;text-align:left;">
+            <div><strong>← →</strong> Move</div>
+            <div><strong>↑</strong> Rotate</div>
+            <div><strong>↓</strong> Soft Drop</div>
+            <div><strong>Space</strong> Hard Drop</div>
+            <div><strong>C</strong> Hold Piece</div>
+          </div>
+        </aside>
+      </main>
+      <div class="touch-pad">
+        <button id="t-left" class="pad-btn" type="button">◀ Left</button>
+        <button id="t-rot" class="pad-btn" type="button">↻ Rotate</button>
+        <button id="t-drop" class="pad-btn" type="button">⬇ Drop</button>
+        <button id="t-right" class="pad-btn" type="button">Right ▶</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const COLS = 10, ROWS = 20, CELL = 24;
+        const canvas = document.getElementById('board');
+        const ctx = canvas.getContext('2d');
+        const nextCanvas = document.getElementById('next');
+        const nextCtx = nextCanvas.getContext('2d');
+        const holdCanvas = document.getElementById('hold');
+        const holdCtx = holdCanvas.getContext('2d');
+
+        const COLORS = [
+          null,
+          '#22d3ee', // I
+          '#facc15', // O
+          '#c084fc', // T
+          '#4ade80', // S
+          '#f87171', // Z
+          '#60a5fa', // J
+          '#fb923c', // L
+        ];
+        const SHAPES = [
+          null,
+          [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+          [[2,2],[2,2]],
+          [[0,3,0],[3,3,3],[0,0,0]],
+          [[0,4,4],[4,4,0],[0,0,0]],
+          [[5,5,0],[0,5,5],[0,0,0]],
+          [[6,0,0],[6,6,6],[0,0,0]],
+          [[0,0,7],[7,7,7],[0,0,0]],
+        ];
+
+        const scoreEl = document.getElementById('score');
+        const linesEl = document.getElementById('lines');
+        const levelEl = document.getElementById('level');
+        const bestEl = document.getElementById('best');
+        const overlay = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+        const pauseBtn = document.getElementById('pause-btn');
+
+        let best = Number(localStorage.getItem('block_drop_best') || '0');
+        bestEl.textContent = String(best);
+
+        let board, bag, current, nextType, holdType, canHold, score, lines, level, paused, over;
+        let lastTime = 0, dropAccum = 0, animId = null;
+
+        let audioCtx = null;
+        function beep(freq, dur = 0.06, type = 'triangle') {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type; o.frequency.value = freq;
+            g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+          } catch {}
+        }
+
+        function refillBag() {
+          const arr = [1, 2, 3, 4, 5, 6, 7];
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          bag.push(...arr);
+        }
+
+        function pullType() {
+          if (bag.length < 4) refillBag();
+          return bag.shift();
+        }
+
+        function makePiece(type) {
+          const shape = SHAPES[type].map((r) => [...r]);
+          return {
+            type,
+            matrix: shape,
+            x: Math.floor((COLS - shape[0].length) / 2),
+            y: type === 1 ? -1 : 0,
+          };
+        }
+
+        function collides(mat, ox, oy) {
+          for (let r = 0; r < mat.length; r++) {
+            for (let c = 0; c < mat[r].length; c++) {
+              if (!mat[r][c]) continue;
+              const nx = ox + c, ny = oy + r;
+              if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+              if (ny >= 0 && board[ny][nx]) return true;
+            }
+          }
+          return false;
+        }
+
+        function rotateMat(mat) {
+          const N = mat.length;
+          const res = Array.from({ length: N }, () => Array(N).fill(0));
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) res[c][N - 1 - r] = mat[r][c];
+          }
+          return res;
+        }
+
+        function spawnNext() {
+          current = makePiece(nextType);
+          nextType = pullType();
+          canHold = true;
+          if (collides(current.matrix, current.x, current.y)) {
+            over = true;
+            beep(160, 0.25, 'sawtooth');
+            ovTitle.textContent = 'Game Over';
+            ovDesc.textContent = `Final score: ${score} · ${lines} lines cleared`;
+            overlay.classList.remove('hidden');
+          }
+          drawMini(nextCtx, nextType);
+        }
+
+        function lockPiece() {
+          for (let r = 0; r < current.matrix.length; r++) {
+            for (let c = 0; c < current.matrix[r].length; c++) {
+              const v = current.matrix[r][c];
+              if (!v) continue;
+              const ny = current.y + r;
+              if (ny >= 0) board[ny][current.x + c] = v;
+            }
+          }
+          let cleared = 0;
+          for (let r = ROWS - 1; r >= 0; r--) {
+            if (board[r].every((v) => v !== 0)) {
+              board.splice(r, 1);
+              board.unshift(Array(COLS).fill(0));
+              cleared++;
+              r++;
+            }
+          }
+          if (cleared > 0) {
+            const pts = [0, 100, 300, 500, 800][cleared] || 800;
+            score += pts * level;
+            lines += cleared;
+            level = Math.floor(lines / 10) + 1;
+            beep(440 + cleared * 110, 0.12);
+          } else {
+            score += 4;
+            beep(210, 0.04);
+          }
+          updateStats();
+          spawnNext();
+        }
+
+        function updateStats() {
+          scoreEl.textContent = String(score);
+          linesEl.textContent = String(lines);
+          levelEl.textContent = String(level);
+          if (score > best) {
+            best = score;
+            bestEl.textContent = String(best);
+            localStorage.setItem('block_drop_best', String(best));
+          }
+        }
+
+        function move(dx) {
+          if (paused || over) return;
+          if (!collides(current.matrix, current.x + dx, current.y)) current.x += dx;
+        }
+
+        function rotate() {
+          if (paused || over) return;
+          const rot = rotateMat(current.matrix);
+          const kicks = [0, -1, 1, -2, 2];
+          for (const k of kicks) {
+            if (!collides(rot, current.x + k, current.y)) {
+              current.matrix = rot;
+              current.x += k;
+              beep(340, 0.03);
+              return;
+            }
+          }
+        }
+
+        function softDrop() {
+          if (paused || over) return;
+          if (!collides(current.matrix, current.x, current.y + 1)) {
+            current.y++;
+            dropAccum = 0;
+          } else {
+            lockPiece();
+          }
+        }
+
+        function hardDrop() {
+          if (paused || over) return;
+          let steps = 0;
+          while (!collides(current.matrix, current.x, current.y + 1)) {
+            current.y++;
+            steps++;
+          }
+          score += steps * 2;
+          lockPiece();
+        }
+
+        function holdPiece() {
+          if (paused || over || !canHold) return;
+          const prev = current.type;
+          if (holdType === null) {
+            holdType = prev;
+            spawnNext();
+          } else {
+            current = makePiece(holdType);
+            holdType = prev;
+          }
+          canHold = false;
+          drawMini(holdCtx, holdType);
+          beep(300, 0.05);
+        }
+
+        function drawBlock(c2d, x, y, color, size, alpha = 1) {
+          c2d.save();
+          c2d.globalAlpha = alpha;
+          c2d.fillStyle = color;
+          c2d.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+          c2d.fillStyle = 'rgba(255,255,255,0.22)';
+          c2d.fillRect(x * size + 2, y * size + 2, size - 4, 4);
+          c2d.restore();
+        }
+
+        function drawMini(c2d, type) {
+          c2d.clearRect(0, 0, 96, 72);
+          if (!type) return;
+          const mat = SHAPES[type];
+          const sz = 16;
+          const ox = (96 - mat[0].length * sz) / 2;
+          const oy = (72 - mat.length * sz) / 2;
+          for (let r = 0; r < mat.length; r++) {
+            for (let c = 0; c < mat[r].length; c++) {
+              if (!mat[r][c]) continue;
+              c2d.fillStyle = COLORS[type];
+              c2d.fillRect(ox + c * sz + 1, oy + r * sz + 1, sz - 2, sz - 2);
+            }
+          }
+        }
+
+        function draw() {
+          ctx.fillStyle = '#0b1120';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.strokeStyle = 'rgba(30,41,59,0.55)';
+          ctx.lineWidth = 1;
+          for (let x = 1; x < COLS; x++) {
+            ctx.beginPath(); ctx.moveTo(x * CELL, 0); ctx.lineTo(x * CELL, canvas.height); ctx.stroke();
+          }
+          for (let y = 1; y < ROWS; y++) {
+            ctx.beginPath(); ctx.moveTo(0, y * CELL); ctx.lineTo(canvas.width, y * CELL); ctx.stroke();
+          }
+
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              if (board[r][c]) drawBlock(ctx, c, r, COLORS[board[r][c]], CELL);
+            }
+          }
+
+          if (!over && current) {
+            let gy = current.y;
+            while (!collides(current.matrix, current.x, gy + 1)) gy++;
+            for (let r = 0; r < current.matrix.length; r++) {
+              for (let c = 0; c < current.matrix[r].length; c++) {
+                if (current.matrix[r][c] && gy + r >= 0) {
+                  drawBlock(ctx, current.x + c, gy + r, COLORS[current.type], CELL, 0.22);
+                }
+              }
+            }
+            for (let r = 0; r < current.matrix.length; r++) {
+              for (let c = 0; c < current.matrix[r].length; c++) {
+                if (current.matrix[r][c] && current.y + r >= 0) {
+                  drawBlock(ctx, current.x + c, current.y + r, COLORS[current.type], CELL);
+                }
+              }
+            }
+          }
+        }
+
+        function loop(ts) {
+          const dt = ts - lastTime;
+          lastTime = ts;
+          if (!paused && !over) {
+            dropAccum += dt;
+            const interval = Math.max(110, 760 - (level - 1) * 65);
+            if (dropAccum >= interval) {
+              dropAccum = 0;
+              softDrop();
+            }
+          }
+          draw();
+          animId = requestAnimationFrame(loop);
+        }
+
+        function restart() {
+          board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+          bag = []; refillBag();
+          nextType = pullType();
+          holdType = null; canHold = true;
+          score = 0; lines = 0; level = 1; paused = false; over = false; dropAccum = 0;
+          pauseBtn.textContent = 'Pause';
+          overlay.classList.add('hidden');
+          drawMini(holdCtx, null);
+          updateStats();
+          spawnNext();
+        }
+
+        function togglePause() {
+          if (over) return;
+          paused = !paused;
+          pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+          if (paused) {
+            ovTitle.textContent = 'Paused';
+            ovDesc.textContent = 'Press P or Resume to continue.';
+            overlay.classList.remove('hidden');
+          } else {
+            overlay.classList.add('hidden');
+          }
+        }
+
+        window.addEventListener('keydown', (e) => {
+          if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key)) e.preventDefault();
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') move(-1);
+          else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') move(1);
+          else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') rotate();
+          else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') softDrop();
+          else if (e.key === ' ') hardDrop();
+          else if (e.key === 'c' || e.key === 'C') holdPiece();
+          else if (e.key === 'p' || e.key === 'P') togglePause();
+        });
+
+        document.getElementById('t-left').addEventListener('click', () => move(-1));
+        document.getElementById('t-right').addEventListener('click', () => move(1));
+        document.getElementById('t-rot').addEventListener('click', rotate);
+        document.getElementById('t-drop').addEventListener('click', hardDrop);
+        document.getElementById('restart-btn').addEventListener('click', restart);
+        document.getElementById('ov-btn').addEventListener('click', () => paused ? togglePause() : restart());
+        pauseBtn.addEventListener('click', togglePause);
+
+        restart();
+        if (animId) cancelAnimationFrame(animId);
+        lastTime = performance.now();
+        animId = requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

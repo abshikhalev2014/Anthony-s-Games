@@ -611,6 +611,126 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Окружайте фишки соперника на доске 8×8, чтобы перевернуть их и захватить углы поля.',
         controls: 'Нажмите на золотую точку хода · Бот или 2 игрока',
       },
+      'block-drop': {
+        title: 'Падающие блоки',
+        description:
+          'Вращайте и складывайте падающие неоновые фигуры, очищайте ряды и ускоряйте уровень.',
+        controls: 'Стрелки или A/D — движение · Вверх — поворот · Пробел — сброс · C — запас',
+      },
+      'flappy-wing': {
+        title: 'Небесный прыгун',
+        description:
+          'Пролетайте между изумрудными воротами, зарабатывайте медали и бейте собственный рекорд.',
+        controls: 'Клик, касание или Пробел / Стрелка вверх — взмах',
+      },
+      'dino-sprint': {
+        title: 'Кибер-бегун',
+        description:
+          'Мчитесь по неоновому горизонту, перепрыгивайте препятствия и пригибайтесь под дронами.',
+        controls: 'Пробел / Вверх / клик — прыжок · Вниз / S — пригнуться',
+      },
+      'whack-bot': {
+        title: 'Ударь бота',
+        description:
+          'Набивайте комбо по синим и золотым ботам за 45 секунд и избегайте красных бомб.',
+        controls: 'Кликайте по ботам или нажимайте клавиши 1–9',
+      },
+      'frogger-dash': {
+        title: 'Прыжок через трассу',
+        description:
+          'Пересекайте оживлённое шоссе и прыгайте по брёвнам на реке до пяти заветных кувшинок.',
+        controls: 'Стрелки, WASD или экранные кнопки направления',
+      },
+      'pac-maze': {
+        title: 'Охотник за точками',
+        description:
+          'Соберите все точки в светящемся лабиринте и берите энергосферы, чтобы прогнать призраков.',
+        controls: 'Стрелки, WASD или кнопки на экране',
+      },
+      'cannon-defender': {
+        title: 'Ракетный щит',
+        description:
+          'Защищайте четыре купола города от метеоритного дождя с помощью точных перехватов.',
+        controls: 'Кликните или коснитесь неба для запуска перехватчика',
+      },
+      'gravity-flip': {
+        title: 'Смена гравитации',
+        description:
+          'Мгновенно переключайте гравитацию между полом и потолком, огибая лазерные стены.',
+        controls: 'Клик, касание или Пробел / Вверх / Вниз — сменить гравитацию',
+      },
+      'slide-15': {
+        title: 'Пятнашки',
+        description:
+          'Передвигайте числа на полях 3×3, 4×4 и 5×5, чтобы выстроить их по порядку за минимум ходов.',
+        controls: 'Клик по соседней плитке или Стрелки / WASD',
+      },
+      'color-flood': {
+        title: 'Заливка цветом',
+        description:
+          'Объедините все 196 клеток мозаики в один цвет из верхнего левого угла за 25 ходов.',
+        controls: 'Выбирайте палитру кликом или клавишами 1–6',
+      },
+      'simon-pulse': {
+        title: 'Эхо-ритм',
+        description:
+          'Запоминайте и повторяйте удлиняющуюся световую и звуковую последовательность.',
+        controls: 'Клик по секторам или клавиши 1–4',
+      },
+      'math-sprint': {
+        title: 'Быстрый счёт',
+        description:
+          'Решайте примеры на скорость за 60 секунд и набирайте серии правильных ответов.',
+        controls: 'Клик по карточке ответа или клавиши 1–4',
+      },
+      'word-search': {
+        title: 'Поиск слов',
+        description:
+          'Находите спрятанные слова в сетке 10×10 во всех восьми направлениях на 4 темы.',
+        controls: 'Проведите мышкой или пальцем по буквам · Есть кнопка подсказки',
+      },
+      'pipe-flow': {
+        title: 'Соедини цепи',
+        description:
+          'Проложите непересекающиеся цветные линии между парными контактами на полях до 7×7.',
+        controls: 'Тяните линию от одной точки к парной того же цвета',
+      },
+      'chess-arena': {
+        title: 'Шахматы',
+        description:
+          'Классические шахматы 8×8 с рокировкой, взятием на проходе, превращением пешек и умным ботом.',
+        controls: 'Нажмите на фигуру и выберите подсвеченную клетку · Бот или 2 игрока',
+      },
+      'battleship-grid': {
+        title: 'Морской бой',
+        description:
+          'Расставьте флот из 5 кораблей на поле 10×10 и потопите эскадру умного бота раньше, чем он вашу.',
+        controls: 'Клик для расстановки (R — поворот) или Авто · Клик по радару для залпа',
+      },
+      'mancala-pit': {
+        title: 'Манкала',
+        description:
+          'Раскладывайте камни против часовой стрелки, получайте доп. ходы и захватывайте лунки соперника.',
+        controls: 'Нажмите на любую лунку своего нижнего ряда · Бот или 2 игрока',
+      },
+      'blackjack-21': {
+        title: 'Блэкджек 21',
+        description:
+          'Набирайте 21 очко на зелёном сукне со ставками фишками, удвоением и выплатой 3:2 за блэкджек.',
+        controls: 'Выберите ставку и нажмите Раздать · H — ещё · S — хватит · D — удвоить',
+      },
+      'gomoku-five': {
+        title: 'Пять в ряд (Гомоку)',
+        description:
+          'Выкладывайте чёрные и белые камни на доске 15×15, чтобы первым собрать линию из пяти.',
+        controls: 'Клик по пересечению линий · Стратегический бот или 2 игрока',
+      },
+      'dots-boxes': {
+        title: 'Точки и квадраты',
+        description:
+          'Соединяйте точки отрезками, закрывайте квадраты ради бонусных ходов и переиграйте бота.',
+        controls: 'Клик между точками · Размеры 4×4 или 5×5 · Бот или 2 игрока',
+      },
     },
   },
 
@@ -907,6 +1027,126 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         description:
           'Rodea las fichas del oponente en un tablero 8×8 para voltear líneas enteras y dominar las esquinas.',
         controls: 'Pulsa cualquier punto dorado válido · Bot o 2J Local',
+      },
+      'block-drop': {
+        title: 'Bloques en Caída',
+        description:
+          'Gira y encaja piezas neón para completar líneas horizontales, guardar piezas y subir de nivel.',
+        controls: 'Flechas o A/D para mover · Arriba para girar · Espacio para soltar · C guardar',
+      },
+      'flappy-wing': {
+        title: 'Salto Celeste',
+        description:
+          'Aletea entre puertas esmeralda en el cielo, consigue medallas y supera tu mejor marca.',
+        controls: 'Clic, toque o Espacio / Flecha arriba para volar',
+      },
+      'dino-sprint': {
+        title: 'Ciber Corredor',
+        description:
+          'Corre sin parar por un horizonte neón saltando obstáculos y agachándote bajo drones.',
+        controls: 'Espacio / Arriba / tocar para saltar · Abajo / S para agacharse',
+      },
+      'whack-bot': {
+        title: 'Golpea al Bot',
+        description:
+          'Aplasta bots azules y dorados en una ráfaga de 45 segundos sin tocar las bombas rojas.',
+        controls: 'Haz clic en los bots o pulsa las teclas 1–9',
+      },
+      'frogger-dash': {
+        title: 'Salto en Autopista',
+        description:
+          'Esquiva coches a toda velocidad y salta sobre troncos flotantes hasta llenar los 5 nenúfares.',
+        controls: 'Flechas, WASD o botones direccionales en pantalla',
+      },
+      'pac-maze': {
+        title: 'Cazapuntos',
+        description:
+          'Come todos los puntos del laberinto luminoso y usa orbes de poder para asustar a los fantasmas.',
+        controls: 'Flechas, WASD o cruceta en pantalla',
+      },
+      'cannon-defender': {
+        title: 'Escudo de Misiles',
+        description:
+          'Protege cuatro cúpulas urbanas de lluvias de meteoritos lanzando explosiones interceptoras.',
+        controls: 'Haz clic o toca el cielo para disparar explosiones defensivas',
+      },
+      'gravity-flip': {
+        title: 'Cambio de Gravedad',
+        description:
+          'Invierte la gravedad entre suelo y techo al instante para esquivar muros láser y recoger gemas.',
+        controls: 'Clic, toque o Espacio / Arriba / Abajo para invertir gravedad',
+      },
+      'slide-15': {
+        title: 'Puzle Deslizante 15',
+        description:
+          'Desliza fichas numeradas en tableros de 3×3, 4×4 y 5×5 hasta ordenar toda la secuencia.',
+        controls: 'Haz clic en fichas adyacentes o usa Flechas / WASD',
+      },
+      'color-flood': {
+        title: 'Inundación Cromática',
+        description:
+          'Expande el color desde la esquina superior izquierda y unifica las 196 casillas en 25 turnos.',
+        controls: 'Pulsa los colores o usa las teclas 1–6',
+      },
+      'simon-pulse': {
+        title: 'Secuencia Eco',
+        description:
+          'Memoriza y repite el patrón creciente de luces y tonos musicales en cuatro cuadrantes.',
+        controls: 'Haz clic en los cuadrantes o pulsa las teclas 1–4',
+      },
+      'math-sprint': {
+        title: 'Cálculo Rápido',
+        description:
+          'Resuelve operaciones en una carrera de 60 segundos donde cada racha multiplica tus puntos.',
+        controls: 'Pulsa la respuesta correcta o las teclas 1–4',
+      },
+      'word-search': {
+        title: 'Sopa de Letras',
+        description:
+          'Arrastra sobre cuadrículas 10×10 en 8 direcciones para hallar palabras temáticas ocultas.',
+        controls: 'Haz clic y arrastra sobre las letras · Usa Pista si te atascas',
+      },
+      'pipe-flow': {
+        title: 'Enlace de Circuitos',
+        description:
+          'Conecta pares de terminales del mismo color sin cruzar líneas en tableros hasta 7×7.',
+        controls: 'Arrastra entre dos puntos del mismo color',
+      },
+      'chess-arena': {
+        title: 'Duelo de Ajedrez',
+        description:
+          'Ajedrez completo 8×8 con enroque, captura al paso, coronación y bot táctico o 2 jugadores.',
+        controls: 'Toca una pieza y luego una casilla marcada · Bot o 2J Local',
+      },
+      'battleship-grid': {
+        title: 'Batalla Naval',
+        description:
+          'Coloca tu flota de 5 barcos y hunde a la armada enemiga antes de que su radar te encuentre.',
+        controls: 'Coloca barcos (R para girar) o Auto · Dispara en el radar enemigo',
+      },
+      'mancala-pit': {
+        title: 'Mancala',
+        description:
+          'Siembra gemas en sentido antihorario, gana turnos extra en tu depósito y captura filas rivales.',
+        controls: 'Pulsa cualquier hoyo de tu fila inferior · Bot o 2J Local',
+      },
+      'blackjack-21': {
+        title: 'Blackjack 21',
+        description:
+          'Juega al 21 clásico sobre tapete verde con apuestas, Pedir, Plantarse, Doblar y pago 3:2.',
+        controls: 'Apuesta y pulsa Repartir · H Pedir · S Plantarse · D Doblar',
+      },
+      'gomoku-five': {
+        title: 'Cinco en Raya (Gomoku)',
+        description:
+          'Coloca piedras negras y blancas en un tablero 15×15 para alinear cinco antes que el bot.',
+        controls: 'Pulsa cualquier intersección · Bot estratégico o 2J Local',
+      },
+      'dots-boxes': {
+        title: 'Puntos y Cajas',
+        description:
+          'Traza líneas entre puntos para cerrar cajas, encadenar turnos extra y vencer al bot.',
+        controls: 'Haz clic entre dos puntos · Elige 4×4 o 5×5 y 1J/2J',
       },
     },
   },
@@ -1205,6 +1445,126 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Оточуйте фішки суперника на дошці 8×8, щоб перевертати лінії та захоплювати кути.',
         controls: 'Натисніть на золоту точку ходу · Бот або 2 гравці',
       },
+      'block-drop': {
+        title: 'Падаючі блоки',
+        description:
+          'Обертайте та складайте падаючі неонові фігури, очищайте ряди й прискорюйте рівень.',
+        controls: 'Стрілки або A/D — рух · Вгору — поворот · Пробіл — скинути · C — запас',
+      },
+      'flappy-wing': {
+        title: 'Небесний стрибун',
+        description:
+          'Пролітайте крізь смарагдові ворота в небі, здобувайте медалі та бийте власні рекорди.',
+        controls: 'Клік, дотик або Пробіл / Стрілка вгору — змах',
+      },
+      'dino-sprint': {
+        title: 'Кібер-бігун',
+        description:
+          'Мчіть неоновим горизонтом, перестрибуючи перешкоди та пригинаючись під дронами.',
+        controls: 'Пробіл / Вгору / дотик — стрибок · Вниз / S — пригнутися',
+      },
+      'whack-bot': {
+        title: 'Вдар бота',
+        description:
+          'Збирайте комбо на синіх і золотих ботах за 45 секунд та уникайте червоних бомб.',
+        controls: 'Клікайте по ботах або натискайте клавіші 1–9',
+      },
+      'frogger-dash': {
+        title: 'Стрибок через трасу',
+        description:
+          'Перетинайте жваву автостраду та стрибайте по колодах на річці до п’яти латаття-фінішів.',
+        controls: 'Стрілки, WASD або екранні кнопки напрямку',
+      },
+      'pac-maze': {
+        title: 'Мисливець за крапками',
+        description:
+          'Зберіть усі крапки в лабіринті й хапайте сфери сили, щоб розігнати кібер-привидів.',
+        controls: 'Стрілки, WASD або кнопки керування на екрані',
+      },
+      'cannon-defender': {
+        title: 'Ракетний щит',
+        description:
+          'Захистіть чотири куполи міста від метеоритного дощу точними перехоплювачами.',
+        controls: 'Клікніть або торкніться неба для запуску оборонного вибуху',
+      },
+      'gravity-flip': {
+        title: 'Зміна гравітації',
+        description:
+          'Миттєво перемикайте гравітацію між підлогою та стелею, оминаючи лазерні стіни.',
+        controls: 'Клік, дотик або Пробіл / Вгору / Вниз — змінити гравітацію',
+      },
+      'slide-15': {
+        title: 'П’ятнашки',
+        description:
+          'Пересувайте плитки на полях 3×3, 4×4 і 5×5, щоб вишикувати числа по порядку.',
+        controls: 'Клік по сусідній плитці або Стрілки / WASD',
+      },
+      'color-flood': {
+        title: 'Кольорове залиття',
+        description:
+          'Поширюйте колір із верхнього лівого кута й об’єднайте всі 196 клітин за 25 ходів.',
+        controls: 'Обирайте кольори кліком або клавішами 1–6',
+      },
+      'simon-pulse': {
+        title: 'Ехо-послідовність',
+        description:
+          'Запам’ятовуйте та повторюйте світлозвукові комбінації на чотирьох неонових секторах.',
+        controls: 'Натискайте сектори або клавіші 1–4',
+      },
+      'math-sprint': {
+        title: 'Швидка лічба',
+        description:
+          'Розв’язуйте приклади на швидкість за 60 секунд і примножуйте очки за серії.',
+        controls: 'Натисніть картку відповіді або клавіші 1–4',
+      },
+      'word-search': {
+        title: 'Пошук слів',
+        description:
+          'Проводьте по сітці 10×10 у 8 напрямках, щоб знайти заховані тематичні слова.',
+        controls: 'Клікніть і тягніть по літерах · Кнопка підказки виділить старт слова',
+      },
+      'pipe-flow': {
+        title: 'З’єднай ланцюги',
+        description:
+          'Прокладіть кольорові лінії між парними контактами без перетинів на полях до 7×7.',
+        controls: 'Тягніть лінію між точками одного кольору',
+      },
+      'chess-arena': {
+        title: 'Шахи',
+        description:
+          'Повні шахи 8×8 із рокіровкою, взяттям на проході, перетворенням пішаків та ботом.',
+        controls: 'Оберіть фігуру й підсвічену клітинку · Бот або 2 гравці',
+      },
+      'battleship-grid': {
+        title: 'Морський бій',
+        description:
+          'Розставте флот із 5 кораблів і потопіть ескадру розумного ШІ раніше, ніж він вашу.',
+        controls: 'Розставте кораблі (R — поворот) або Авто · Стріляйте по радару ворога',
+      },
+      'mancala-pit': {
+        title: 'Манкала',
+        description:
+          'Сійте камінці проти годинникової стрілки, здобувайте додаткові ходи й захоплюйте лунки.',
+        controls: 'Натисніть на лунку свого нижнього ряду · Бот або 2 гравці',
+      },
+      'blackjack-21': {
+        title: 'Блекджек 21',
+        description:
+          'Класична гра 21 на зеленому сукні зі ставками фішками, подвоєнням і виплатою 3:2.',
+        controls: 'Оберіть ставку й натисніть Роздати · H — ще · S — стоп · D — подвоїти',
+      },
+      'gomoku-five': {
+        title: 'П’ять у ряд (Ґомоку)',
+        description:
+          'Викладайте чорні й білі камені на полі 15×15, щоб першим зібрати лінію з п’яти.',
+        controls: 'Клік по перетину ліній · Стратегічний бот або 2 гравці',
+      },
+      'dots-boxes': {
+        title: 'Крапки та квадрати',
+        description:
+          'З’єднуйте крапки лініями, замикайте квадрати для бонусних ходів і переграйте бота.',
+        controls: 'Клік між крапками · Поле 4×4 або 5×5 · Бот або 2 гравці',
+      },
     },
   },
 
@@ -1475,6 +1835,106 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         title: '黑白棋 (翻转棋)',
         description: '在 8×8 棋盘落子夹击对手棋子使其翻转，抢占四角赢下终局优势。',
         controls: '点击任意金色可落子提示点 · 支持策略电脑或双人对战',
+      },
+      'block-drop': {
+        title: '霓虹方块',
+        description: '旋转并堆叠下落的霓虹方块消除整行，支持暂存方块与逐渐加速的等级挑战。',
+        controls: '方向键或 A/D 移动 · 上键旋转 · 空格硬降 · C 暂存方块',
+      },
+      'flappy-wing': {
+        title: '冲天飞鸟',
+        description: '点击或拍打翅膀穿过翡翠高空管道，赢取铜牌到白金勋章并刷新最高纪录。',
+        controls: '点击屏幕或按空格 / 上方向键振翅飞行',
+      },
+      'dino-sprint': {
+        title: '赛博跑酷',
+        description: '在霓虹地平线上极速狂奔，跃过地面障碍并低身滑过高速巡逻无人机。',
+        controls: '空格 / 上键 / 点击跳跃 · 下键 / S 下蹲躲避',
+      },
+      'whack-bot': {
+        title: '闪电打地鼠机',
+        description: '在 45 秒极限连击战中击打蓝色与黄金机器人并躲开红色炸弹陷阱。',
+        controls: '点击弹出的机器人或按数字键 1–9',
+      },
+      'frogger-dash': {
+        title: '青蛙过河',
+        description: '躲避多车道车流并跳上漂浮河木，将五只小青蛙全部安全护送到对岸荷叶。',
+        controls: '方向键、WASD 或屏幕方向按钮移动',
+      },
+      'pac-maze': {
+        title: '迷宫吃豆人',
+        description: '吃光发光迷宫里的能量豆并拾取强化球反杀追击你的赛博幽灵。',
+        controls: '方向键、WASD 或屏幕方向按钮控制转向',
+      },
+      'cannon-defender': {
+        title: '导弹防空盾',
+        description: '发射拦截爆破光环击落来袭陨石弹幕，守住地面四座能量穹顶城市。',
+        controls: '点击或轻触夜空发射防空拦截弹',
+      },
+      'gravity-flip': {
+        title: '重力反转',
+        description: '在天花板与地面之间瞬间切换重力方向，躲避激光障碍并收集能量碎片。',
+        controls: '点击屏幕或按空格 / 上下方向键切换重力',
+      },
+      'slide-15': {
+        title: '数字华容道',
+        description: '在保证可解的 3×3、4×4 与 5×5 棋盘中滑动数字方块，用最少步数恢复顺序。',
+        controls: '点击相邻方块或使用方向键 / WASD 滑动',
+      },
+      'color-flood': {
+        title: '色彩漫延',
+        description: '从左上角出发不断同化相邻颜色，在 25 步内将 196 格马赛克统一为单色。',
+        controls: '点击下方色块或按数字键 1–6 换色',
+      },
+      'simon-pulse': {
+        title: '回声记忆灯',
+        description: '记住四个霓虹象限不断延长的声光序列并精准复现，挑战记忆极限。',
+        controls: '点击对应象限或按数字键 1–4 复现节拍',
+      },
+      'math-sprint': {
+        title: '极速心算',
+        description: '在 60 秒倒计时内连续答对自适应四则运算，连击越高单题得分越高。',
+        controls: '点击答案卡片或直接按数字键 1–4 作答',
+      },
+      'word-search': {
+        title: '单词寻宝网格',
+        description: '在 10×10 字母矩阵中沿八个方向拖拽连词，挑战太空、游戏、自然与编程词库。',
+        controls: '按住并拖拽选中字母 · 可点击提示高亮首字母',
+      },
+      'pipe-flow': {
+        title: '电路连线',
+        description: '在 5×5 至 7×7 网格中连接同色电源终端且互不交叉，实现 100% 通路覆盖。',
+        controls: '在同色圆点之间按住并拖拽连线',
+      },
+      'chess-arena': {
+        title: '国际象棋',
+        description: '完整 8×8 国际象棋，支持王车易位、吃过路兵、兵升变、悔棋及战术人机对战。',
+        controls: '点击棋子再点击高亮格落子 · 可切换单人电脑或双人对战',
+      },
+      'battleship-grid': {
+        title: '海战棋',
+        description: '在 10×10 海域部署五艘战舰并与智能猎杀雷达 AI 展开盲射对决。',
+        controls: '点击己方格部署战舰（R 旋转）或一键布阵 · 点击敌方雷达开火',
+      },
+      'mancala-pit': {
+        title: '播棋 (曼卡拉)',
+        description: '逆时针播撒宝石棋子，落入己方大坑获连续回合，落入空坑可隔空吃子。',
+        controls: '点击下方己方任意有棋小坑播棋 · 支持单人 AI 或双人对战',
+      },
+      'blackjack-21': {
+        title: '21 点扑克',
+        description: '经典绿毡牌桌 21 点，支持筹码下注、要牌、停牌、加倍与 3:2 天牌赔付。',
+        controls: '选择筹码点击发牌 · H 要牌 · S 停牌 · D 加倍',
+      },
+      'gomoku-five': {
+        title: '五子棋',
+        description: '在 15×15 木纹棋盘落黑白子，抢先在横、竖或斜向连成五子即可获胜。',
+        controls: '点击棋盘交叉点落子 · 可选策略 AI 或本地双人',
+      },
+      'dots-boxes': {
+        title: '点格棋',
+        description: '连接点阵中的线段围成方格得分并获额外回合，智胜不送分的高级电脑。',
+        controls: '点击两点之间的虚线画边 · 支持 4×4 与 5×5 棋盘及双人对战',
       },
     },
   },

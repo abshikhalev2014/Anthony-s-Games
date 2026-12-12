@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="45%" r="70%"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#06301d"/></radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#felt)"/>
+  <g transform="translate(260,120) rotate(-10)">
+    <rect width="170" height="250" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="5"/>
+    <text x="24" y="54" font-family="system-ui,sans-serif" font-weight="900" font-size="40" fill="#0f172a">A</text>
+    <text x="85" y="155" font-size="88" text-anchor="middle" fill="#0f172a">♠</text>
+  </g>
+  <g transform="translate(380,150) rotate(8)">
+    <rect width="170" height="250" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="5"/>
+    <text x="24" y="54" font-family="system-ui,sans-serif" font-weight="900" font-size="40" fill="#dc2626">K</text>
+    <text x="85" y="155" font-size="88" text-anchor="middle" fill="#dc2626">♥</text>
+  </g>
+  <circle cx="570" cy="445" r="46" fill="#eab308" stroke="#fef08a" stroke-width="7" stroke-dasharray="14 8"/>
+</svg>

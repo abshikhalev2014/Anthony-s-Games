@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sky Hopper</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #081326; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 760px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #10203b; border: 1px solid #1e3a5f; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #93c5fd; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .btn {
+        background: #38bdf8; color: #082f49; border: 0; border-radius: 8px;
+        padding: 6px 12px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+      }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        border-radius: 14px; border: 2px solid #38bdf8; overflow: hidden;
+        background: linear-gradient(180deg, #0ea5e9 0%, #7dd3fc 70%, #fef08a 100%);
+        box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      }
+      canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+      .hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Score</span><span id="score" class="stat-v" style="color:#fde047;">0</span></div>
+          <div class="stat"><span class="stat-l">Best</span><span id="best" class="stat-v" style="color:#34d399;">0</span></div>
+          <div class="stat"><span class="stat-l">Medal</span><span id="medal" class="stat-v">—</span></div>
+        </div>
+        <button id="restart-btn" class="btn" type="button">Reset Flight</button>
+      </header>
+      <main class="stage">
+        <canvas id="c" width="680" height="440"></canvas>
+      </main>
+      <p class="hint">Click, tap, or press Space / Up Arrow to flap between emerald sky gates</p>
+    </div>
+    <script>
+      (() => {
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const bestEl = document.getElementById('best');
+        const medalEl = document.getElementById('medal');
+
+        let best = Number(localStorage.getItem('sky_hopper_best') || '0');
+        bestEl.textContent = String(best);
+
+        let state = 'READY'; // READY, PLAY, OVER
+        let bird = { x: 165, y: 200, vy: 0, rot: 0 };
+        let pipes = [], clouds = [], score = 0, frame = 0;
+
+        let audioCtx = null;
+        function beep(freq, dur = 0.07, type = 'sine') {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type; o.frequency.value = freq;
+            g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+          } catch {}
+        }
+
+        function getMedal(s) {
+          if (s >= 40) return 'Platinum';
+          if (s >= 25) return 'Gold';
+          if (s >= 12) return 'Silver';
+          if (s >= 5) return 'Bronze';
+          return '—';
+        }
+
+        function initClouds() {
+          clouds = Array.from({ length: 6 }, (_, i) => ({
+            x: i * 130 + Math.random() * 40,
+            y: 45 + Math.random() * 140,
+            w: 56 + Math.random() * 42,
+            sp: 0.45 + Math.random() * 0.4,
+          }));
+        }
+
+        function resetGame() {
+          state = 'READY';
+          bird = { x: 165, y: 205, vy: 0, rot: 0 };
+          pipes = [];
+          score = 0;
+          frame = 0;
+          scoreEl.textContent = '0';
+          medalEl.textContent = getMedal(best);
+          initClouds();
+        }
+
+        function flap() {
+          if (state === 'READY') {
+            state = 'PLAY';
+            bird.vy = -7.1;
+            beep(520, 0.06);
+          } else if (state === 'PLAY') {
+            bird.vy = -7.1;
+            beep(540, 0.06);
+          } else if (state === 'OVER') {
+            resetGame();
+            state = 'PLAY';
+            bird.vy = -7.1;
+            beep(520, 0.06);
+          }
+        }
+
+        function spawnPipe() {
+          const gap = Math.max(114, 144 - Math.floor(score * 0.6));
+          const minTop = 55;
+          const maxTop = canvas.height - 52 - gap - 55;
+          const topH = minTop + Math.random() * (maxTop - minTop);
+          pipes.push({ x: canvas.width + 20, w: 60, topH, gap, passed: false });
+        }
+
+        function update() {
+          frame++;
+          for (const cl of clouds) {
+            cl.x -= cl.sp;
+            if (cl.x + cl.w < -20) cl.x = canvas.width + 40;
+          }
+
+          if (state === 'READY') {
+            bird.y = 205 + Math.sin(frame * 0.08) * 10;
+            return;
+          }
+          if (state !== 'PLAY') return;
+
+          bird.vy += 0.37;
+          bird.y += bird.vy;
+          bird.rot = Math.max(-0.45, Math.min(1.15, bird.vy * 0.08));
+
+          if (frame % 92 === 0) spawnPipe();
+
+          const groundY = canvas.height - 46;
+          if (bird.y + 15 >= groundY || bird.y - 15 <= 0) {
+            die();
+            return;
+          }
+
+          const speed = Math.min(4.8, 3.1 + score * 0.035);
+          for (let i = pipes.length - 1; i >= 0; i--) {
+            const p = pipes[i];
+            p.x -= speed;
+
+            if (!p.passed && p.x + p.w < bird.x) {
+              p.passed = true;
+              score++;
+              scoreEl.textContent = String(score);
+              if (score > best) {
+                best = score;
+                bestEl.textContent = String(best);
+                localStorage.setItem('sky_hopper_best', String(best));
+              }
+              medalEl.textContent = getMedal(Math.max(score, best));
+              beep(740, 0.09);
+            }
+
+            const bx1 = bird.x - 14, bx2 = bird.x + 14;
+            const by1 = bird.y - 12, by2 = bird.y + 12;
+            if (bx2 > p.x && bx1 < p.x + p.w) {
+              if (by1 < p.topH || by2 > p.topH + p.gap) {
+                die();
+                return;
+              }
+            }
+            if (p.x + p.w < -40) pipes.splice(i, 1);
+          }
+        }
+
+        function die() {
+          state = 'OVER';
+          beep(170, 0.24, 'sawtooth');
+        }
+
+        function draw() {
+          const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          g.addColorStop(0, '#0284c7');
+          g.addColorStop(0.75, '#7dd3fc');
+          g.addColorStop(1, '#bae6fd');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          // Sun
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.beginPath(); ctx.arc(575, 74, 34, 0, Math.PI * 2); ctx.fill();
+
+          // Clouds
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          for (const cl of clouds) {
+            ctx.beginPath();
+            ctx.roundRect(cl.x, cl.y, cl.w, 22, 11);
+            ctx.arc(cl.x + cl.w * 0.35, cl.y, 14, 0, Math.PI * 2);
+            ctx.arc(cl.x + cl.w * 0.65, cl.y - 3, 17, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Pipes
+          for (const p of pipes) {
+            const pg = ctx.createLinearGradient(p.x, 0, p.x + p.w, 0);
+            pg.addColorStop(0, '#16a34a'); pg.addColorStop(0.35, '#4ade80'); pg.addColorStop(1, '#14532d');
+            ctx.fillStyle = pg;
+            ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2;
+
+            // Top pipe
+            ctx.fillRect(p.x, 0, p.w, p.topH);
+            ctx.strokeRect(p.x, -2, p.w, p.topH + 2);
+            ctx.fillRect(p.x - 5, p.topH - 22, p.w + 10, 22);
+            ctx.strokeRect(p.x - 5, p.topH - 22, p.w + 10, 22);
+
+            // Bottom pipe
+            const botY = p.topH + p.gap;
+            const botH = canvas.height - 46 - botY;
+            ctx.fillRect(p.x, botY, p.w, botH);
+            ctx.strokeRect(p.x, botY, p.w, botH);
+            ctx.fillRect(p.x - 5, botY, p.w + 10, 22);
+            ctx.strokeRect(p.x - 5, botY, p.w + 10, 22);
+          }
+
+          // Ground
+          const groundY = canvas.height - 46;
+          ctx.fillStyle = '#22c55e';
+          ctx.fillRect(0, groundY, canvas.width, 12);
+          ctx.fillStyle = '#b45309';
+          ctx.fillRect(0, groundY + 12, canvas.width, 34);
+
+          // Bird
+          ctx.save();
+          ctx.translate(bird.x, bird.y);
+          ctx.rotate(bird.rot);
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#713f12';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, 0, 17, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Wing
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.ellipse(-4, 2 + Math.sin(frame * 0.3) * 2, 8, 5, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Eye
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(8, -4, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(9.5, -4, 2.3, 0, Math.PI * 2); ctx.fill();
+          // Beak
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(15, -1); ctx.lineTo(25, 3); ctx.lineTo(15, 7); ctx.closePath(); ctx.fill();
+          ctx.restore();
+
+          if (state === 'READY') {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.beginPath(); ctx.roundRect(195, 145, 290, 95, 14); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 24px system-ui';
+            ctx.fillText('SKY HOPPER', 340, 185);
+            ctx.font = '600 14px system-ui';
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillText('Click or Press Space to Fly', 340, 215);
+          } else if (state === 'OVER') {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+            ctx.beginPath(); ctx.roundRect(190, 135, 300, 135, 16); ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 26px system-ui';
+            ctx.fillText('FLIGHT OVER', 340, 178);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '600 15px system-ui';
+            ctx.fillText(`Score: ${score}   ·   Best: ${best}`, 340, 212);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 14px system-ui';
+            ctx.fillText('Click or Space to Fly Again', 340, 245);
+          }
+        }
+
+        function loop() {
+          update();
+          draw();
+          requestAnimationFrame(loop);
+        }
+
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); flap(); });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            e.preventDefault();
+            flap();
+          }
+        });
+        document.getElementById('restart-btn').addEventListener('click', resetGame);
+
+        resetGame();
+        loop();
+      })();
+    </script>
+  </body>
+</html>

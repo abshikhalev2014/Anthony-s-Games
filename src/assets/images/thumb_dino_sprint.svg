@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#090f1d"/>
+  <circle cx="150" cy="110" r="3" fill="#94a3b8"/><circle cx="320" cy="80" r="2.5" fill="#94a3b8"/><circle cx="620" cy="120" r="3.5" fill="#94a3b8"/>
+  <rect x="0" y="455" width="800" height="145" fill="#064e3b"/>
+  <line x1="0" y1="455" x2="800" y2="455" stroke="#10b981" stroke-width="6"/>
+  <!-- Runner -->
+  <rect x="150" y="295" width="82" height="118" rx="16" fill="#34d399"/>
+  <rect x="198" y="315" width="26" height="18" rx="4" fill="#022c22"/>
+  <rect x="165" y="413" width="20" height="24" rx="4" fill="#6ee7b7"/>
+  <rect x="200" y="405" width="20" height="20" rx="4" fill="#6ee7b7"/>
+  <!-- Obstacles -->
+  <rect x="460" y="340" width="46" height="115" rx="8" fill="#fb7185"/>
+  <rect x="615" y="215" width="96" height="44" rx="14" fill="#f43f5e"/>
+  <rect x="635" y="227" width="28" height="14" rx="4" fill="#fecdd3"/>
+</svg>

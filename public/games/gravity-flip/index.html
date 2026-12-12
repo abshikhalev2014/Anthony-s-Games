@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gravity Switch</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #0a0918; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 800px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #262042; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #14112b; border: 1px solid #352b69; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #c4b5fd; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .btn {
+        background: #a855f7; color: #ffffff; border: 0; border-radius: 8px;
+        padding: 7px 14px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+      }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        border-radius: 14px; border: 2px solid #a855f7; overflow: hidden;
+        background: linear-gradient(180deg, #161130 0%, #090814 50%, #161130 100%);
+        box-shadow: 0 20px 44px rgba(0,0,0,0.55);
+      }
+      canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+      .hint { text-align: center; font-size: 0.72rem; color: #c4b5fd; margin: 0; flex-shrink: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Score</span><span id="score" class="stat-v" style="color:#e879f9;">0</span></div>
+          <div class="stat"><span class="stat-l">Shards</span><span id="shards" class="stat-v" style="color:#38bdf8;">0</span></div>
+          <div class="stat"><span class="stat-l">Best</span><span id="best" class="stat-v" style="color:#34d399;">0</span></div>
+        </div>
+        <button id="restart-btn" class="btn" type="button">Reset Tunnel</button>
+      </header>
+      <main class="stage">
+        <canvas id="c" width="760" height="400"></canvas>
+      </main>
+      <p class="hint">Click, tap, or press Space / Up / Down to flip gravity between ceiling and floor</p>
+    </div>
+    <script>
+      (() => {
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const shardsEl = document.getElementById('shards');
+        const bestEl = document.getElementById('best');
+
+        const CEIL_Y = 38, FLOOR_Y = 362;
+        let best = Number(localStorage.getItem('gravity_switch_best') || '0');
+        bestEl.textContent = String(best);
+
+        let player, barriers, gems, gravDir, score, shardCount, speed, spawnTimer, over, frame;
+
+        function reset() {
+          gravDir = 1;
+          player = { x: 110, y: FLOOR_Y - 26, size: 26, vy: 0 };
+          barriers = []; gems = [];
+          score = 0; shardCount = 0; speed = 5.4; spawnTimer = 35; over = false; frame = 0;
+          scoreEl.textContent = '0'; shardsEl.textContent = '0';
+        }
+
+        function flip() {
+          if (over) { reset(); return; }
+          gravDir *= -1;
+        }
+
+        function spawnWave() {
+          const top = Math.random() < 0.5;
+          const h = 68 + Math.random() * 88;
+          barriers.push({
+            x: canvas.width + 20,
+            y: top ? CEIL_Y : FLOOR_Y - h,
+            w: 24,
+            h,
+          });
+          if (Math.random() < 0.75) {
+            gems.push({
+              x: canvas.width + 32,
+              y: top ? FLOOR_Y - 38 : CEIL_Y + 38,
+              r: 9,
+              taken: false,
+            });
+          }
+        }
+
+        function update() {
+          frame++;
+          if (over) return;
+
+          score += 0.25;
+          speed = Math.min(10.8, 5.4 + score * 0.0025);
+          const total = Math.floor(score) + shardCount * 25;
+          scoreEl.textContent = String(total);
+          if (total > best) {
+            best = total;
+            bestEl.textContent = String(best);
+            localStorage.setItem('gravity_switch_best', String(best));
+          }
+
+          player.vy += gravDir * 1.15;
+          player.vy = Math.max(-13, Math.min(13, player.vy));
+          player.y += player.vy;
+
+          if (player.y <= CEIL_Y) { player.y = CEIL_Y; player.vy = 0; }
+          if (player.y + player.size >= FLOOR_Y) { player.y = FLOOR_Y - player.size; player.vy = 0; }
+
+          spawnTimer--;
+          if (spawnTimer <= 0) {
+            spawnWave();
+            spawnTimer = Math.max(30, Math.floor(62 - speed * 2.5 + Math.random() * 22));
+          }
+
+          for (let i = barriers.length - 1; i >= 0; i--) {
+            const b = barriers[i];
+            b.x -= speed;
+            if (
+              player.x + 3 < b.x + b.w &&
+              player.x + player.size - 3 > b.x &&
+              player.y + 3 < b.y + b.h &&
+              player.y + player.size - 3 > b.y
+            ) {
+              over = true;
+              break;
+            }
+            if (b.x + b.w < -20) barriers.splice(i, 1);
+          }
+
+          for (let i = gems.length - 1; i >= 0; i--) {
+            const g = gems[i];
+            g.x -= speed;
+            if (!g.taken) {
+              const cx = player.x + player.size / 2, cy = player.y + player.size / 2;
+              if (Math.hypot(cx - g.x, cy - g.y) < g.r + 14) {
+                g.taken = true;
+                shardCount++;
+                shardsEl.textContent = String(shardCount);
+              }
+            }
+            if (g.x < -20 || g.taken) gems.splice(i, 1);
+          }
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          // Speed lines
+          ctx.strokeStyle = 'rgba(168, 85, 247, 0.16)';
+          ctx.lineWidth = 2;
+          const off = (frame * speed) % 80;
+          for (let x = -off; x < canvas.width; x += 80) {
+            ctx.beginPath(); ctx.moveTo(x, CEIL_Y); ctx.lineTo(x, FLOOR_Y); ctx.stroke();
+          }
+
+          // Rails
+          ctx.fillStyle = '#3b0764';
+          ctx.fillRect(0, 0, canvas.width, CEIL_Y);
+          ctx.fillRect(0, FLOOR_Y, canvas.width, canvas.height - FLOOR_Y);
+          ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(0, CEIL_Y); ctx.lineTo(canvas.width, CEIL_Y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, FLOOR_Y); ctx.lineTo(canvas.width, FLOOR_Y); ctx.stroke();
+
+          // Gems
+          for (const g of gems) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.moveTo(g.x, g.y - g.r);
+            ctx.lineTo(g.x + g.r, g.y);
+            ctx.lineTo(g.x, g.y + g.r);
+            ctx.lineTo(g.x - g.r, g.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Barriers
+          for (const b of barriers) {
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 5); ctx.fill();
+            ctx.fillStyle = '#fecdd3';
+            ctx.fillRect(b.x + 8, b.y + 4, 4, b.h - 8);
+          }
+
+          // Runner cube
+          ctx.fillStyle = '#e879f9';
+          ctx.beginPath(); ctx.roundRect(player.x, player.y, player.size, player.size, 6); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(player.x + 15, gravDir > 0 ? player.y + 6 : player.y + 14, 6, 6);
+
+          if (over) {
+            ctx.fillStyle = 'rgba(10, 9, 24, 0.84)';
+            ctx.beginPath(); ctx.roundRect(220, 130, 320, 135, 16); ctx.fill();
+            ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
+            ctx.font = 'bold 26px system-ui'; ctx.fillText('LASER IMPACT', 380, 174);
+            ctx.fillStyle = '#cbd5e1'; ctx.font = '600 15px system-ui';
+            const total = Math.floor(score) + shardCount * 25;
+            ctx.fillText(`Score: ${total}  ·  Shards: ${shardCount}`, 380, 206);
+            ctx.fillStyle = '#e879f9'; ctx.font = 'bold 14px system-ui';
+            ctx.fillText('Click or Space to Switch Again', 380, 238);
+          }
+        }
+
+        function loop() {
+          update(); draw();
+          requestAnimationFrame(loop);
+        }
+
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); flip(); });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'w' || e.key === 's') {
+            e.preventDefault(); flip();
+          }
+        });
+        document.getElementById('restart-btn').addEventListener('click', reset);
+
+        reset();
+        loop();
+      })();
+    </script>
+  </body>
+</html>

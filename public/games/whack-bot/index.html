@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Whack-a-Bot</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #0f0a1a; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 680px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #2e1f4d; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #1b1230; border: 1px solid #3b2861; border-radius: 8px;
+        padding: 3px 12px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.56rem; color: #c4b5fd; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .btn {
+        background: #f59e0b; color: #1c1917; border: 0; border-radius: 8px;
+        padding: 7px 14px; font-size: 0.76rem; font-weight: 800; cursor: pointer;
+      }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+        width: min(400px, 86vw, 62vh); aspect-ratio: 1 / 1;
+        background: #170e29; border: 2px solid #7c3aed; border-radius: 18px;
+        padding: 14px; box-shadow: 0 20px 44px rgba(0,0,0,0.55);
+      }
+      .hole {
+        position: relative; border-radius: 50%; background: radial-gradient(circle at 50% 65%, #07040f 65%, #2e1065);
+        border: 3px solid #4c1d95; overflow: hidden; cursor: pointer;
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      .bot {
+        width: 78%; height: 80%; border-radius: 16px 16px 6px 6px;
+        transform: translateY(105%); transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+        font-weight: 900; font-size: 0.75rem; pointer-events: none;
+      }
+      .hole.up .bot { transform: translateY(6%); }
+      .bot.normal { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #082f49; border: 2px solid #bae6fd; }
+      .bot.gold { background: linear-gradient(180deg, #fde047, #eab308); color: #422006; border: 2px solid #fef9c3; }
+      .bot.bomb { background: linear-gradient(180deg, #fb7185, #be123c); color: #fff1f2; border: 2px solid #fecdd3; }
+      .eyes { display: flex; gap: 8px; }
+      .eye { width: 8px; height: 8px; border-radius: 50%; background: #0f172a; }
+      .hole.whacked { outline: 3px solid #fde047; }
+      .hint { text-align: center; font-size: 0.72rem; color: #c4b5fd; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(15, 10, 26, 0.84);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #1b1230; border: 2px solid #a855f7; border-radius: 16px;
+        padding: 20px 24px; text-align: center; max-width: 300px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.3rem; }
+      .panel p { margin: 0 0 14px; font-size: 0.84rem; color: #e2e8f0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Score</span><span id="score" class="stat-v" style="color:#fde047;">0</span></div>
+          <div class="stat"><span class="stat-l">Combo</span><span id="combo" class="stat-v" style="color:#38bdf8;">1x</span></div>
+          <div class="stat"><span class="stat-l">Time</span><span id="time" class="stat-v" style="color:#fb7185;">45s</span></div>
+          <div class="stat"><span class="stat-l">Best</span><span id="best" class="stat-v" style="color:#34d399;">0</span></div>
+        </div>
+        <button id="start-btn" class="btn" type="button">New Blitz</button>
+      </header>
+      <main class="stage">
+        <div id="grid" class="grid"></div>
+        <div id="overlay" class="overlay">
+          <div class="panel">
+            <h2 id="ov-title">Whack-a-Bot</h2>
+            <p id="ov-desc">Hit Blue Bots (+10) &amp; Gold Bots (+50). Dodge Red Bombs!</p>
+            <button id="ov-btn" class="btn" type="button">Start 45s Blitz</button>
+          </div>
+        </div>
+      </main>
+      <p class="hint">Click bots (or press keys 1–9) · Avoid red hazard bots or lose your combo!</p>
+    </div>
+    <script>
+      (() => {
+        const gridEl = document.getElementById('grid');
+        const scoreEl = document.getElementById('score');
+        const comboEl = document.getElementById('combo');
+        const timeEl = document.getElementById('time');
+        const bestEl = document.getElementById('best');
+        const overlay = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+
+        let best = Number(localStorage.getItem('whack_bot_best') || '0');
+        bestEl.textContent = String(best);
+
+        const holes = Array.from({ length: 9 }, (_, idx) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          el.className = 'hole';
+          el.setAttribute('aria-label', `Hole ${idx + 1}`);
+          const bot = document.createElement('div');
+          bot.className = 'bot normal';
+          bot.innerHTML = '<div class="eyes"><span class="eye"></span><span class="eye"></span></div><span class="tag">+10</span>';
+          el.appendChild(bot);
+          gridEl.appendChild(el);
+          return { el, bot, active: false, kind: 'normal', timer: null };
+        });
+
+        let score = 0, combo = 1, timeLeft = 45, playing = false, spawnLoop = null, countdownLoop = null;
+        let audioCtx = null;
+        function beep(freq, dur = 0.06, type = 'triangle') {
+          try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type; o.frequency.value = freq;
+            g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+          } catch {}
+        }
+
+        function updateHud() {
+          scoreEl.textContent = String(score);
+          comboEl.textContent = combo + 'x';
+          timeEl.textContent = timeLeft + 's';
+          if (score > best) {
+            best = score;
+            bestEl.textContent = String(best);
+            localStorage.setItem('whack_bot_best', String(best));
+          }
+        }
+
+        function hideHole(h) {
+          h.active = false;
+          h.el.classList.remove('up');
+          if (h.timer) { clearTimeout(h.timer); h.timer = null; }
+        }
+
+        function spawnOne() {
+          if (!playing) return;
+          const free = holes.filter((h) => !h.active);
+          if (free.length === 0) return;
+          const h = free[Math.floor(Math.random() * free.length)];
+          const roll = Math.random();
+          const kind = roll < 0.17 ? 'gold' : roll < 0.34 ? 'bomb' : 'normal';
+          h.kind = kind;
+          h.bot.className = `bot ${kind}`;
+          h.bot.querySelector('.tag').textContent = kind === 'gold' ? '+50' : kind === 'bomb' ? 'BOMB' : '+10';
+          h.active = true;
+          h.el.classList.add('up');
+
+          const stay = kind === 'gold' ? 680 : Math.max(580, 1080 - (45 - timeLeft) * 10);
+          h.timer = setTimeout(() => hideHole(h), stay);
+        }
+
+        function hitHole(idx) {
+          if (!playing) return;
+          const h = holes[idx];
+          if (!h || !h.active) return;
+          if (h.kind === 'bomb') {
+            score = Math.max(0, score - 25);
+            combo = 1;
+            beep(140, 0.2, 'sawtooth');
+          } else {
+            const pts = (h.kind === 'gold' ? 50 : 10) * combo;
+            score += pts;
+            combo = Math.min(5, combo + 1);
+            beep(h.kind === 'gold' ? 840 : 480 + combo * 40, 0.07);
+          }
+          h.el.classList.add('whacked');
+          setTimeout(() => h.el.classList.remove('whacked'), 120);
+          hideHole(h);
+          updateHud();
+        }
+
+        function stopGame() {
+          playing = false;
+          clearInterval(spawnLoop);
+          clearInterval(countdownLoop);
+          holes.forEach(hideHole);
+          ovTitle.textContent = "Time's Up!";
+          ovDesc.textContent = `Final Score: ${score} · Best: ${best}`;
+          document.getElementById('ov-btn').textContent = 'Play Again';
+          overlay.classList.remove('hidden');
+        }
+
+        function startGame() {
+          clearInterval(spawnLoop);
+          clearInterval(countdownLoop);
+          holes.forEach(hideHole);
+          score = 0; combo = 1; timeLeft = 45; playing = true;
+          overlay.classList.add('hidden');
+          updateHud();
+          spawnOne();
+          spawnLoop = setInterval(() => {
+            spawnOne();
+            if (timeLeft < 25 && Math.random() < 0.45) spawnOne();
+          }, 520);
+          countdownLoop = setInterval(() => {
+            timeLeft--;
+            updateHud();
+            if (timeLeft <= 0) stopGame();
+          }, 1000);
+        }
+
+        holes.forEach((h, idx) => {
+          h.el.addEventListener('pointerdown', (e) => { e.preventDefault(); hitHole(idx); });
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key >= '1' && e.key <= '9') hitHole(Number(e.key) - 1);
+        });
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('ov-btn').addEventListener('click', startGame);
+      })();
+    </script>
+  </body>
+</html>

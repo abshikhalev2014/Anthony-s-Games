@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090e1c"/><stop offset="100%" stop-color="#131c36"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <rect x="230" y="55" width="340" height="490" rx="16" fill="#0b1120" stroke="#22d3ee" stroke-width="5"/>
+  <!-- Falling T & L & I pieces -->
+  <g fill="#22d3ee" stroke="#083344" stroke-width="3">
+    <rect x="260" y="455" width="52" height="52" rx="6"/><rect x="316" y="455" width="52" height="52" rx="6"/><rect x="372" y="455" width="52" height="52" rx="6"/><rect x="428" y="455" width="52" height="52" rx="6"/>
+  </g>
+  <g fill="#facc15" stroke="#422006" stroke-width="3">
+    <rect x="484" y="455" width="52" height="52" rx="6"/><rect x="484" y="399" width="52" height="52" rx="6"/><rect x="428" y="399" width="52" height="52" rx="6"/><rect x="428" y="343" width="52" height="52" rx="6"/>
+  </g>
+  <g fill="#4ade80" stroke="#052e16" stroke-width="3">
+    <rect x="260" y="399" width="52" height="52" rx="6"/><rect x="316" y="399" width="52" height="52" rx="6"/><rect x="316" y="343" width="52" height="52" rx="6"/><rect x="372" y="343" width="52" height="52" rx="6"/>
+  </g>
+  <g fill="#c084fc" stroke="#3b0764" stroke-width="3">
+    <rect x="316" y="130" width="52" height="52" rx="6"/><rect x="372" y="130" width="52" height="52" rx="6"/><rect x="428" y="130" width="52" height="52" rx="6"/><rect x="372" y="186" width="52" height="52" rx="6"/>
+  </g>
+</svg>
