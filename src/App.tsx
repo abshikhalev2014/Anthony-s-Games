@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, Crown, Globe, Palette, Settings } from 'lucide-react';
 import { AboutDevScreen } from './components/AboutDevScreen';
-import { CatalogJsonModal } from './components/CatalogJsonModal';
 import { GameCard } from './components/GameCard';
 import { GameStage } from './components/GameStage';
 import { HomeScreen } from './components/HomeScreen';
@@ -107,7 +106,6 @@ export default function App() {
   const [category, setCategory] = useState<GameCategory>('All');
   const [search, setSearch] = useState('');
 
-  const [showJsonModal, setShowJsonModal] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
@@ -358,13 +356,6 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setShowJsonModal(true)}
-              className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {t.nav.catalogJson}
-            </button>
-            <button
-              type="button"
               onClick={handleOpenAboutDev}
               className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               style={{
@@ -510,7 +501,6 @@ export default function App() {
             onSelectCategory={setCategory}
             onSearchChange={setSearch}
             onPlayGame={handlePlayGame}
-            onOpenJson={() => setShowJsonModal(true)}
             catalogRef={catalogSectionRef}
           />
         ) : view === 'about' ? (
@@ -530,15 +520,6 @@ export default function App() {
               >
                 <ArrowLeft className="w-4 h-4" style={{ color: 'var(--accent-text)' }} aria-hidden="true" />
                 {t.stage.backToHome}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowJsonModal(true)}
-                className="text-xs font-medium hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                {t.stage.viewIframeInJson}
               </button>
             </div>
 
@@ -598,15 +579,6 @@ export default function App() {
           <div className="flex items-center gap-4">
             <button
               type="button"
-              onClick={() => setShowJsonModal(true)}
-              className="hover:underline cursor-pointer"
-              style={{ color: 'var(--accent-text)' }}
-            >
-              {t.footer.inspectJson}
-            </button>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
               onClick={handleOpenAboutDev}
               className="hover:underline cursor-pointer"
               style={{ color: 'var(--accent-text)' }}
@@ -616,10 +588,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      {showJsonModal && (
-        <CatalogJsonModal games={rawAllGames} t={t} onClose={() => setShowJsonModal(false)} />
-      )}
 
       {showLanguageModal && (
         <LanguageModal

@@ -56,8 +56,7 @@ export interface SiteTranslations {
     step1Title: string;
     step1Desc: string;
     step2Title: string;
-    step2DescBefore: string;
-    step2DescAfter: string;
+    step2Desc: string;
     step3Title: string;
     step3Desc: string;
   };
@@ -181,7 +180,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       searchPlaceholder: 'Filter games...',
       searchAria: 'Filter games',
       loading: 'Loading games catalog...',
-      loadError: 'Could not load the games.json catalog.',
+      loadError: 'Could not load the game catalog.',
       noMatches: 'No games match your filter',
       resetFilters: 'Reset filters',
     },
@@ -189,9 +188,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       step1Title: '01. Standalone Files',
       step1Desc:
         'Each title lives in its own folder with dedicated HTML, CSS, and JavaScript files so gameplay stays fast and self-contained.',
-      step2Title: '02. Iframe JSON Catalog',
-      step2DescBefore: 'Every game entry stores its embed iframe inside',
-      step2DescAfter: 'and renders directly on the stage when selected.',
+      step2Title: '02. Zero-Install Stage',
+      step2Desc:
+        'Every title launches directly inside a dedicated, distraction-free game stage right in your browser.',
       step3Title: '03. Instant Switching',
       step3Desc:
         'Move between arcade classics, number puzzles, and tabletop boards seamlessly inside your browser.',
@@ -203,7 +202,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
     },
     stage: {
       backToHome: 'Back to Home',
-      viewIframeInJson: 'View iframe in games.json',
+      viewIframeInJson: 'View iframe',
       moreToPlay: 'More to Play',
       seeAllGames: (count) => `See all ${count} games`,
       prev: 'Prev',
@@ -212,13 +211,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       fullscreen: 'Fullscreen',
       exitFull: 'Exit Full',
       controlsLabel: 'Controls:',
-      invalidTitle: 'Invalid iframe entry',
-      invalidDesc: 'Check the iframe source in games.json to make sure it uses a valid path or URL.',
+      invalidTitle: 'Invalid game source',
+      invalidDesc: 'This game entry does not use a valid path or URL.',
     },
     footer: {
       summary: (themeLabel, count) =>
         `Anthony's Games · ${themeLabel} Edition · ${count} playable browser games`,
-      inspectJson: 'Inspect games.json',
+      inspectJson: '',
       aboutDev: 'About Dev',
     },
     aboutDev: {
@@ -363,7 +362,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       searchPlaceholder: 'Поиск игр...',
       searchAria: 'Поиск игр',
       loading: 'Загрузка каталога игр...',
-      loadError: 'Не удалось загрузить каталог games.json.',
+      loadError: 'Не удалось загрузить каталог игр.',
       noMatches: 'По вашему запросу игр не найдено',
       resetFilters: 'Сбросить фильтры',
     },
@@ -371,9 +370,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       step1Title: '01. Отдельные файлы',
       step1Desc:
         'Каждая игра хранится в собственной папке с HTML, CSS и JavaScript, поэтому работает быстро и независимо.',
-      step2Title: '02. JSON-каталог с iframe',
-      step2DescBefore: 'Каждая запись хранит встроенный iframe в файле',
-      step2DescAfter: 'и сразу открывается на сцене при выборе.',
+      step2Title: '02. Сцена без установки',
+      step2Desc:
+        'Каждая игра открывается прямо в отдельном окне браузера без скачивания и лишних настроек.',
       step3Title: '03. Мгновенный запуск',
       step3Desc:
         'Переключайтесь между аркадами, числовыми головоломками и настольными играми прямо в браузере.',
@@ -385,7 +384,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
     },
     stage: {
       backToHome: 'На главную',
-      viewIframeInJson: 'Открыть iframe в games.json',
+      viewIframeInJson: '',
       moreToPlay: 'Ещё игры',
       seeAllGames: (count) => `Все ${count} игр`,
       prev: 'Пред.',
@@ -394,13 +393,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       fullscreen: 'На весь экран',
       exitFull: 'Выйти',
       controlsLabel: 'Управление:',
-      invalidTitle: 'Неверный iframe',
-      invalidDesc: 'Проверьте источник iframe в games.json, чтобы путь или ссылка были корректными.',
+      invalidTitle: 'Неверный источник игры',
+      invalidDesc: 'Проверьте путь или ссылку на игру.',
     },
     footer: {
       summary: (themeLabel, count) =>
         `Игры Энтони · Тема «${themeLabel}» · ${count} браузерных игр`,
-      inspectJson: 'Открыть games.json',
+      inspectJson: '',
       aboutDev: 'О разработчике',
     },
     aboutDev: {
@@ -780,7 +779,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       searchPlaceholder: 'Filtrar juegos...',
       searchAria: 'Filtrar juegos',
       loading: 'Cargando catálogo de juegos...',
-      loadError: 'No se pudo cargar el catálogo games.json.',
+      loadError: 'No se pudo cargar el catálogo de juegos.',
       noMatches: 'Ningún juego coincide con tu filtro',
       resetFilters: 'Restablecer filtros',
     },
@@ -788,9 +787,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       step1Title: '01. Archivos independientes',
       step1Desc:
         'Cada juego vive en su propia carpeta con HTML, CSS y JavaScript dedicados para cargarse rápido y sin fallos.',
-      step2Title: '02. Catálogo JSON de iframes',
-      step2DescBefore: 'Cada juego guarda su iframe integrado dentro de',
-      step2DescAfter: 'y se muestra directamente en el escenario al seleccionarlo.',
+      step2Title: '02. Escenario sin descargas',
+      step2Desc:
+        'Cada título se abre directamente en un escenario dedicado en tu navegador sin instalaciones.',
       step3Title: '03. Cambio instantáneo',
       step3Desc:
         'Pasa sin esperas de clásicos arcade a puzles numéricos y juegos de mesa dentro de tu navegador.',
@@ -802,7 +801,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
     },
     stage: {
       backToHome: 'Volver al inicio',
-      viewIframeInJson: 'Ver iframe en games.json',
+      viewIframeInJson: '',
       moreToPlay: 'Más para jugar',
       seeAllGames: (count) => `Ver los ${count} juegos`,
       prev: 'Anterior',
@@ -811,13 +810,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       fullscreen: 'Pantalla completa',
       exitFull: 'Salir',
       controlsLabel: 'Controles:',
-      invalidTitle: 'Entrada iframe no válida',
-      invalidDesc: 'Revisa el atributo src del iframe en games.json para usar una ruta o URL válida.',
+      invalidTitle: 'Fuente de juego no válida',
+      invalidDesc: 'La entrada del juego no utiliza una ruta o URL válida.',
     },
     footer: {
       summary: (themeLabel, count) =>
         `Juegos de Anthony · Edición ${themeLabel} · ${count} juegos de navegador`,
-      inspectJson: 'Ver games.json',
+      inspectJson: '',
       aboutDev: 'Sobre el Dev',
     },
     aboutDev: {
@@ -1197,7 +1196,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       searchPlaceholder: 'Пошук ігор...',
       searchAria: 'Пошук ігор',
       loading: 'Завантаження каталогу ігор...',
-      loadError: 'Не вдалося завантажити каталог games.json.',
+      loadError: 'Не вдалося завантажити каталог ігор.',
       noMatches: 'Жодна гра не відповідає фільтру',
       resetFilters: 'Скинути фільтри',
     },
@@ -1205,9 +1204,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       step1Title: '01. Окремі файли',
       step1Desc:
         'Кожна гра зберігається у власній папці з HTML, CSS та JavaScript, тому запускається швидко й автономно.',
-      step2Title: '02. JSON-каталог з iframe',
-      step2DescBefore: 'Кожен запис містить вбудований iframe у файлі',
-      step2DescAfter: 'і відкривається прямо на сцені після вибору.',
+      step2Title: '02. Сцена без встановлення',
+      step2Desc:
+        'Кожна гра запускається прямо на окремій сцені у браузері без жодних завантажень.',
       step3Title: '03. Миттєве перемикання',
       step3Desc:
         'Переходьте між аркадами, числовими головоломками та настільними іграми прямо у браузері.',
@@ -1219,7 +1218,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
     },
     stage: {
       backToHome: 'На головну',
-      viewIframeInJson: 'Переглянути iframe у games.json',
+      viewIframeInJson: '',
       moreToPlay: 'Ще ігри',
       seeAllGames: (count) => `Усі ${count} ігор`,
       prev: 'Попер.',
@@ -1228,13 +1227,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       fullscreen: 'На весь екран',
       exitFull: 'Вийти',
       controlsLabel: 'Керування:',
-      invalidTitle: 'Некоректний iframe',
-      invalidDesc: 'Перевірте джерело iframe у games.json, щоб шлях або посилання були правильними.',
+      invalidTitle: 'Некоректне джерело гри',
+      invalidDesc: 'Перевірте, чи шлях або посилання на гру коректні.',
     },
     footer: {
       summary: (themeLabel, count) =>
         `Ігри Ентоні · Тема «${themeLabel}» · ${count} браузерних ігор`,
-      inspectJson: 'Переглянути games.json',
+      inspectJson: '',
       aboutDev: 'Про автора',
     },
     aboutDev: {
@@ -1614,16 +1613,15 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       searchPlaceholder: '搜索游戏...',
       searchAria: '搜索游戏',
       loading: '正在加载游戏目录...',
-      loadError: '无法加载 games.json 游戏目录。',
+      loadError: '无法加载游戏目录。',
       noMatches: '没有符合筛选条件的游戏',
       resetFilters: '重置筛选',
     },
     features: {
       step1Title: '01. 独立文件',
       step1Desc: '每款游戏都保存在独立文件夹中，使用专属 HTML、CSS 和 JavaScript，加载迅速且稳定。',
-      step2Title: '02. Iframe JSON 目录',
-      step2DescBefore: '每个游戏条目都把内嵌 iframe 保存在',
-      step2DescAfter: '中，点击即可直接在舞台上运行。',
+      step2Title: '02. 免安装即刻开玩',
+      step2Desc: '每款游戏都在浏览器专属舞台中直接运行，无需下载或配置。',
       step3Title: '03. 即点即切换',
       step3Desc: '在浏览器中无缝切换经典街机、数字益智和桌面棋盘游戏。',
     },
@@ -1634,7 +1632,7 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
     },
     stage: {
       backToHome: '返回首页',
-      viewIframeInJson: '在 games.json 中查看 iframe',
+      viewIframeInJson: '',
       moreToPlay: '更多游戏',
       seeAllGames: (count) => `查看全部 ${count} 款游戏`,
       prev: '上一款',
@@ -1643,13 +1641,13 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       fullscreen: '全屏',
       exitFull: '退出全屏',
       controlsLabel: '操作说明：',
-      invalidTitle: '无效的 iframe 条目',
-      invalidDesc: '请检查 games.json 中的 iframe 路径或网址是否有效。',
+      invalidTitle: '无效的游戏来源',
+      invalidDesc: '请检查该游戏条目的路径或网址是否有效。',
     },
     footer: {
       summary: (themeLabel, count) =>
         `Anthony 的游戏厅 · ${themeLabel}主题 · 共 ${count} 款网页游戏`,
-      inspectJson: '查看 games.json',
+      inspectJson: '',
       aboutDev: '关于开发者',
     },
     aboutDev: {

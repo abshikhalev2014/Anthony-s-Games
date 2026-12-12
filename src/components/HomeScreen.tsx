@@ -18,7 +18,6 @@ interface HomeScreenProps {
   onSelectCategory: (cat: GameCategory) => void;
   onSearchChange: (value: string) => void;
   onPlayGame: (game: GameEntry) => void;
-  onOpenJson: () => void;
   catalogRef: React.RefObject<HTMLElement | null>;
 }
 
@@ -39,7 +38,6 @@ export function HomeScreen({
   onSelectCategory,
   onSearchChange,
   onPlayGame,
-  onOpenJson,
   catalogRef,
 }: HomeScreenProps) {
   const copy = t.themes[theme];
@@ -403,16 +401,7 @@ export function HomeScreen({
             {t.features.step2Title}
           </h3>
           <p className="text-sm mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            {t.features.step2DescBefore}{' '}
-            <button
-              type="button"
-              onClick={onOpenJson}
-              className="font-mono text-xs hover:underline cursor-pointer"
-              style={{ color: 'var(--accent-text)' }}
-            >
-              games.json
-            </button>{' '}
-            {t.features.step2DescAfter}
+            {t.features.step2Desc}
           </p>
         </div>
         <div>
