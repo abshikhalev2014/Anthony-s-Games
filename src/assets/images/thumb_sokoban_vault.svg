@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#1a1625"/>
+  <!-- Warehouse floor tiles -->
+  <g transform="translate(150, 90)">
+    <rect width="500" height="420" rx="20" fill="#272138" stroke="#4c3f6e" stroke-width="6"/>
+    <!-- Brick Walls -->
+    <g fill="#4c3f6e">
+      <rect x="20" y="20" width="80" height="80" rx="10"/><rect x="115" y="20" width="80" height="80" rx="10"/>
+      <rect x="210" y="20" width="80" height="80" rx="10"/><rect x="305" y="20" width="80" height="80" rx="10"/>
+      <rect x="400" y="20" width="80" height="80" rx="10"/>
+      <rect x="20" y="320" width="80" height="80" rx="10"/><rect x="400" y="320" width="80" height="80" rx="10"/>
+    </g>
+    <!-- Goal Pad -->
+    <circle cx="345" cy="175" r="24" fill="none" stroke="#34d399" stroke-width="6" stroke-dasharray="10 6"/>
+    <circle cx="345" cy="270" r="24" fill="none" stroke="#34d399" stroke-width="6" stroke-dasharray="10 6"/>
+    <!-- Crates -->
+    <g transform="translate(210, 135)">
+      <rect width="80" height="80" rx="12" fill="#d97706" stroke="#fde047" stroke-width="4"/>
+      <line x1="12" y1="12" x2="68" y2="68" stroke="#92400e" stroke-width="6"/>
+      <line x1="68" y1="12" x2="12" y2="68" stroke="#92400e" stroke-width="6"/>
+    </g>
+    <g transform="translate(305, 230)">
+      <rect width="80" height="80" rx="12" fill="#10b981" stroke="#a7f3d0" stroke-width="4"/>
+      <line x1="12" y1="12" x2="68" y2="68" stroke="#065f46" stroke-width="6"/>
+      <line x1="68" y1="12" x2="12" y2="68" stroke="#065f46" stroke-width="6"/>
+    </g>
+    <!-- Pusher bot -->
+    <circle cx="155" cy="175" r="32" fill="#38bdf8" stroke="#e0f2fe" stroke-width="4"/>
+    <circle cx="166" cy="166" r="6" fill="#0f172a"/><circle cx="166" cy="184" r="6" fill="#0f172a"/>
+  </g>
+  <circle cx="718" cy="70" r="30" fill="#1a1625" stroke="#f59e0b" stroke-width="3"/>
+  <path d="M702 80 L705 61 L713 69 L718 55 L723 69 L731 61 L734 80 Z" fill="#fbbf24"/>
+</svg>

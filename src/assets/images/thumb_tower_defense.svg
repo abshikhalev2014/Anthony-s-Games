@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bgTD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d1e"/>
+      <stop offset="100%" stop-color="#171130"/>
+    </linearGradient>
+    <linearGradient id="goldCrown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgTD)"/>
+  <!-- Grid -->
+  <g stroke="#1e293b" stroke-width="1.5" opacity="0.6">
+    <path d="M0 120H800M0 240H800M0 360H800M0 480H800M160 0V600M320 0V600M480 0V600M640 0V600"/>
+  </g>
+  <!-- Neon Path -->
+  <path d="M40 160 H260 V420 H540 V180 H760" fill="none" stroke="#1e1b4b" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40 160 H260 V420 H540 V180 H760" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="14 10" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+  <!-- Turrets -->
+  <g transform="translate(175, 290)">
+    <circle r="48" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="6 6" opacity="0.5"/>
+    <rect x="-26" y="-26" width="52" height="52" rx="12" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
+    <circle r="14" fill="#22d3ee"/>
+    <rect x="6" y="-5" width="32" height="10" rx="5" fill="#67e8f9"/>
+  </g>
+  <g transform="translate(400, 300)">
+    <circle r="54" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 6" opacity="0.5"/>
+    <rect x="-28" y="-28" width="56" height="56" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-width="3"/>
+    <circle r="16" fill="#f59e0b"/>
+    <rect x="-6" y="-36" width="12" height="32" rx="5" fill="#fde047"/>
+  </g>
+  <!-- Laser Beam & Enemies -->
+  <line x1="205" y1="290" x2="260" y2="250" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="260" cy="250" r="18" fill="#f43f5e" stroke="#fda4af" stroke-width="3"/>
+  <circle cx="260" cy="340" r="15" fill="#ec4899" stroke="#f9a8d4" stroke-width="3"/>
+  <polygon points="540,260 564,284 540,308 516,284" fill="#a855f7" stroke="#e9d5ff" stroke-width="3"/>
+  <!-- Crown badge corner -->
+  <circle cx="716" cy="74" r="34" fill="#1e1b4b" stroke="url(#goldCrown)" stroke-width="3"/>
+  <path d="M698 86 L702 64 L711 73 L716 58 L721 73 L730 64 L734 86 Z" fill="url(#goldCrown)"/>
+</svg>

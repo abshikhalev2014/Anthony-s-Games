@@ -13,6 +13,7 @@ interface HomeScreenProps {
   category: GameCategory;
   search: string;
   hasCustomGames: boolean;
+  canPlayPremium: boolean;
   loading: boolean;
   loadError: string;
   onSelectCategory: (cat: GameCategory) => void;
@@ -33,6 +34,7 @@ export function HomeScreen({
   category,
   search,
   hasCustomGames,
+  canPlayPremium,
   loading,
   loadError,
   onSelectCategory,
@@ -374,6 +376,7 @@ export function HomeScreen({
                 key={game.id}
                 game={game}
                 isActive={false}
+                isLocked={Boolean(game.isPremium && !canPlayPremium)}
                 t={t}
                 onSelect={onPlayGame}
               />

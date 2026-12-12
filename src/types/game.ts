@@ -26,6 +26,7 @@ export interface GameEntry {
   thumbnail?: string;
   iframe: string;
   isCustom?: boolean;
+  isPremium?: boolean;
 }
 
 export interface GamesCatalog {

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="cpFelt" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="70%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="#070b14"/>
+  <ellipse cx="400" cy="315" rx="340" ry="215" fill="url(#cpFelt)" stroke="#fbbf24" stroke-width="10"/>
+  <ellipse cx="400" cy="315" rx="315" ry="190" fill="none" stroke="rgba(251,191,36,0.35)" stroke-width="3"/>
+  <!-- Playing Card 1: Ace of Spades -->
+  <g transform="rotate(-10 345 295)">
+    <rect x="275" y="190" width="140" height="200" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="4"/>
+    <text x="295" y="226" fill="#0f172a" font-family="Georgia,serif" font-size="30" font-weight="bold">A</text>
+    <text x="345" y="315" text-anchor="middle" fill="#0f172a" font-family="Georgia,serif" font-size="74">♠</text>
+  </g>
+  <!-- Playing Card 2: Ace of Hearts -->
+  <g transform="rotate(8 455 305)">
+    <rect x="385" y="195" width="140" height="200" rx="14" fill="#ffffff" stroke="#fbbf24" stroke-width="4"/>
+    <text x="405" y="232" fill="#e11d48" font-family="Georgia,serif" font-size="30" font-weight="bold">A</text>
+    <text x="455" y="322" text-anchor="middle" fill="#e11d48" font-family="Georgia,serif" font-size="74">♥</text>
+  </g>
+  <!-- Poker Chips -->
+  <circle cx="215" cy="405" r="34" fill="#fbbf24" stroke="#fef3c7" stroke-width="6" stroke-dasharray="12 8"/>
+  <circle cx="215" cy="405" r="18" fill="#0f172a"/>
+  <circle cx="585" cy="395" r="34" fill="#f43f5e" stroke="#ffffff" stroke-width="6" stroke-dasharray="12 8"/>
+  <circle cx="585" cy="395" r="18" fill="#0f172a"/>
+  <rect x="255" y="34" width="290" height="36" rx="18" fill="rgba(251,191,36,0.18)" stroke="#fbbf24" stroke-width="2"/>
+  <text x="400" y="58" text-anchor="middle" fill="#fde68a" font-family="system-ui,sans-serif" font-size="16" font-weight="800" letter-spacing="2">CYBER HOLD'EM POKER</text>
+</svg>

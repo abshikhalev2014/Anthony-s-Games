@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+  <title>Aegis Tower Defense — Premium</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #060b16; color: #f8fafc;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex; flex-direction: column;
+    }
+    .topbar {
+      height: 52px; padding: 0 14px; background: #0b1324;
+      border-bottom: 1px solid rgba(56,189,248,0.22);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .stats { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; }
+    .stat { background: #111c33; border: 1px solid rgba(148,163,184,0.2); padding: 5px 10px; border-radius: 8px; }
+    .stat b { color: #38bdf8; font-variant-numeric: tabular-nums; }
+    .stat.gold b { color: #fbbf24; }
+    .stat.hp b { color: #fb7185; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: none; border-radius: 8px; padding: 7px 13px; font-size: 12px; font-weight: 800;
+      cursor: pointer; background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148,163,184,0.25);
+    }
+    .btn.primary { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0f172a; border: none; }
+    .btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .stage { flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; background: #050a14; }
+    canvas { max-width: 100%; max-height: 100%; display: block; cursor: crosshair; }
+    .dock {
+      height: 66px; padding: 0 14px; background: #0b1324;
+      border-top: 1px solid rgba(56,189,248,0.22);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .turrets { display: flex; align-items: center; gap: 8px; overflow-x: auto; }
+    .tbtn {
+      display: flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 10px;
+      background: #111c33; border: 2px solid rgba(148,163,184,0.2); color: #f8fafc;
+      cursor: pointer; text-align: left; white-space: nowrap;
+    }
+    .tbtn.selected { border-color: #fbbf24; background: #1b2847; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .tinfo { font-size: 11px; line-height: 1.25; }
+    .tinfo strong { display: block; font-size: 12px; }
+    .tinfo span { color: #fbbf24; font-weight: 700; }
+    .inspector { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .overlay {
+      position: fixed; inset: 0; z-index: 20; background: rgba(3,7,18,0.82); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    .panel {
+      background: #0f172a; border: 1px solid rgba(251,191,36,0.45); border-radius: 16px;
+      padding: 26px; max-width: 440px; width: 100%; text-align: center;
+    }
+    .panel h1 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+    .panel p { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="stats">
+      <div class="stat gold">CREDITS <b id="goldEl">180</b></div>
+      <div class="stat hp">CORE <b id="livesEl">20</b></div>
+      <div class="stat">WAVE <b id="waveEl">0 / 15</b></div>
+    </div>
+    <div class="controls">
+      <button id="speedBtn" class="btn">1x Speed</button>
+      <button id="waveBtn" class="btn primary">Send Wave 1</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="c" width="900" height="500"></canvas>
+  </div>
+
+  <div class="dock">
+    <div class="turrets" id="turretBar"></div>
+    <div class="inspector" id="inspector">
+      <span style="color:#94a3b8">Select a tile to build or click a tower to upgrade.</span>
+    </div>
+  </div>
+
+  <div id="modal" class="overlay hidden">
+    <div class="panel">
+      <h1 id="mTitle">Victory!</h1>
+      <p id="mDesc"></p>
+      <button id="mBtn" class="btn primary">Play Again</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const GW = 18, GH = 10, TILE = 50;
+
+  // Path waypoints in grid coords
+  const WAYPOINTS = [
+    [0,2],[4,2],[4,7],[9,7],[9,2],[13,2],[13,7],[17,7]
+  ];
+  const pathSet = new Set();
+  for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+    let [x1,y1] = WAYPOINTS[i], [x2,y2] = WAYPOINTS[i+1];
+    while (x1 !== x2 || y1 !== y2) {
+      pathSet.add(`${x1},${y1}`);
+      if (x1 < x2) x1++; else if (x1 > x2) x1--;
+      else if (y1 < y2) y1++; else if (y1 > y2) y1--;
+    }
+    pathSet.add(`${x2},${y2}`);
+  }
+
+  const TYPES = [
+    { id: 'laser', name: 'Pulse Laser', cost: 60, color: '#38bdf8', range: 135, rate: 0.45, dmg: 18, desc: 'Fast single target' },
+    { id: 'cryo', name: 'Cryo Emitter', cost: 75, color: '#67e8f9', range: 115, rate: 0.85, dmg: 10, slow: 0.45, desc: 'Slows enemies' },
+    { id: 'mortar', name: 'Solar Mortar', cost: 110, color: '#fbbf24', range: 165, rate: 1.55, dmg: 44, splash: 62, desc: 'Heavy AoE blast' },
+    { id: 'tesla', name: 'Tesla Coil', cost: 135, color: '#c084fc', range: 130, rate: 1.0, dmg: 26, chain: 3, desc: 'Chains 3 targets' }
+  ];
+
+  let audioCtx = null;
+  function sfx(f, d = 0.05, t = 'triangle', v = 0.03) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = t; o.frequency.value = f;
+      g.gain.setValueAtTime(v, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch {}
+  }
+
+  let gold, lives, wave, maxWaves = 15, speedMult = 1;
+  let towers, creeps, shots, fx, queue, spawnTimer, selectedType = 'laser', selectedTower = null, hoverCell = null, gameOver = false;
+
+  function reset() {
+    gold = 180; lives = 20; wave = 0; speedMult = 1; gameOver = false;
+    towers = []; creeps = []; shots = []; fx = []; queue = []; spawnTimer = 0;
+    selectedTower = null;
+    document.getElementById('speedBtn').textContent = '1x Speed';
+    document.getElementById('speedBtn').classList.remove('active');
+    document.getElementById('modal').classList.add('hidden');
+    updateUI();
+  }
+
+  function buildBar() {
+    const bar = document.getElementById('turretBar');
+    bar.innerHTML = '';
+    TYPES.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'tbtn' + (selectedType === t.id ? ' selected' : '');
+      b.innerHTML = `<span class="dot" style="background:${t.color}"></span>
+        <div class="tinfo"><strong>${t.name}</strong><span>$${t.cost} · ${t.desc}</span></div>`;
+      b.onclick = () => { selectedType = t.id; selectedTower = null; buildBar(); updateInspector(); };
+      bar.appendChild(b);
+    });
+  }
+
+  function updateUI() {
+    document.getElementById('goldEl').textContent = gold;
+    document.getElementById('livesEl').textContent = lives;
+    document.getElementById('waveEl').textContent = `${wave} / ${maxWaves}`;
+    const wb = document.getElementById('waveBtn');
+    if (wave >= maxWaves && creeps.length === 0 && queue.length === 0) wb.textContent = 'Complete';
+    else wb.textContent = queue.length || creeps.length ? `Wave ${wave} Active` : `Send Wave ${wave + 1}`;
+    updateInspector();
+  }
+
+  function updateInspector() {
+    const el = document.getElementById('inspector');
+    if (!selectedTower) {
+      const t = TYPES.find(x => x.id === selectedType);
+      el.innerHTML = `<span style="color:#94a3b8">Build: <b style="color:${t.color}">${t.name}</b> ($${t.cost})</span>`;
+      return;
+    }
+    const upCost = Math.round(selectedTower.cost * 0.75 * selectedTower.lvl);
+    const sellVal = Math.round(selectedTower.invested * 0.7);
+    el.innerHTML = `
+      <span style="font-weight:700;color:${selectedTower.color}">${selectedTower.name} Lv.${selectedTower.lvl}</span>
+      ${selectedTower.lvl < 4 ? `<button id="upBtn" class="btn primary">Upgrade ($${upCost})</button>` : '<span style="color:#34d399;font-weight:700">MAX</span>'}
+      <button id="sellBtn" class="btn">Sell (+$${sellVal})</button>
+    `;
+    const upBtn = document.getElementById('upBtn');
+    if (upBtn) upBtn.onclick = () => {
+      if (gold < upCost) return;
+      gold -= upCost; selectedTower.invested += upCost;
+      selectedTower.lvl += 1;
+      selectedTower.dmg = Math.round(selectedTower.dmg * 1.42);
+      selectedTower.range += 16;
+      selectedTower.rate *= 0.88;
+      sfx(620, 0.09); updateUI();
+    };
+    document.getElementById('sellBtn').onclick = () => {
+      gold += sellVal;
+      towers = towers.filter(t => t !== selectedTower);
+      selectedTower = null; sfx(280, 0.08); updateUI();
+    };
+  }
+
+  function startNextWave() {
+    if (gameOver || wave >= maxWaves) return;
+    if (queue.length > 0 || creeps.length > 0) return;
+    wave += 1;
+    const count = 7 + wave * 3;
+    for (let i = 0; i < count; i++) {
+      const isBoss = wave % 5 === 0 && i === count - 1;
+      const isTank = !isBoss && wave >= 3 && i % 4 === 0;
+      const isFast = !isBoss && wave >= 2 && i % 3 === 1;
+      const baseHp = (34 + wave * 20) * (1 + wave * 0.08);
+      queue.push({
+        hp: isBoss ? baseHp * 5.2 : isTank ? baseHp * 2.1 : isFast ? baseHp * 0.65 : baseHp,
+        speed: isBoss ? 48 : isTank ? 56 : isFast ? 112 : 76,
+        reward: isBoss ? 45 : isTank ? 16 : 10,
+        color: isBoss ? '#fbbf24' : isTank ? '#fb923c' : isFast ? '#a855f7' : '#f43f5e',
+        r: isBoss ? 17 : isTank ? 14 : 11
+      });
+    }
+    spawnTimer = 0.2;
+    sfx(440, 0.12); updateUI();
+  }
+
+  document.getElementById('waveBtn').onclick = startNextWave;
+  document.getElementById('speedBtn').onclick = () => {
+    speedMult = speedMult === 1 ? 2 : 1;
+    const b = document.getElementById('speedBtn');
+    b.textContent = `${speedMult}x Speed`;
+    b.classList.toggle('active', speedMult === 2);
+  };
+  document.getElementById('mBtn').onclick = reset;
+
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    const gx = Math.floor(((e.clientX - r.left) / r.width) * GW);
+    const gy = Math.floor(((e.clientY - r.top) / r.height) * GH);
+    hoverCell = gx >= 0 && gx < GW && gy >= 0 && gy < GH ? { gx, gy } : null;
+  });
+  canvas.addEventListener('mouseleave', () => { hoverCell = null; });
+  canvas.addEventListener('click', e => {
+    if (gameOver) return;
+    const r = canvas.getBoundingClientRect();
+    const gx = Math.floor(((e.clientX - r.left) / r.width) * GW);
+    const gy = Math.floor(((e.clientY - r.top) / r.height) * GH);
+    if (gx < 0 || gx >= GW || gy < 0 || gy >= GH) return;
+    const existing = towers.find(t => t.gx === gx && t.gy === gy);
+    if (existing) { selectedTower = existing; updateInspector(); return; }
+    if (pathSet.has(`${gx},${gy}`)) { selectedTower = null; updateInspector(); return; }
+    const spec = TYPES.find(x => x.id === selectedType);
+    if (gold < spec.cost) return;
+    gold -= spec.cost;
+    const tw = { ...spec, gx, gy, x: gx * TILE + 25, y: gy * TILE + 25, cd: 0, lvl: 1, invested: spec.cost, angle: 0 };
+    towers.push(tw);
+    selectedTower = tw;
+    sfx(540, 0.06);
+    updateUI();
+  });
+
+  function spawnCreep(spec) {
+    const [sx, sy] = WAYPOINTS[0];
+    creeps.push({ ...spec, maxHp: spec.hp, x: sx * TILE + 25, y: sy * TILE + 25, wp: 1, slowTimer: 0 });
+  }
+
+  let last = performance.now();
+  function frame(ts) {
+    const dt = Math.min(0.05, (ts - last) / 1000) * speedMult;
+    last = ts;
+
+    if (!gameOver) {
+      if (queue.length > 0) {
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnCreep(queue.shift());
+          spawnTimer = 0.62;
+        }
+      }
+
+      // Move creeps
+      for (let i = creeps.length - 1; i >= 0; i--) {
+        const c = creeps[i];
+        if (c.slowTimer > 0) c.slowTimer -= dt;
+        const spd = c.speed * (c.slowTimer > 0 ? 0.55 : 1);
+        const [tx, ty] = WAYPOINTS[c.wp];
+        const px = tx * TILE + 25, py = ty * TILE + 25;
+        const dx = px - c.x, dy = py - c.y, dist = Math.hypot(dx, dy);
+        if (dist <= spd * dt) {
+          c.x = px; c.y = py; c.wp += 1;
+          if (c.wp >= WAYPOINTS.length) {
+            lives -= 1; creeps.splice(i, 1); sfx(130, 0.14, 'sawtooth', 0.06);
+            if (lives <= 0) {
+              lives = 0; gameOver = true;
+              document.getElementById('mTitle').textContent = 'Core Breached';
+              document.getElementById('mDesc').textContent = `You defended up to Wave ${wave}.`;
+              document.getElementById('modal').classList.remove('hidden');
+            }
+            updateUI();
+          }
+        } else {
+          c.x += (dx / dist) * spd * dt;
+          c.y += (dy / dist) * spd * dt;
+        }
+      }
+
+      // Towers fire
+      for (const tw of towers) {
+        if (tw.cd > 0) tw.cd -= dt;
+        let target = null, maxProgress = -1;
+        for (const c of creeps) {
+          const d = Math.hypot(c.x - tw.x, c.y - tw.y);
+          if (d <= tw.range && c.wp > maxProgress) { maxProgress = c.wp; target = c; }
+        }
+        if (target) {
+          tw.angle = Math.atan2(target.y - tw.y, target.x - tw.x);
+          if (tw.cd <= 0) {
+            tw.cd = tw.rate;
+            if (tw.chain) {
+              const hit = [];
+              let cur = target;
+              for (let k = 0; k < tw.chain && cur; k++) {
+                hit.push(cur);
+                cur.hp -= tw.dmg;
+                const next = creeps.find(c => !hit.includes(c) && Math.hypot(c.x - cur.x, c.y - cur.y) < 95);
+                cur = next || null;
+              }
+              fx.push({ type: 'chain', pts: [{ x: tw.x, y: tw.y }, ...hit.map(h => ({ x: h.x, y: h.y }))], life: 0.16, color: tw.color });
+              sfx(680, 0.05);
+            } else {
+              shots.push({
+                x: tw.x, y: tw.y, target, speed: tw.splash ? 260 : 480,
+                dmg: tw.dmg, color: tw.color, slow: tw.slow || 0, splash: tw.splash || 0
+              });
+              sfx(tw.splash ? 190 : 760, 0.04);
+            }
+          }
+        }
+      }
+
+      // Shots
+      for (let i = shots.length - 1; i >= 0; i--) {
+        const s = shots[i];
+        if (!creeps.includes(s.target)) { shots.splice(i, 1); continue; }
+        const dx = s.target.x - s.x, dy = s.target.y - s.y, dist = Math.hypot(dx, dy);
+        if (dist <= s.speed * dt + 6) {
+          if (s.splash) {
+            fx.push({ type: 'ring', x: s.target.x, y: s.target.y, r: s.splash, life: 0.25, maxLife: 0.25, color: s.color });
+            for (const c of creeps) {
+              if (Math.hypot(c.x - s.target.x, c.y - s.target.y) <= s.splash) c.hp -= s.dmg;
+            }
+          } else {
+            s.target.hp -= s.dmg;
+            if (s.slow) s.target.slowTimer = 1.8;
+          }
+          shots.splice(i, 1);
+        } else {
+          s.x += (dx / dist) * s.speed * dt;
+          s.y += (dy / dist) * s.speed * dt;
+        }
+      }
+
+      // Cleanup dead creeps
+      let died = false;
+      for (let i = creeps.length - 1; i >= 0; i--) {
+        if (creeps[i].hp <= 0) {
+          const c = creeps[i];
+          gold += c.reward; died = true;
+          fx.push({ type: 'ring', x: c.x, y: c.y, r: 22, life: 0.2, maxLife: 0.2, color: c.color });
+          creeps.splice(i, 1);
+        }
+      }
+      if (died) {
+        if (wave >= maxWaves && creeps.length === 0 && queue.length === 0) {
+          gameOver = true;
+          document.getElementById('mTitle').textContent = 'Sector Secured!';
+          document.getElementById('mDesc').textContent = `Cleared all ${maxWaves} waves with ${lives} core integrity remaining.`;
+          document.getElementById('modal').classList.remove('hidden');
+        }
+        updateUI();
+      }
+
+      for (let i = fx.length - 1; i >= 0; i--) {
+        fx[i].life -= dt;
+        if (fx[i].life <= 0) fx.splice(i, 1);
+      }
+    }
+
+    // Draw board
+    ctx.fillStyle = '#071020';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle tile grid
+    ctx.strokeStyle = 'rgba(30,41,59,0.5)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= GW; x++) { ctx.beginPath(); ctx.moveTo(x * TILE, 0); ctx.lineTo(x * TILE, GH * TILE); ctx.stroke(); }
+    for (let y = 0; y <= GH; y++) { ctx.beginPath(); ctx.moveTo(0, y * TILE); ctx.lineTo(GW * TILE, y * TILE); ctx.stroke(); }
+
+    // Path
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#16233b'; ctx.lineWidth = 42;
+    ctx.beginPath();
+    WAYPOINTS.forEach(([x,y], idx) => idx ? ctx.lineTo(x*TILE+25, y*TILE+25) : ctx.moveTo(x*TILE+25, y*TILE+25));
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(56,189,248,0.22)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Hover preview
+    if (hoverCell && !pathSet.has(`${hoverCell.gx},${hoverCell.gy}`) && !towers.find(t => t.gx === hoverCell.gx && t.gy === hoverCell.gy)) {
+      const spec = TYPES.find(x => x.id === selectedType);
+      ctx.fillStyle = gold >= spec.cost ? 'rgba(56,189,248,0.12)' : 'rgba(244,63,94,0.14)';
+      ctx.fillRect(hoverCell.gx * TILE + 2, hoverCell.gy * TILE + 2, TILE - 4, TILE - 4);
+      ctx.strokeStyle = 'rgba(251,191,36,0.3)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(hoverCell.gx * TILE + 25, hoverCell.gy * TILE + 25, spec.range, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Selected tower range
+    if (selectedTower) {
+      ctx.fillStyle = 'rgba(56,189,248,0.08)';
+      ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(selectedTower.x, selectedTower.y, selectedTower.range, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Towers
+    for (const tw of towers) {
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = tw === selectedTower ? '#fbbf24' : tw.color;
+      ctx.lineWidth = tw === selectedTower ? 3 : 2;
+      ctx.beginPath(); ctx.roundRect(tw.x - 18, tw.y - 18, 36, 36, 8); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(tw.x, tw.y); ctx.rotate(tw.angle);
+      ctx.fillStyle = tw.color;
+      ctx.fillRect(0, -3, 18, 6);
+      ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#fde68a'; ctx.font = '800 10px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(tw.lvl, tw.x, tw.y + 3);
+    }
+
+    // Creeps
+    for (const c of creeps) {
+      ctx.fillStyle = c.slowTimer > 0 ? '#67e8f9' : c.color;
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(c.x - 14, c.y - c.r - 8, 28, 4);
+      ctx.fillStyle = '#34d399'; ctx.fillRect(c.x - 14, c.y - c.r - 8, 28 * Math.max(0, c.hp / c.maxHp), 4);
+    }
+
+    // Shots
+    for (const s of shots) {
+      ctx.fillStyle = s.color;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.splash ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // FX
+    for (const f of fx) {
+      if (f.type === 'chain') {
+        ctx.strokeStyle = f.color; ctx.lineWidth = 3;
+        ctx.beginPath();
+        f.pts.forEach((p, idx) => idx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = f.color; ctx.lineWidth = 3;
+        ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (1 - f.life / f.maxLife), 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  buildBar();
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

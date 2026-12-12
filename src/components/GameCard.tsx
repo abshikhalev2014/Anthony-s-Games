@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Gamepad2 } from 'lucide-react';
+import { Crown, Gamepad2, Lock } from 'lucide-react';
 import type { SiteTranslations } from '../i18n/translations';
 import type { GameEntry } from '../types/game';
 
 interface GameCardProps {
   game: GameEntry;
   isActive: boolean;
+  isLocked?: boolean;
   t: SiteTranslations;
   onSelect: (game: GameEntry) => void;
 }
@@ -13,6 +14,7 @@ interface GameCardProps {
 export function GameCard({
   game,
   isActive,
+  isLocked = false,
   t,
   onSelect,
 }: GameCardProps) {
@@ -20,7 +22,9 @@ export function GameCard({
 
   return (
     <article
-      className="glass-surface group flex flex-col rounded-xl border transition-all duration-150 overflow-hidden"
+      className={`glass-surface group flex flex-col rounded-xl border transition-all duration-150 overflow-hidden ${
+        isLocked ? 'opacity-70 grayscale' : ''
+      }`}
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: isActive ? 'var(--accent)' : 'var(--border-subtle)',
@@ -45,12 +49,32 @@ export function GameCard({
               alt={`${game.title} cover artwork`}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+              className={`w-full h-full object-cover transition-transform duration-200 ${
+                isLocked ? 'opacity-65' : 'group-hover:scale-[1.03]'
+              }`}
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4">
               <Gamepad2 className="w-8 h-8" style={{ color: 'var(--accent-text)' }} aria-hidden="true" />
               <span className="text-sm font-semibold text-center text-white">{game.title}</span>
+            </div>
+          )}
+
+          {game.isPremium && (
+            <div
+              className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold border"
+              style={{
+                backgroundColor: isLocked ? 'rgba(15, 23, 42, 0.88)' : 'var(--accent)',
+                borderColor: isLocked ? 'rgba(148, 163, 184, 0.45)' : 'var(--accent)',
+                color: isLocked ? '#e2e8f0' : 'var(--accent-ink)',
+              }}
+            >
+              {isLocked ? (
+                <Lock className="w-3 h-3" aria-hidden="true" />
+              ) : (
+                <Crown className="w-3 h-3" aria-hidden="true" />
+              )}
+              <span>{isLocked ? t.card.lockedBadge : t.card.premiumBadge}</span>
             </div>
           )}
         </div>
@@ -87,17 +111,33 @@ export function GameCard({
         <button
           type="button"
           onClick={() => onSelect(game)}
-          className="px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
           style={{
-            backgroundColor: isActive ? 'var(--accent-secondary)' : 'var(--accent)',
-            color: isActive ? '#ffffff' : 'var(--accent-ink)',
+            backgroundColor: isLocked
+              ? 'var(--bg-surface-alt)'
+              : isActive
+                ? 'var(--accent-secondary)'
+                : 'var(--accent)',
+            color: isLocked
+              ? 'var(--text-muted)'
+              : isActive
+                ? '#ffffff'
+                : 'var(--accent-ink)',
+            border: isLocked ? '1px solid var(--border-subtle)' : undefined,
           }}
         >
-          {isActive ? t.card.focusStage : t.card.playGame}
+          {isLocked && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
+          <span>
+            {isLocked
+              ? t.card.lockedPlay
+              : isActive
+                ? t.card.focusStage
+                : t.card.playGame}
+          </span>
         </button>
 
         <span className="text-xs font-mono truncate max-w-[160px]" style={{ color: 'var(--text-muted)' }}>
-          iframe
+          {game.isPremium ? t.card.premiumBadge : 'iframe'}
         </span>
       </div>
     </article>

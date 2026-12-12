@@ -64,6 +64,9 @@ export interface SiteTranslations {
     playingNow: string;
     focusStage: string;
     playGame: string;
+    lockedBadge: string;
+    premiumBadge: string;
+    lockedPlay: string;
   };
   stage: {
     backToHome: string;
@@ -126,9 +129,29 @@ export interface SiteTranslations {
     gamesTitle: string;
     gamesDesc: string;
     unlockGamesBtn: string;
+    unlockGamesAction: string;
+    gamesUnlockedBtn: string;
+    gamesUnlockedBadge: string;
     comingSoon: string;
     lockBtn: string;
     done: string;
+  };
+  anthonyAi: {
+    launcherBtn: string;
+    title: string;
+    subtitle: string;
+    welcomeTitle: string;
+    welcomeDesc: string;
+    promptRecommend: string;
+    promptGameHelp: (title: string) => string;
+    promptControls: string;
+    promptPremium: string;
+    placeholder: string;
+    sendAria: string;
+    clearBtn: string;
+    closeAria: string;
+    thinking: string;
+    errorFallback: string;
   };
   themes: Record<SiteTheme, ThemeCopy>;
   games: Record<string, { title?: string; description: string; controls: string }>;
@@ -199,6 +222,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       playingNow: 'Playing Now',
       focusStage: 'Focus Stage',
       playGame: 'Play Game',
+      lockedBadge: 'Locked',
+      premiumBadge: 'Premium',
+      lockedPlay: 'Unlock Premium',
     },
     stage: {
       backToHome: 'Back to Home',
@@ -260,11 +286,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       glassOn: 'On',
       glassOff: 'Off',
       gamesTitle: 'Premium Games',
-      gamesDesc: 'Exclusive bonus titles are currently in development.',
+      gamesDesc: 'Unlock Nitro.car, Neon Survivor, Aegis Tower Defense, Gem Cascade Blitz, and Cyber Hold’em Poker.',
       unlockGamesBtn: 'Unlock Premium Games',
+      unlockGamesAction: 'Unlock Now',
+      gamesUnlockedBtn: 'Premium Games Unlocked',
+      gamesUnlockedBadge: 'Active',
       comingSoon: 'Coming Soon',
       lockBtn: 'Lock',
       done: 'Done',
+    },
+    anthonyAi: {
+      launcherBtn: 'Anthony AI',
+      title: 'Anthony AI',
+      subtitle: 'Game helper & site guide',
+      welcomeTitle: 'Hey! I’m Anthony AI.',
+      welcomeDesc:
+        'Ask me for game recommendations, rules, controls, tips, or anything about Anthony’s Games.',
+      promptRecommend: 'What game should I play right now?',
+      promptGameHelp: (title) => `How do I play ${title}?`,
+      promptControls: 'What are the best 2-player games here?',
+      promptPremium: 'What is inside the Premium menu?',
+      placeholder: 'Ask Anthony AI a question...',
+      sendAria: 'Send message',
+      clearBtn: 'Clear chat',
+      closeAria: 'Close Anthony AI',
+      thinking: 'Anthony AI is thinking...',
+      errorFallback: 'Could not reach Anthony AI right now.',
     },
     themes: {
       cyberpunk: {
@@ -381,6 +428,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       playingNow: 'Сейчас играет',
       focusStage: 'К игре',
       playGame: 'Играть',
+      lockedBadge: 'Закрыто',
+      premiumBadge: 'Премиум',
+      lockedPlay: 'Открыть Премиум',
     },
     stage: {
       backToHome: 'На главную',
@@ -442,11 +492,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       glassOn: 'Вкл',
       glassOff: 'Выкл',
       gamesTitle: 'Премиум-игры',
-      gamesDesc: 'Эксклюзивные бонусные игры сейчас в разработке.',
+      gamesDesc: 'Откройте Nitro.car, Neon Survivor, Aegis Tower Defense, Gem Cascade Blitz и Cyber Hold’em Poker.',
       unlockGamesBtn: 'Открыть премиум-игры',
+      unlockGamesAction: 'Открыть',
+      gamesUnlockedBtn: 'Премиум-игры открыты',
+      gamesUnlockedBadge: 'Активно',
       comingSoon: 'Скоро',
       lockBtn: 'Заблокировать',
       done: 'Готово',
+    },
+    anthonyAi: {
+      launcherBtn: 'Anthony AI',
+      title: 'Anthony AI',
+      subtitle: 'Помощник по играм и сайту',
+      welcomeTitle: 'Привет! Я Anthony AI.',
+      welcomeDesc:
+        'Спрашивайте меня о правилах, управлении, советах или выборе игры на сайте.',
+      promptRecommend: 'Во что мне сейчас поиграть?',
+      promptGameHelp: (title) => `Как играть в ${title}?`,
+      promptControls: 'Какие здесь лучшие игры для двоих?',
+      promptPremium: 'Что находится в меню Премиум?',
+      placeholder: 'Задайте вопрос Anthony AI...',
+      sendAria: 'Отправить',
+      clearBtn: 'Очистить чат',
+      closeAria: 'Закрыть Anthony AI',
+      thinking: 'Anthony AI думает...',
+      errorFallback: 'Не удалось получить ответ от Anthony AI.',
     },
     themes: {
       cyberpunk: {
@@ -730,6 +801,30 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Соединяйте точки отрезками, закрывайте квадраты ради бонусных ходов и переиграйте бота.',
         controls: 'Клик между точками · Размеры 4×4 или 5×5 · Бот или 2 игрока',
       },
+      'neon-survivor': {
+        title: 'Неоновый Выживший',
+        description:
+          'Рогалик-арена с автострельбой, сбором кристаллов опыта, боссами и карточками улучшений.',
+        controls: 'WASD / Стрелки или мышь · Пробел/Shift — рывок',
+      },
+      'tower-siege': {
+        title: 'Защита Башни Эгида',
+        description:
+          'Управляйте 4 видами улучшаемых турелей (лазер, крио, мортира, тесла) против 15 волн врагов.',
+        controls: 'Выбор турели снизу · Клик по полю для постройки и улучшения',
+      },
+      'gem-cascade': {
+        title: 'Каскад Самоцветов',
+        description:
+          'Динамичный три-в-ряд с цепными комбо, звёздными бомбами, блицем на 90 секунд и режимом Дзен.',
+        controls: 'Меняйте соседние кристаллы местами · 4+ в ряд дают бомбу',
+      },
+      'cyber-poker': {
+        title: 'Кибер Холдем Покер',
+        description:
+          'Полноценный стол Техасского Холдема на 4 игрока против 3 умных ботов с торгами и шоудауном.',
+        controls: 'Кнопки Фолд, Чек/Колл и ползунок Рейза',
+      },
     },
   },
 
@@ -798,6 +893,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       playingNow: 'Jugando ahora',
       focusStage: 'Ver juego',
       playGame: 'Jugar',
+      lockedBadge: 'Bloqueado',
+      premiumBadge: 'Premium',
+      lockedPlay: 'Desbloquear Premium',
     },
     stage: {
       backToHome: 'Volver al inicio',
@@ -859,11 +957,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       glassOn: 'Activado',
       glassOff: 'Desactivado',
       gamesTitle: 'Juegos Premium',
-      gamesDesc: 'Títulos exclusivos adicionales están en desarrollo.',
+      gamesDesc: 'Desbloquea Nitro.car, Neon Survivor, Aegis Tower Defense, Gem Cascade Blitz y Cyber Hold’em Poker.',
       unlockGamesBtn: 'Desbloquear juegos premium',
+      unlockGamesAction: 'Activar',
+      gamesUnlockedBtn: 'Juegos premium desbloqueados',
+      gamesUnlockedBadge: 'Activo',
       comingSoon: 'Próximamente',
       lockBtn: 'Bloquear',
       done: 'Listo',
+    },
+    anthonyAi: {
+      launcherBtn: 'Anthony AI',
+      title: 'Anthony AI',
+      subtitle: 'Asistente de juegos y del sitio',
+      welcomeTitle: '¡Hola! Soy Anthony AI.',
+      welcomeDesc:
+        'Pregúntame recomendaciones de juegos, reglas, controles, consejos o cómo funciona el sitio.',
+      promptRecommend: '¿Qué juego debería jugar ahora?',
+      promptGameHelp: (title) => `¿Cómo se juega ${title}?`,
+      promptControls: '¿Cuáles son los mejores juegos de 2 jugadores?',
+      promptPremium: '¿Qué incluye el menú Premium?',
+      placeholder: 'Haz una pregunta a Anthony AI...',
+      sendAria: 'Enviar mensaje',
+      clearBtn: 'Reiniciar chat',
+      closeAria: 'Cerrar Anthony AI',
+      thinking: 'Anthony AI está pensando...',
+      errorFallback: 'No se pudo conectar con Anthony AI ahora.',
     },
     themes: {
       cyberpunk: {
@@ -1147,6 +1266,30 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Traza líneas entre puntos para cerrar cajas, encadenar turnos extra y vencer al bot.',
         controls: 'Haz clic entre dos puntos · Elige 4×4 o 5×5 y 1J/2J',
       },
+      'neon-survivor': {
+        title: 'Neon Survivor',
+        description:
+          'Roguelite de arena con disparo automático, gemas de experiencia, jefes y mejoras tácticas.',
+        controls: 'WASD / Flechas o arrastrar · Espacio/Shift para impulso',
+      },
+      'tower-siege': {
+        title: 'Defensa de Torres Aegis',
+        description:
+          'Despliega 4 torretas mejorables (Láser, Crio, Mortero y Tesla) frente a 15 oleadas con velocidad 2x.',
+        controls: 'Elige una torreta y haz clic en la cuadrícula para construir o mejorar',
+      },
+      'gem-cascade': {
+        title: 'Cascada de Gemas Blitz',
+        description:
+          'Puzzle combina-3 con multiplicadores en cadena, bombas estrella, modo Blitz de 90s y modo Zen.',
+        controls: 'Intercambia gemas vecinas · Combina 4+ para crear bombas',
+      },
+      'cyber-poker': {
+        title: 'Póker Cyber Hold’em',
+        description:
+          'Mesa completa de Texas Hold’em para 4 jugadores contra 3 rivales de IA con apuestas y showdown.',
+        controls: 'Botones Retirarse, Pasar/Igualar y deslizador de Subida',
+      },
     },
   },
 
@@ -1215,6 +1358,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       playingNow: 'Зараз грає',
       focusStage: 'До гри',
       playGame: 'Грати',
+      lockedBadge: 'Закрито',
+      premiumBadge: 'Преміум',
+      lockedPlay: 'Відкрити Преміум',
     },
     stage: {
       backToHome: 'На головну',
@@ -1276,11 +1422,32 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       glassOn: 'Увімк.',
       glassOff: 'Вимк.',
       gamesTitle: 'Преміум-ігри',
-      gamesDesc: 'Ексклюзивні бонусні ігри зараз у розробці.',
+      gamesDesc: 'Відкрийте Nitro.car, Neon Survivor, Aegis Tower Defense, Gem Cascade Blitz та Cyber Hold’em Poker.',
       unlockGamesBtn: 'Розблокувати преміум-ігри',
+      unlockGamesAction: 'Відкрити',
+      gamesUnlockedBtn: 'Преміум-ігри відкрито',
+      gamesUnlockedBadge: 'Активно',
       comingSoon: 'Незабаром',
       lockBtn: 'Заблокувати',
       done: 'Готово',
+    },
+    anthonyAi: {
+      launcherBtn: 'Anthony AI',
+      title: 'Anthony AI',
+      subtitle: 'Помічник з ігор та сайту',
+      welcomeTitle: 'Привіт! Я Anthony AI.',
+      welcomeDesc:
+        'Запитуйте мене про правила, керування, поради або вибір гри на цьому сайті.',
+      promptRecommend: 'У що мені зараз пограти?',
+      promptGameHelp: (title) => `Як грати в ${title}?`,
+      promptControls: 'Які тут найкращі ігри на двох?',
+      promptPremium: 'Що є в меню Преміум?',
+      placeholder: 'Поставте запитання Anthony AI...',
+      sendAria: 'Надіслати',
+      clearBtn: 'Очистити чат',
+      closeAria: 'Закрити Anthony AI',
+      thinking: 'Anthony AI думає...',
+      errorFallback: 'Зараз не вдалося з’єднатися з Anthony AI.',
     },
     themes: {
       cyberpunk: {
@@ -1564,6 +1731,30 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'З’єднуйте крапки лініями, замикайте квадрати для бонусних ходів і переграйте бота.',
         controls: 'Клік між крапками · Поле 4×4 або 5×5 · Бот або 2 гравці',
       },
+      'neon-survivor': {
+        title: 'Неоновий Виживач',
+        description:
+          'Аренний рогалик з автострільбою, збиранням кристалів досвіду, босами та картками покращень.',
+        controls: 'WASD / Стрілки або миша · Пробіл/Shift — ривок',
+      },
+      'tower-siege': {
+        title: 'Захист Вежі Егіда',
+        description:
+          'Керуйте 4 типами покращуваних турелей (лазер, кріо, мортира, тесла) проти 15 хвиль ворогів.',
+        controls: 'Оберіть турель знизу · Клікніть по полю для побудови та покращення',
+      },
+      'gem-cascade': {
+        title: 'Каскад Самоцвітів',
+        description:
+          'Динамічний три-в-ряд із ланцюговими комбо, зірковими бомбами, бліцом на 90с та режимом Дзен.',
+        controls: 'Міняйте сусідні кристали місцями · 4+ у ряд дають бомбу',
+      },
+      'cyber-poker': {
+        title: 'Кібер Холдем Покер',
+        description:
+          'Повноцінний стіл Техаського Холдему на 4 гравці проти 3 розумних ботів з торгами.',
+        controls: 'Кнопки Фолд, Чек/Колл та повзунок Рейзу',
+      },
     },
   },
 
@@ -1629,6 +1820,9 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       playingNow: '正在游玩',
       focusStage: '回到舞台',
       playGame: '开始游戏',
+      lockedBadge: '未解锁',
+      premiumBadge: '高级版',
+      lockedPlay: '解锁高级游戏',
     },
     stage: {
       backToHome: '返回首页',
@@ -1690,11 +1884,31 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       glassOn: '已开启',
       glassOff: '已关闭',
       gamesTitle: '高级游戏',
-      gamesDesc: '更多专属精品游戏正在开发中。',
+      gamesDesc: '解锁 Nitro.car、Neon Survivor、圣盾塔防、宝石连消闪电战与赛博德州扑克。',
       unlockGamesBtn: '解锁高级游戏',
+      unlockGamesAction: '立即解锁',
+      gamesUnlockedBtn: '高级游戏已解锁',
+      gamesUnlockedBadge: '已启用',
       comingSoon: '即将推出',
       lockBtn: '重新锁定',
       done: '完成',
+    },
+    anthonyAi: {
+      launcherBtn: 'Anthony AI',
+      title: 'Anthony AI',
+      subtitle: '游戏向导与网站助手',
+      welcomeTitle: '你好！我是 Anthony AI。',
+      welcomeDesc: '欢迎向我咨询游戏推荐、规则说明、操作键位或网站功能介绍。',
+      promptRecommend: '现在有什么好玩的游戏推荐？',
+      promptGameHelp: (title) => `《${title}》怎么玩？`,
+      promptControls: '这里有哪些好玩的双人游戏？',
+      promptPremium: '高级版菜单里有哪些内容？',
+      placeholder: '向 Anthony AI 提问...',
+      sendAria: '发送消息',
+      clearBtn: '清空对话',
+      closeAria: '关闭 Anthony AI',
+      thinking: 'Anthony AI 正在思考...',
+      errorFallback: '暂时无法连接 Anthony AI。',
     },
     themes: {
       cyberpunk: {
@@ -1933,6 +2147,26 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         title: '点格棋',
         description: '连接点阵中的线段围成方格得分并获额外回合，智胜不送分的高级电脑。',
         controls: '点击两点之间的虚线画边 · 支持 4×4 与 5×5 棋盘及双人对战',
+      },
+      'neon-survivor': {
+        title: '霓虹幸存者',
+        description: '豪华竞技场肉鸽割草射击：自动锁敌、磁力吸取经验宝石、进化卡牌与 Boss 战。',
+        controls: 'WASD / 方向键或拖动移动 · 空格/Shift 冲刺',
+      },
+      'tower-siege': {
+        title: '圣盾塔防',
+        description: '部署激光、冰霜、迫击炮与特斯拉电塔，抵御 15 波进攻并支持升级与 2 倍速。',
+        controls: '选择底部炮塔后点击网格建造 · 点击已建炮塔升级或出售',
+      },
+      'gem-cascade': {
+        title: '宝石连消闪电战',
+        description: '高连击三消益智：连锁倍率加成、星形炸弹、90 秒闪电战与无限禅意模式。',
+        controls: '点击相邻宝石交换位置 · 4 连以上生成星形炸弹',
+      },
+      'cyber-poker': {
+        title: '赛博德州扑克',
+        description: '4 人无限注德州扑克牌桌，与 3 位风格迥异的 AI 对手展开翻牌与加注对决。',
+        controls: '使用弃牌、过牌/跟注按钮与加注滑块',
       },
     },
   },

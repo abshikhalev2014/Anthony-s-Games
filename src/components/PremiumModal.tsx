@@ -15,10 +15,12 @@ import type { SiteFont } from '../types/game';
 
 interface PremiumModalProps {
   unlocked: boolean;
+  premiumGamesUnlocked: boolean;
   currentFont: SiteFont;
   liquidGlass: boolean;
   t: SiteTranslations;
   onUnlock: () => void;
+  onUnlockPremiumGames: () => void;
   onLock: () => void;
   onSelectFont: (font: SiteFont) => void;
   onToggleLiquidGlass: () => void;
@@ -44,10 +46,12 @@ const FONT_OPTIONS: Array<{
 
 export function PremiumModal({
   unlocked,
+  premiumGamesUnlocked,
   currentFont,
   liquidGlass,
   t,
   onUnlock,
+  onUnlockPremiumGames,
   onLock,
   onSelectFont,
   onToggleLiquidGlass,
@@ -335,12 +339,12 @@ export function PremiumModal({
               </div>
             </section>
 
-            {/* Option 3: Unlock Premium Games (Grayed Out · Coming Soon) */}
+            {/* Option 3: Unlock Premium Games */}
             <section aria-labelledby="premium-games-heading" className="flex flex-col gap-3">
               <div className="flex items-start gap-2.5">
                 <Gamepad2
                   className="w-4 h-4 mt-0.5 shrink-0"
-                  style={{ color: 'var(--text-muted)' }}
+                  style={{ color: 'var(--accent-text)' }}
                   aria-hidden="true"
                 />
                 <div>
@@ -355,21 +359,39 @@ export function PremiumModal({
 
               <button
                 type="button"
-                disabled
-                aria-disabled="true"
-                className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left opacity-55 cursor-not-allowed select-none"
+                onClick={onUnlockPremiumGames}
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left cursor-pointer transition-all hover:opacity-95"
                 style={{
-                  backgroundColor: 'var(--bg-surface-alt)',
-                  borderColor: 'var(--border-subtle)',
-                  color: 'var(--text-muted)',
+                  backgroundColor: premiumGamesUnlocked ? 'var(--bg-surface-alt)' : 'var(--accent)',
+                  borderColor: premiumGamesUnlocked ? 'var(--accent)' : 'var(--accent)',
+                  color: premiumGamesUnlocked ? 'var(--text-primary)' : 'var(--accent-ink)',
                 }}
               >
                 <span className="inline-flex items-center gap-2 text-xs font-bold">
-                  <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>{t.premiumModal.unlockGamesBtn}</span>
+                  {premiumGamesUnlocked ? (
+                    <Check
+                      className="w-4 h-4 shrink-0"
+                      style={{ color: 'var(--accent-text)' }}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Crown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>
+                    {premiumGamesUnlocked
+                      ? t.premiumModal.gamesUnlockedBtn
+                      : t.premiumModal.unlockGamesBtn}
+                  </span>
                 </span>
-                <span className="text-xs font-semibold shrink-0 whitespace-nowrap">
-                  {t.premiumModal.comingSoon}
+                <span
+                  className="text-xs font-bold shrink-0 whitespace-nowrap"
+                  style={{
+                    color: premiumGamesUnlocked ? 'var(--accent-text)' : 'var(--accent-ink)',
+                  }}
+                >
+                  {premiumGamesUnlocked
+                    ? t.premiumModal.gamesUnlockedBadge
+                    : t.premiumModal.unlockGamesAction}
                 </span>
               </button>
             </section>

@@ -15,6 +15,7 @@
       "title": "Nitro.car",
       "category": "Arcade",
       "players": "1–2 Players",
+      "isPremium": true,
       "description": "Hit the neon arena in rocket-powered cars for fast 1v1 to 4v4 car soccer matches online, with bots or 2-player mode.",
       "controls": "WASD or Arrow keys to drive · Space/Shift to boost & flip · Gamepad supported",
       "thumbnail": "./src/assets/images/thumb_nitro_car_1797090569172.jpg",
@@ -389,6 +390,50 @@
       "controls": "Click between dots to draw edges · Choose 4x4 or 5x5 and 1P/2P",
       "thumbnail": "./src/assets/images/thumb_dots_boxes.svg",
       "iframe": "<iframe src=\"./games/dots-boxes/index.html\" title=\"Dots & Boxes\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "neon-survivor",
+      "title": "Neon Survivor",
+      "category": "Arcade",
+      "players": "1 Player",
+      "isPremium": true,
+      "description": "Deluxe arena wave roguelite with auto-firing blasters, magnetic XP shards, boss waves, and evolving upgrade cards.",
+      "controls": "WASD / Arrow Keys or Drag to move · Space / Shift to Dash · Auto-Fire",
+      "thumbnail": "./src/assets/images/thumb_neon_survivor.svg",
+      "iframe": "<iframe src=\"./games/neon-survivor/index.html\" title=\"Neon Survivor\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "tower-siege",
+      "title": "Aegis Tower Defense",
+      "category": "Arcade",
+      "players": "1 Player",
+      "isPremium": true,
+      "description": "Command 4 upgradable cyber turrets—Laser, Cryo, Mortar, and Tesla—across 15 escalating waves with 2x speed.",
+      "controls": "Click turret bar to select · Click grid to build · Click tower to Upgrade/Sell",
+      "thumbnail": "./src/assets/images/thumb_tower_siege.svg",
+      "iframe": "<iframe src=\"./games/tower-siege/index.html\" title=\"Aegis Tower Defense\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "gem-cascade",
+      "title": "Gem Cascade Blitz",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "isPremium": true,
+      "description": "High-combo jewel swap puzzle with chain cascade multipliers, Star Bombs, 90-second Blitz, and endless Zen mode.",
+      "controls": "Click adjacent gems to swap · Match 4+ for Star Bombs · Toggle Blitz or Zen",
+      "thumbnail": "./src/assets/images/thumb_gem_cascade.svg",
+      "iframe": "<iframe src=\"./games/gem-cascade/index.html\" title=\"Gem Cascade Blitz\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "cyber-poker",
+      "title": "Cyber Hold'em Poker",
+      "category": "Board",
+      "players": "1 Player",
+      "isPremium": true,
+      "description": "Full 4-seat No-Limit Texas Hold'em table against 3 distinct AI rivals with Flop, Turn, River, and raise slider.",
+      "controls": "Use Fold, Check/Call, and Raise slider · Live 5-card poker hand evaluator",
+      "thumbnail": "./src/assets/images/thumb_cyber_poker.svg",
+      "iframe": "<iframe src=\"./games/cyber-poker/index.html\" title=\"Cyber Hold'em Poker\" loading=\"lazy\" frameborder=\"0\"></iframe>"
     }
   ]
 }

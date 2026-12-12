@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" />
+  <title>Gem Cascade Blitz — Premium</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at top, #1e103c, #070514);
+      color: #f8fafc; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .wrap {
+      width: min(560px, 96vw); display: flex; flex-direction: column; gap: 12px; align-items: center;
+    }
+    .hud {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(15, 10, 34, 0.85); border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 10px 14px; border-radius: 14px;
+    }
+    .metric { display: flex; flex-direction: column; }
+    .metric label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #a78bfa; letter-spacing: 0.06em; }
+    .metric span { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .metric.gold span { color: #fbbf24; }
+    .controls { display: flex; gap: 6px; }
+    .btn {
+      border: 1px solid rgba(168,85,247,0.4); background: #1e1340; color: #f3e8ff;
+      padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn.primary { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0f172a; border: none; }
+    .board {
+      width: min(460px, 92vw); aspect-ratio: 1;
+      background: rgba(13, 8, 28, 0.92);
+      border: 2px solid rgba(168, 85, 247, 0.45);
+      border-radius: 16px; padding: 8px;
+      display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 5px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .cell {
+      border-radius: 10px; background: rgba(255,255,255,0.03);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; transition: transform 0.14s, background 0.14s;
+    }
+    .cell.selected { background: rgba(251, 191, 36, 0.22); box-shadow: inset 0 0 0 2px #fbbf24; transform: scale(1.06); }
+    .cell.matched { transform: scale(0.2); opacity: 0; }
+    .gem {
+      width: 76%; height: 76%; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 900; color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.65);
+      transition: transform 0.14s;
+    }
+    .g0 { background: linear-gradient(135deg, #fb7185, #e11d48); clip-path: polygon(50% 0%, 95% 38%, 78% 95%, 22% 95%, 5% 38%); }
+    .g1 { background: linear-gradient(135deg, #38bdf8, #0284c7); border-radius: 8px; transform: rotate(45deg) scale(0.84); }
+    .g1 span { transform: rotate(-45deg); }
+    .g2 { background: linear-gradient(135deg, #34d399, #059669); clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+    .g3 { background: linear-gradient(135deg, #fbbf24, #d97706); border-radius: 50%; }
+    .g4 { background: linear-gradient(135deg, #c084fc, #7e22ce); clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%); }
+    .g5 { background: linear-gradient(135deg, #fb923c, #ea580c); clip-path: polygon(50% 4%, 96% 90%, 4% 90%); }
+    .gem.bomb { box-shadow: 0 0 14px #fbbf24; filter: brightness(1.18); }
+    .banner {
+      height: 22px; font-size: 13px; font-weight: 800; color: #fde68a; letter-spacing: 0.03em;
+    }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(6, 3, 18, 0.84); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 20;
+    }
+    .overlay.hidden { display: none; }
+    .panel {
+      background: #130b2c; border: 1px solid rgba(251,191,36,0.45); border-radius: 16px;
+      padding: 26px; max-width: 400px; width: 100%; text-align: center;
+    }
+    .panel h1 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+    .panel p { font-size: 13px; color: #cbd5e1; margin-bottom: 18px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hud">
+      <div class="metric gold"><label>Score</label><span id="scoreEl">0</span></div>
+      <div class="metric"><label>Best</label><span id="bestEl">0</span></div>
+      <div class="metric"><label id="modeLabel">Time</label><span id="timeEl">90s</span></div>
+      <div class="controls">
+        <button id="modeBtn" class="btn">Mode: Blitz</button>
+        <button id="newBtn" class="btn primary">New</button>
+      </div>
+    </div>
+    <div id="banner" class="banner">Swap adjacent gems · Match 4+ for Star Bombs!</div>
+    <div id="board" class="board"></div>
+  </div>
+
+  <div id="overModal" class="overlay hidden">
+    <div class="panel">
+      <h1>Blitz Complete!</h1>
+      <p id="overDesc"></p>
+      <button id="againBtn" class="btn primary">Play Again</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const N = 8, COLORS = 6, BEST_KEY = 'anthonys_gem_cascade_best';
+  let grid = [], selected = null, busy = false, score = 0, combo = 0;
+  let mode = 'blitz', timeLeft = 90, timerId = null;
+  let best = Number(localStorage.getItem(BEST_KEY) || 0);
+  document.getElementById('bestEl').textContent = best;
+
+  let audioCtx = null;
+  function chime(step) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 390 * Math.pow(1.12, Math.min(step, 10));
+      g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.14);
+    } catch {}
+  }
+
+  function makeGem(color, special = '') { return { color, special }; }
+
+  function createsMatch(r, c, color) {
+    if (c >= 2 && grid[r][c-1]?.color === color && grid[r][c-2]?.color === color) return true;
+    if (r >= 2 && grid[r-1]?.[c]?.color === color && grid[r-2]?.[c]?.color === color) return true;
+    return false;
+  }
+
+  function initGame() {
+    clearInterval(timerId);
+    score = 0; combo = 0; selected = null; busy = false; timeLeft = 90;
+    grid = Array.from({ length: N }, () => Array(N).fill(null));
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        let color;
+        do { color = Math.floor(Math.random() * COLORS); } while (createsMatch(r, c, color));
+        grid[r][c] = makeGem(color);
+      }
+    }
+    document.getElementById('overModal').classList.add('hidden');
+    document.getElementById('scoreEl').textContent = '0';
+    document.getElementById('modeLabel').textContent = mode === 'blitz' ? 'Time' : 'Mode';
+    document.getElementById('timeEl').textContent = mode === 'blitz' ? `${timeLeft}s` : 'Zen';
+    document.getElementById('banner').textContent = 'Swap adjacent gems · Match 4+ for Star Bombs!';
+    if (mode === 'blitz') {
+      timerId = setInterval(() => {
+        timeLeft -= 1;
+        document.getElementById('timeEl').textContent = `${Math.max(0, timeLeft)}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          document.getElementById('overDesc').textContent = `Final Score: ${score} (Best: ${best})`;
+          document.getElementById('overModal').classList.remove('hidden');
+        }
+      }, 1000);
+    }
+    render();
+  }
+
+  function render(matchedSet = new Set()) {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const cell = document.createElement('div');
+        const key = `${r},${c}`;
+        cell.className = 'cell'
+          + (selected && selected.r === r && selected.c === c ? ' selected' : '')
+          + (matchedSet.has(key) ? ' matched' : '');
+        const item = grid[r][c];
+        if (item) {
+          const g = document.createElement('div');
+          g.className = `gem g${item.color}` + (item.special ? ' bomb' : '');
+          if (item.special === 'bomb') g.innerHTML = '<span>★</span>';
+          cell.appendChild(g);
+        }
+        cell.onclick = () => onCellClick(r, c);
+        board.appendChild(cell);
+      }
+    }
+  }
+
+  function findMatches() {
+    const matched = new Set();
+    const bombsToSpawn = [];
+    // Horizontal
+    for (let r = 0; r < N; r++) {
+      let run = 1;
+      for (let c = 1; c <= N; c++) {
+        if (c < N && grid[r][c] && grid[r][c-1] && grid[r][c].color === grid[r][c-1].color) {
+          run++;
+        } else {
+          if (run >= 3) {
+            for (let k = c - run; k < c; k++) matched.add(`${r},${k}`);
+            if (run >= 4) bombsToSpawn.push({ r, c: c - Math.ceil(run / 2), color: grid[r][c - 1].color });
+          }
+          run = 1;
+        }
+      }
+    }
+    // Vertical
+    for (let c = 0; c < N; c++) {
+      let run = 1;
+      for (let r = 1; r <= N; r++) {
+        if (r < N && grid[r][c] && grid[r-1][c] && grid[r][c].color === grid[r-1][c].color) {
+          run++;
+        } else {
+          if (run >= 3) {
+            for (let k = r - run; k < r; k++) matched.add(`${k},${c}`);
+            if (run >= 4) bombsToSpawn.push({ r: r - Math.ceil(run / 2), c, color: grid[r - 1][c].color });
+          }
+          run = 1;
+        }
+      }
+    }
+    // Expand bombs inside matches
+    const extra = [];
+    for (const key of matched) {
+      const [r, c] = key.split(',').map(Number);
+      if (grid[r][c]?.special === 'bomb') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < N && nc >= 0 && nc < N) extra.push(`${nr},${nc}`);
+          }
+        }
+      }
+    }
+    extra.forEach(k => matched.add(k));
+    return { matched, bombsToSpawn };
+  }
+
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+  async function resolveBoard() {
+    combo = 0;
+    while (true) {
+      const { matched, bombsToSpawn } = findMatches();
+      if (matched.size === 0) break;
+      combo += 1;
+      chime(combo);
+      const pts = matched.size * 25 * combo;
+      score += pts;
+      if (score > best) { best = score; localStorage.setItem(BEST_KEY, best); document.getElementById('bestEl').textContent = best; }
+      document.getElementById('scoreEl').textContent = score;
+      document.getElementById('banner').textContent = combo > 1 ? `CASCADE x${combo}! +${pts}` : `Matched +${pts}`;
+
+      render(matched);
+      await sleep(170);
+
+      for (const key of matched) {
+        const [r, c] = key.split(',').map(Number);
+        grid[r][c] = null;
+      }
+      for (const b of bombsToSpawn) {
+        grid[b.r][b.c] = makeGem(b.color, 'bomb');
+      }
+
+      // Collapse gravity
+      for (let c = 0; c < N; c++) {
+        let write = N - 1;
+        for (let r = N - 1; r >= 0; r--) {
+          if (grid[r][c]) { grid[write][c] = grid[r][c]; if (write !== r) grid[r][c] = null; write--; }
+        }
+        while (write >= 0) {
+          grid[write][c] = makeGem(Math.floor(Math.random() * COLORS));
+          write--;
+        }
+      }
+      render();
+      await sleep(170);
+    }
+    busy = false;
+  }
+
+  async function onCellClick(r, c) {
+    if (busy || (mode === 'blitz' && timeLeft <= 0)) return;
+    if (!selected) { selected = { r, c }; render(); return; }
+    if (selected.r === r && selected.c === c) { selected = null; render(); return; }
+    const dist = Math.abs(selected.r - r) + Math.abs(selected.c - c);
+    if (dist !== 1) { selected = { r, c }; render(); return; }
+
+    busy = true;
+    const { r: r1, c: c1 } = selected;
+    selected = null;
+    [grid[r1][c1], grid[r][c]] = [grid[r][c], grid[r1][c1]];
+    render();
+    await sleep(130);
+
+    const { matched } = findMatches();
+    if (matched.size === 0) {
+      [grid[r1][c1], grid[r][c]] = [grid[r][c], grid[r1][c1]];
+      render();
+      chime(0);
+      busy = false;
+    } else {
+      await resolveBoard();
+    }
+  }
+
+  document.getElementById('modeBtn').onclick = () => {
+    mode = mode === 'blitz' ? 'zen' : 'blitz';
+    document.getElementById('modeBtn').textContent = mode === 'blitz' ? 'Mode: Blitz' : 'Mode: Zen';
+    initGame();
+  };
+  document.getElementById('newBtn').onclick = initGame;
+  document.getElementById('againBtn').onclick = initGame;
+
+  initGame();
+})();
+</script>
+</body>
+</html>

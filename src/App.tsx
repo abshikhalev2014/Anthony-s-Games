@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ChevronDown, Crown, Globe, Palette, Settings } from 'lucide-react';
 import { AboutDevScreen } from './components/AboutDevScreen';
+import { AnthonyAIChat } from './components/AnthonyAIChat';
 import { GameCard } from './components/GameCard';
 import { GameStage } from './components/GameStage';
 import { HomeScreen } from './components/HomeScreen';
@@ -23,6 +24,7 @@ const RECENT_GAMES_KEY = 'anthonys_games_recent_ids';
 const THEME_STORAGE_KEY = 'anthonys_games_theme';
 const LANGUAGE_STORAGE_KEY = 'anthonys_games_language';
 const PREMIUM_UNLOCKED_KEY = 'anthonys_games_premium_unlocked';
+const PREMIUM_GAMES_UNLOCKED_KEY = 'anthonys_games_premium_games_unlocked';
 const FONT_STORAGE_KEY = 'anthonys_games_font';
 const LIQUID_GLASS_KEY = 'anthonys_games_liquid_glass';
 const VALID_THEMES: SiteTheme[] = ['cyberpunk', 'christmas', 'fall', 'summer', 'halloween'];
@@ -78,6 +80,13 @@ export default function App() {
   const [premiumUnlocked, setPremiumUnlocked] = useState<boolean>(() => {
     try {
       return localStorage.getItem(PREMIUM_UNLOCKED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [premiumGamesUnlocked, setPremiumGamesUnlocked] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(PREMIUM_GAMES_UNLOCKED_KEY) === 'true';
     } catch {
       return false;
     }
@@ -143,6 +152,12 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(PREMIUM_UNLOCKED_KEY, premiumUnlocked ? 'true' : 'false');
   }, [premiumUnlocked]);
+
+  useEffect(() => {
+    localStorage.setItem(PREMIUM_GAMES_UNLOCKED_KEY, premiumGamesUnlocked ? 'true' : 'false');
+  }, [premiumGamesUnlocked]);
+
+  const canPlayPremium = premiumUnlocked && premiumGamesUnlocked;
 
   useEffect(() => {
     if (!showSettingsMenu) return;
@@ -231,25 +246,31 @@ export default function App() {
     });
   }, [allGames, category, search, t]);
 
+  const playableGames = useMemo(
+    () => allGames.filter((g) => !g.isPremium || canPlayPremium),
+    [allGames, canPlayPremium]
+  );
+
   const featuredGame = useMemo(() => {
-    return allGames.find((g) => g.id === 'gta-simulator') || allGames[0] || null;
-  }, [allGames]);
+    return playableGames.find((g) => g.id === 'gta-simulator') || playableGames[0] || null;
+  }, [playableGames]);
 
   const recentGames = useMemo(() => {
     return recentIds
-      .map((id) => allGames.find((g) => g.id === id))
+      .map((id) => playableGames.find((g) => g.id === id))
       .filter((g): g is GameEntry => Boolean(g))
       .slice(0, 3);
-  }, [allGames, recentIds]);
+  }, [playableGames, recentIds]);
 
   const activeGame = useMemo(() => {
-    return allGames.find((g) => g.id === activeId) || allGames[0] || null;
-  }, [allGames, activeId]);
+    const found = playableGames.find((g) => g.id === activeId);
+    return found || playableGames[0] || null;
+  }, [playableGames, activeId]);
 
   const otherGames = useMemo(() => {
-    if (!activeGame) return allGames;
-    return allGames.filter((g) => g.id !== activeGame.id).slice(0, 3);
-  }, [allGames, activeGame]);
+    if (!activeGame) return playableGames;
+    return playableGames.filter((g) => g.id !== activeGame.id).slice(0, 3);
+  }, [playableGames, activeGame]);
 
   function recordRecent(id: string) {
     setRecentIds((prev) => {
@@ -260,6 +281,10 @@ export default function App() {
   }
 
   function handlePlayGame(game: GameEntry) {
+    if (game.isPremium && !canPlayPremium) {
+      setShowPremiumModal(true);
+      return;
+    }
     setActiveId(game.id);
     setView('play');
     recordRecent(game.id);
@@ -277,10 +302,10 @@ export default function App() {
   }
 
   function handleStepGame(delta: number) {
-    if (allGames.length === 0 || !activeGame) return;
-    const idx = allGames.findIndex((g) => g.id === activeGame.id);
-    const nextIdx = (idx + delta + allGames.length) % allGames.length;
-    const nextGame = allGames[nextIdx];
+    if (playableGames.length === 0 || !activeGame) return;
+    const idx = playableGames.findIndex((g) => g.id === activeGame.id);
+    const nextIdx = (idx + delta + playableGames.length) % playableGames.length;
+    const nextGame = playableGames[nextIdx];
     setActiveId(nextGame.id);
     recordRecent(nextGame.id);
   }
@@ -496,6 +521,7 @@ export default function App() {
             category={category}
             search={search}
             hasCustomGames={customGames.length > 0}
+            canPlayPremium={canPlayPremium}
             loading={loading}
             loadError={loadError}
             onSelectCategory={setCategory}
@@ -609,16 +635,32 @@ export default function App() {
       {showPremiumModal && (
         <PremiumModal
           unlocked={premiumUnlocked}
+          premiumGamesUnlocked={premiumGamesUnlocked}
           currentFont={font}
           liquidGlass={liquidGlass}
           t={t}
           onUnlock={() => setPremiumUnlocked(true)}
-          onLock={() => setPremiumUnlocked(false)}
+          onUnlockPremiumGames={() => setPremiumGamesUnlocked((prev) => !prev)}
+          onLock={() => {
+            setPremiumUnlocked(false);
+            setPremiumGamesUnlocked(false);
+            if (activeGame?.isPremium) {
+              setView('home');
+            }
+          }}
           onSelectFont={setFont}
           onToggleLiquidGlass={() => setLiquidGlass((prev) => !prev)}
           onClose={() => setShowPremiumModal(false)}
         />
       )}
+
+      <AnthonyAIChat
+        t={t}
+        language={language}
+        activeGame={activeGame}
+        isPlayingView={view === 'play'}
+        canPlayPremium={canPlayPremium}
+      />
     </div>
   );
 }
