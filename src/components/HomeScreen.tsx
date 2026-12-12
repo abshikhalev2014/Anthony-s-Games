@@ -1,9 +1,11 @@
 import { ArrowRight, Play, Search } from 'lucide-react';
+import type { SiteTranslations } from '../i18n/translations';
 import type { GameCategory, GameEntry, SiteTheme } from '../types/game';
 import { GameCard } from './GameCard';
 
 interface HomeScreenProps {
   theme: SiteTheme;
+  t: SiteTranslations;
   games: GameEntry[];
   filteredGames: GameEntry[];
   featuredGame: GameEntry | null;
@@ -22,54 +24,9 @@ interface HomeScreenProps {
 
 const CATEGORIES: GameCategory[] = ['All', 'Arcade', 'Puzzles', 'Board'];
 
-const THEME_COPY: Record<
-  SiteTheme,
-  {
-    edition: string;
-    headline: string;
-    subtitle: string;
-    librarySubhead: string;
-  }
-> = {
-  cyberpunk: {
-    edition: 'Neon Arcade Grid',
-    headline: 'High-voltage browser games, ready in one click',
-    subtitle:
-      'Jack into classic arcade hits, 3D street action, and sharp logic puzzles—all running live in your browser.',
-    librarySubhead: 'Pick any title from the neon grid to launch it straight onto the stage.',
-  },
-  christmas: {
-    edition: 'Holiday Winter Edition',
-    headline: 'Cozy holiday games by the winter fire',
-    subtitle:
-      'Settle in with snowy arcade classics, festive tabletop challenges, and wintertime favorites—ready in one click.',
-    librarySubhead: 'Unwrap any title below to launch it onto the winter stage.',
-  },
-  fall: {
-    edition: 'Autumn Harvest Edition',
-    headline: 'Crisp autumn games for cozy afternoons',
-    subtitle:
-      'Enjoy timeless arcade favorites, warm tabletop boards, and thoughtful puzzles built for relaxed fall sessions.',
-    librarySubhead: 'Pick any title below to kick off a crisp autumn round.',
-  },
-  summer: {
-    edition: 'Sunny Coast Edition',
-    headline: 'Fast, sunny arcade games for summer days',
-    subtitle:
-      'Dive into bright action hits, quick-play puzzles, and beach-day classics—instant fun in a single click.',
-    librarySubhead: 'Jump into any title below for an instant summer session.',
-  },
-  halloween: {
-    edition: 'Midnight Spooky Edition',
-    headline: 'After-dark games for haunted late nights',
-    subtitle:
-      'Step into shadowy arcade thrills, eerie board duels, and midnight puzzles lurking inside your browser.',
-    librarySubhead: 'Choose any title below—if you dare—to launch it onto the dark stage.',
-  },
-};
-
 export function HomeScreen({
   theme,
+  t,
   games,
   filteredGames,
   featuredGame,
@@ -85,7 +42,7 @@ export function HomeScreen({
   onOpenJson,
   catalogRef,
 }: HomeScreenProps) {
-  const copy = THEME_COPY[theme];
+  const copy = t.themes[theme];
 
   function scrollToLibrary() {
     catalogRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -106,7 +63,7 @@ export function HomeScreen({
         <div className="lg:col-span-6 flex flex-col justify-between gap-8">
           <div className="flex flex-col gap-4">
             <p className="text-xs font-semibold tracking-wide" style={{ color: 'var(--accent-text)' }}>
-              Anthony&apos;s Games · {copy.edition} · {games.length} Playable Titles
+              {t.brandTitle} · {copy.edition} · {t.hero.playableTitles(games.length)}
             </p>
             <h1
               className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.08]"
@@ -132,7 +89,7 @@ export function HomeScreen({
                   }}
                 >
                   <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                  Play {featuredGame.title}
+                  {t.hero.playBtn(featuredGame.title)}
                 </button>
               )}
               <button
@@ -145,7 +102,7 @@ export function HomeScreen({
                   borderColor: 'var(--border-subtle)',
                 }}
               >
-                Browse Library
+                {t.hero.browseLibrary}
                 <ArrowRight className="w-4 h-4" style={{ color: 'var(--accent-secondary)' }} aria-hidden="true" />
               </button>
             </div>
@@ -159,7 +116,7 @@ export function HomeScreen({
                   {games.length}
                 </p>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  HTML/JS Games
+                  {t.hero.statGames}
                 </p>
               </div>
               <div>
@@ -167,7 +124,7 @@ export function HomeScreen({
                   3
                 </p>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  Genres
+                  {t.hero.statGenres}
                 </p>
               </div>
               <div>
@@ -175,7 +132,7 @@ export function HomeScreen({
                   100%
                 </p>
                 <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  Client-Side
+                  {t.hero.statClientSide}
                 </p>
               </div>
             </div>
@@ -210,7 +167,7 @@ export function HomeScreen({
               <div className="absolute inset-x-0 bottom-0 p-6 flex items-end justify-between gap-4">
                 <div>
                   <p className="text-xs font-medium text-slate-200">
-                    Featured · {featuredGame.category} · {featuredGame.players}
+                    {t.hero.featured} · {t.categories[featuredGame.category]} · {featuredGame.players}
                   </p>
                   <h2 className="text-2xl font-bold text-white mt-1">{featuredGame.title}</h2>
                   <p className="text-xs text-slate-300 mt-1 line-clamp-1">
@@ -224,7 +181,7 @@ export function HomeScreen({
                     color: 'var(--accent-ink)',
                   }}
                 >
-                  Launch
+                  {t.hero.launch}
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
               </div>
@@ -237,7 +194,7 @@ export function HomeScreen({
                 color: 'var(--text-muted)',
               }}
             >
-              {loading ? 'Loading featured game...' : 'No featured game available'}
+              {loading ? t.hero.loadingFeatured : t.hero.noFeatured}
             </div>
           )}
         </div>
@@ -245,13 +202,13 @@ export function HomeScreen({
 
       {/* Recently Played Strip */}
       {recentGames.length > 0 && (
-        <section aria-label="Recently played" className="flex flex-col gap-4">
+        <section aria-label={t.recent.heading} className="flex flex-col gap-4">
           <div className="flex items-baseline justify-between">
             <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              Jump Back In
+              {t.recent.heading}
             </h2>
             <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              Recently opened
+              {t.recent.subheading}
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -284,14 +241,14 @@ export function HomeScreen({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                    <span style={{ color: 'var(--accent-text)' }}>{game.category}</span> · {game.players}
+                    <span style={{ color: 'var(--accent-text)' }}>{t.categories[game.category]}</span> · {game.players}
                   </p>
                   <p className="text-sm font-bold truncate mt-0.5" style={{ color: 'var(--text-primary)' }}>
                     {game.title}
                   </p>
                 </div>
                 <span className="text-xs font-bold shrink-0 pr-1" style={{ color: 'var(--accent-text)' }}>
-                  Play
+                  {t.recent.play}
                 </span>
               </button>
             ))}
@@ -300,11 +257,11 @@ export function HomeScreen({
       )}
 
       {/* Full Library Grid */}
-      <section ref={catalogRef} aria-label="Game library" className="flex flex-col gap-6">
+      <section ref={catalogRef} aria-label={t.library.heading} className="flex flex-col gap-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              All Games
+              {t.library.heading}
             </h2>
             <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
               {copy.librarySubhead}
@@ -332,7 +289,7 @@ export function HomeScreen({
                       color: active ? 'var(--accent-ink)' : 'var(--text-secondary)',
                     }}
                   >
-                    {cat}
+                    {t.categories[cat]}
                   </button>
                 );
               })}
@@ -346,7 +303,7 @@ export function HomeScreen({
                     color: category === 'Custom' ? 'var(--accent-ink)' : 'var(--text-secondary)',
                   }}
                 >
-                  Custom
+                  {t.categories.Custom}
                 </button>
               )}
             </div>
@@ -361,8 +318,8 @@ export function HomeScreen({
                 type="search"
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Filter games..."
-                aria-label="Filter games"
+                placeholder={t.library.searchPlaceholder}
+                aria-label={t.library.searchAria}
                 className="pl-9 pr-3 py-2 text-xs border rounded-lg w-48 focus:outline-none focus:ring-2"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
@@ -383,11 +340,11 @@ export function HomeScreen({
               color: 'var(--text-muted)',
             }}
           >
-            Loading games catalog...
+            {t.library.loading}
           </div>
         ) : loadError ? (
           <div className="p-8 rounded-2xl border border-rose-500/40 bg-rose-950/30 text-sm text-rose-400">
-            {loadError}
+            {t.library.loadError}
           </div>
         ) : filteredGames.length === 0 ? (
           <div
@@ -398,7 +355,7 @@ export function HomeScreen({
             }}
           >
             <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              No games match your filter
+              {t.library.noMatches}
             </p>
             <button
               type="button"
@@ -409,7 +366,7 @@ export function HomeScreen({
               className="mt-3 px-4 py-2 text-xs font-semibold hover:underline cursor-pointer"
               style={{ color: 'var(--accent-text)' }}
             >
-              Reset filters
+              {t.library.resetFilters}
             </button>
           </div>
         ) : (
@@ -419,6 +376,7 @@ export function HomeScreen({
                 key={game.id}
                 game={game}
                 isActive={false}
+                t={t}
                 onSelect={onPlayGame}
               />
             ))}
@@ -428,25 +386,24 @@ export function HomeScreen({
 
       {/* Architecture / How the Shelf Works */}
       <section
-        aria-label="How Anthony's Games works"
+        aria-label={t.brandTitle}
         className="border-t pt-10 grid grid-cols-1 md:grid-cols-3 gap-8"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
         <div>
           <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
-            01. Standalone Files
+            {t.features.step1Title}
           </h3>
           <p className="text-sm mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Each title lives in its own folder with dedicated HTML, CSS, and JavaScript files so
-            gameplay stays fast and self-contained.
+            {t.features.step1Desc}
           </p>
         </div>
         <div>
           <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
-            02. Iframe JSON Catalog
+            {t.features.step2Title}
           </h3>
           <p className="text-sm mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Every game entry stores its embed iframe inside{' '}
+            {t.features.step2DescBefore}{' '}
             <button
               type="button"
               onClick={onOpenJson}
@@ -455,16 +412,15 @@ export function HomeScreen({
             >
               games.json
             </button>{' '}
-            and renders directly on the stage when selected.
+            {t.features.step2DescAfter}
           </p>
         </div>
         <div>
           <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
-            03. Instant Switching
+            {t.features.step3Title}
           </h3>
           <p className="text-sm mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-            Move between arcade classics, number puzzles, and tabletop boards seamlessly inside
-            your browser.
+            {t.features.step3Desc}
           </p>
         </div>
       </section>

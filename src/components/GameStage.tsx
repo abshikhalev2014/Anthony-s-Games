@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react';
 import { Maximize2, Minimize2, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { SiteTranslations } from '../i18n/translations';
 import type { GameEntry } from '../types/game';
 import { parseIframeFromJson } from '../utils/iframeParser';
 
 interface GameStageProps {
   game: GameEntry;
+  t: SiteTranslations;
   onPrev: () => void;
   onNext: () => void;
 }
 
-export function GameStage({ game, onPrev, onNext }: GameStageProps) {
+export function GameStage({ game, t, onPrev, onNext }: GameStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -47,7 +49,7 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
       >
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            <span style={{ color: 'var(--accent-text)' }}>{game.category}</span>
+            <span style={{ color: 'var(--accent-text)' }}>{t.categories[game.category]}</span>
             <span aria-hidden="true">·</span>
             <span>{game.players}</span>
           </div>
@@ -60,7 +62,7 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
           <button
             type="button"
             onClick={onPrev}
-            aria-label="Previous game"
+            aria-label={t.stage.prev}
             className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             style={{
               backgroundColor: 'var(--bg-surface-alt)',
@@ -69,12 +71,12 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
             }}
           >
             <ChevronLeft className="w-4 h-4" />
-            Prev
+            {t.stage.prev}
           </button>
           <button
             type="button"
             onClick={onNext}
-            aria-label="Next game"
+            aria-label={t.stage.next}
             className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             style={{
               backgroundColor: 'var(--bg-surface-alt)',
@@ -82,7 +84,7 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
               borderColor: 'var(--border-subtle)',
             }}
           >
-            Next
+            {t.stage.next}
             <ChevronRight className="w-4 h-4" />
           </button>
           <button
@@ -96,7 +98,7 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
             }}
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reload
+            {t.stage.reload}
           </button>
           <button
             type="button"
@@ -110,12 +112,12 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
             {isFullscreen ? (
               <>
                 <Minimize2 className="w-3.5 h-3.5" />
-                Exit Full
+                {t.stage.exitFull}
               </>
             ) : (
               <>
                 <Maximize2 className="w-3.5 h-3.5" />
-                Fullscreen
+                {t.stage.fullscreen}
               </>
             )}
           </button>
@@ -141,10 +143,8 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
           />
         ) : (
           <div className="w-full h-[460px] flex flex-col items-center justify-center text-slate-300 p-6 text-center">
-            <p className="text-base font-semibold text-white">Invalid iframe entry</p>
-            <p className="text-sm text-slate-400 mt-1">
-              Check the iframe source in games.json to make sure it uses a valid path or URL.
-            </p>
+            <p className="text-base font-semibold text-white">{t.stage.invalidTitle}</p>
+            <p className="text-sm text-slate-400 mt-1">{t.stage.invalidDesc}</p>
           </div>
         )}
       </div>
@@ -159,7 +159,7 @@ export function GameStage({ game, onPrev, onNext }: GameStageProps) {
       >
         <p>
           <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-            Controls:
+            {t.stage.controlsLabel}
           </span>{' '}
           {game.controls}
         </p>

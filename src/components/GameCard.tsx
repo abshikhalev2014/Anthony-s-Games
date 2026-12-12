@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { Gamepad2 } from 'lucide-react';
+import type { SiteTranslations } from '../i18n/translations';
 import type { GameEntry } from '../types/game';
 
 interface GameCardProps {
   game: GameEntry;
   isActive: boolean;
+  t: SiteTranslations;
   onSelect: (game: GameEntry) => void;
 }
 
 export function GameCard({
   game,
   isActive,
+  t,
   onSelect,
 }: GameCardProps) {
   const [imgError, setImgError] = useState(false);
@@ -54,14 +57,14 @@ export function GameCard({
 
         <div className="p-5 flex-1 flex flex-col gap-2">
           <div className="flex items-center gap-2 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-            <span style={{ color: 'var(--accent-text)' }}>{game.category}</span>
+            <span style={{ color: 'var(--accent-text)' }}>{t.categories[game.category]}</span>
             <span aria-hidden="true">·</span>
             <span>{game.players}</span>
             {isActive && (
               <>
                 <span aria-hidden="true">·</span>
                 <span className="font-semibold" style={{ color: 'var(--accent-secondary)' }}>
-                  Playing Now
+                  {t.card.playingNow}
                 </span>
               </>
             )}
@@ -90,7 +93,7 @@ export function GameCard({
             color: isActive ? '#ffffff' : 'var(--accent-ink)',
           }}
         >
-          {isActive ? 'Focus Stage' : 'Play Game'}
+          {isActive ? t.card.focusStage : t.card.playGame}
         </button>
 
         <span className="text-xs font-mono truncate max-w-[160px]" style={{ color: 'var(--text-muted)' }}>

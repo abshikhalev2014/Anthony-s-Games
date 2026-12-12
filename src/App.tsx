@@ -1,29 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Palette } from 'lucide-react';
+import { ArrowLeft, Globe, Palette } from 'lucide-react';
 import { CatalogJsonModal } from './components/CatalogJsonModal';
 import { GameCard } from './components/GameCard';
 import { GameStage } from './components/GameStage';
 import { HomeScreen } from './components/HomeScreen';
+import { LanguageModal } from './components/LanguageModal';
 import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { ThemeModal } from './components/ThemeModal';
-import type { GameCategory, GameEntry, GamesCatalog, SiteTheme } from './types/game';
-
-const THEME_LABELS: Record<SiteTheme, string> = {
-  cyberpunk: 'Cyberpunk',
-  christmas: 'Christmas',
-  fall: 'Fall',
-  summer: 'Summer',
-  halloween: 'Halloween',
-};
+import { getLocalizedGame, TRANSLATIONS } from './i18n/translations';
+import type { GameCategory, GameEntry, GamesCatalog, SiteLanguage, SiteTheme } from './types/game';
 
 const CUSTOM_GAMES_KEY = 'anthonys_games_custom_games';
 const RECENT_GAMES_KEY = 'anthonys_games_recent_ids';
 const THEME_STORAGE_KEY = 'anthonys_games_theme';
+const LANGUAGE_STORAGE_KEY = 'anthonys_games_language';
 const VALID_THEMES: SiteTheme[] = ['cyberpunk', 'christmas', 'fall', 'summer', 'halloween'];
+const VALID_LANGUAGES: SiteLanguage[] = ['en', 'ru', 'es', 'uk', 'zh'];
 
 export default function App() {
   const [baseGames, setBaseGames] = useState<GameEntry[]>([]);
-  const [customGames, setCustomGames] = useState<GameEntry[]>(() => {
+  const [customGames] = useState<GameEntry[]>(() => {
     try {
       const saved = localStorage.getItem(CUSTOM_GAMES_KEY);
       return saved ? (JSON.parse(saved) as GameEntry[]) : [];
@@ -47,6 +43,14 @@ export default function App() {
       return 'cyberpunk';
     }
   });
+  const [language, setLanguage] = useState<SiteLanguage>(() => {
+    try {
+      const saved = localStorage.getItem(LANGUAGE_STORAGE_KEY) as SiteLanguage | null;
+      return saved && VALID_LANGUAGES.includes(saved) ? saved : 'en';
+    } catch {
+      return 'en';
+    }
+  });
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -58,14 +62,21 @@ export default function App() {
 
   const [showJsonModal, setShowJsonModal] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
 
   const catalogSectionRef = useRef<HTMLElement | null>(null);
+  const t = TRANSLATIONS[language];
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem(THEME_STORAGE_KEY, theme);
-    document.title = `Anthony's Games — ${THEME_LABELS[theme]} Browser Arcade`;
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.pageTitle(t.themes[theme].label);
+  }, [language, theme, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,7 +124,12 @@ export default function App() {
     };
   }, []);
 
-  const allGames = useMemo(() => [...baseGames, ...customGames], [baseGames, customGames]);
+  const rawAllGames = useMemo(() => [...baseGames, ...customGames], [baseGames, customGames]);
+
+  const allGames = useMemo(
+    () => rawAllGames.map((g) => getLocalizedGame(g, language)),
+    [rawAllGames, language]
+  );
 
   const filteredGames = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -123,10 +139,11 @@ export default function App() {
         !q ||
         g.title.toLowerCase().includes(q) ||
         g.description.toLowerCase().includes(q) ||
+        t.categories[g.category].toLowerCase().includes(q) ||
         g.category.toLowerCase().includes(q);
       return matchesCat && matchesQuery;
     });
-  }, [allGames, category, search]);
+  }, [allGames, category, search, t]);
 
   const featuredGame = useMemo(() => {
     return allGames.find((g) => g.id === 'gta-simulator') || allGames[0] || null;
@@ -192,7 +209,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col" style={{ color: 'var(--text-primary)' }}>
       {theme === 'christmas' && <SnowfallOverlay />}
-      {/* 3-Zone Top Bar Contract */}
+      {/* 3-Zone Top Bar */}
       <header
         className="sticky top-0 z-30 backdrop-blur-md border-b"
         style={{
@@ -210,7 +227,7 @@ export default function App() {
               color: 'var(--accent-text)',
             }}
           >
-            Anthony&apos;s Games
+            {t.brandTitle}
           </button>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
@@ -223,50 +240,67 @@ export default function App() {
                 fontWeight: view === 'home' ? 600 : 500,
               }}
             >
-              Home
+              {t.nav.home}
             </button>
             <button
               type="button"
               onClick={() => handleNavCategory('Arcade')}
               className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Arcade
+              {t.nav.arcade}
             </button>
             <button
               type="button"
               onClick={() => handleNavCategory('Puzzles')}
               className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Puzzles
+              {t.nav.puzzles}
             </button>
             <button
               type="button"
               onClick={() => handleNavCategory('Board')}
               className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Board
+              {t.nav.board}
             </button>
             <button
               type="button"
               onClick={() => setShowJsonModal(true)}
               className="hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Catalog JSON
+              {t.nav.catalogJson}
             </button>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setShowThemeModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-ink)',
-            }}
-          >
-            <Palette className="w-3.5 h-3.5" aria-hidden="true" />
-            Theme
-          </button>
+          <div className="flex items-center gap-2.5 shrink-0">
+            {/* Language button ALWAYS stays in English regardless of selected language */}
+            <button
+              type="button"
+              onClick={() => setShowLanguageModal(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                color: 'var(--text-primary)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <Globe className="w-3.5 h-3.5" style={{ color: 'var(--accent-text)' }} aria-hidden="true" />
+              <span>Language</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowThemeModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-ink)',
+              }}
+            >
+              <Palette className="w-3.5 h-3.5" aria-hidden="true" />
+              {t.nav.themeBtn}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -274,6 +308,7 @@ export default function App() {
         {view === 'home' ? (
           <HomeScreen
             theme={theme}
+            t={t}
             games={allGames}
             filteredGames={filteredGames}
             featuredGame={featuredGame}
@@ -303,7 +338,7 @@ export default function App() {
                 }}
               >
                 <ArrowLeft className="w-4 h-4" style={{ color: 'var(--accent-text)' }} aria-hidden="true" />
-                Back to Home
+                {t.stage.backToHome}
               </button>
 
               <button
@@ -312,23 +347,24 @@ export default function App() {
                 className="text-xs font-medium hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                 style={{ color: 'var(--text-muted)' }}
               >
-                View iframe in games.json
+                {t.stage.viewIframeInJson}
               </button>
             </div>
 
             {activeGame && (
               <GameStage
                 game={activeGame}
+                t={t}
                 onPrev={() => handleStepGame(-1)}
                 onNext={() => handleStepGame(1)}
               />
             )}
 
             {otherGames.length > 0 && (
-              <section aria-label="More games" className="flex flex-col gap-4">
+              <section aria-label={t.stage.moreToPlay} className="flex flex-col gap-4">
                 <div className="flex items-baseline justify-between">
                   <h2 className="text-xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                    More to Play
+                    {t.stage.moreToPlay}
                   </h2>
                   <button
                     type="button"
@@ -336,7 +372,7 @@ export default function App() {
                     className="text-xs font-semibold hover:underline cursor-pointer"
                     style={{ color: 'var(--accent-text)' }}
                   >
-                    See all {allGames.length} games
+                    {t.stage.seeAllGames(allGames.length)}
                   </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -345,6 +381,7 @@ export default function App() {
                       key={game.id}
                       game={game}
                       isActive={false}
+                      t={t}
                       onSelect={handlePlayGame}
                     />
                   ))}
@@ -366,28 +403,34 @@ export default function App() {
           className="max-w-[1200px] mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4 text-xs"
           style={{ color: 'var(--text-muted)' }}
         >
-          <span>
-            Anthony&apos;s Games · {THEME_LABELS[theme]} Edition · {allGames.length} playable browser
-            games
-          </span>
+          <span>{t.footer.summary(t.themes[theme].label, allGames.length)}</span>
           <button
             type="button"
             onClick={() => setShowJsonModal(true)}
             className="hover:underline cursor-pointer"
             style={{ color: 'var(--accent-text)' }}
           >
-            Inspect games.json
+            {t.footer.inspectJson}
           </button>
         </div>
       </footer>
 
       {showJsonModal && (
-        <CatalogJsonModal games={allGames} onClose={() => setShowJsonModal(false)} />
+        <CatalogJsonModal games={rawAllGames} t={t} onClose={() => setShowJsonModal(false)} />
+      )}
+
+      {showLanguageModal && (
+        <LanguageModal
+          currentLanguage={language}
+          onSelectLanguage={setLanguage}
+          onClose={() => setShowLanguageModal(false)}
+        />
       )}
 
       {showThemeModal && (
         <ThemeModal
           currentTheme={theme}
+          t={t}
           onSelectTheme={setTheme}
           onClose={() => setShowThemeModal(false)}
         />

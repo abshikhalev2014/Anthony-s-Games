@@ -1,0 +1,1002 @@
+import type { GameCategory, GameEntry, SiteLanguage, SiteTheme } from '../types/game';
+
+export interface ThemeCopy {
+  label: string;
+  desc: string;
+  edition: string;
+  headline: string;
+  subtitle: string;
+  librarySubhead: string;
+}
+
+export interface SiteTranslations {
+  htmlLang: string;
+  pageTitle: (themeLabel: string) => string;
+  brandTitle: string;
+  nav: {
+    home: string;
+    arcade: string;
+    puzzles: string;
+    board: string;
+    catalogJson: string;
+    themeBtn: string;
+  };
+  categories: Record<GameCategory, string>;
+  playersLabel: (players: string) => string;
+  hero: {
+    playableTitles: (count: number) => string;
+    playBtn: (title: string) => string;
+    browseLibrary: string;
+    statGames: string;
+    statGenres: string;
+    statClientSide: string;
+    featured: string;
+    launch: string;
+    loadingFeatured: string;
+    noFeatured: string;
+  };
+  recent: {
+    heading: string;
+    subheading: string;
+    play: string;
+  };
+  library: {
+    heading: string;
+    searchPlaceholder: string;
+    searchAria: string;
+    loading: string;
+    loadError: string;
+    noMatches: string;
+    resetFilters: string;
+  };
+  features: {
+    step1Title: string;
+    step1Desc: string;
+    step2Title: string;
+    step2DescBefore: string;
+    step2DescAfter: string;
+    step3Title: string;
+    step3Desc: string;
+  };
+  card: {
+    playingNow: string;
+    focusStage: string;
+    playGame: string;
+  };
+  stage: {
+    backToHome: string;
+    viewIframeInJson: string;
+    moreToPlay: string;
+    seeAllGames: (count: number) => string;
+    prev: string;
+    next: string;
+    reload: string;
+    fullscreen: string;
+    exitFull: string;
+    controlsLabel: string;
+    invalidTitle: string;
+    invalidDesc: string;
+  };
+  footer: {
+    summary: (themeLabel: string, count: number) => string;
+    inspectJson: string;
+  };
+  themeModal: {
+    title: string;
+    intro: string;
+    selectedAria: string;
+    done: string;
+  };
+  jsonModal: {
+    title: string;
+    subtitle: string;
+    copy: string;
+    copied: string;
+    download: string;
+    closeAria: string;
+  };
+  themes: Record<SiteTheme, ThemeCopy>;
+  games: Record<string, { title?: string; description: string; controls: string }>;
+}
+
+export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
+  en: {
+    htmlLang: 'en',
+    pageTitle: (themeLabel) => `Anthony's Games — ${themeLabel} Browser Arcade`,
+    brandTitle: "Anthony's Games",
+    nav: {
+      home: 'Home',
+      arcade: 'Arcade',
+      puzzles: 'Puzzles',
+      board: 'Board',
+      catalogJson: 'Catalog JSON',
+      themeBtn: 'Theme',
+    },
+    categories: {
+      All: 'All',
+      Arcade: 'Arcade',
+      Puzzles: 'Puzzles',
+      Board: 'Board',
+      Custom: 'Custom',
+    },
+    playersLabel: (players) => players,
+    hero: {
+      playableTitles: (count) => `${count} Playable Titles`,
+      playBtn: (title) => `Play ${title}`,
+      browseLibrary: 'Browse Library',
+      statGames: 'HTML/JS Games',
+      statGenres: 'Genres',
+      statClientSide: 'Client-Side',
+      featured: 'Featured',
+      launch: 'Launch',
+      loadingFeatured: 'Loading featured game...',
+      noFeatured: 'No featured game available',
+    },
+    recent: {
+      heading: 'Jump Back In',
+      subheading: 'Recently opened',
+      play: 'Play',
+    },
+    library: {
+      heading: 'All Games',
+      searchPlaceholder: 'Filter games...',
+      searchAria: 'Filter games',
+      loading: 'Loading games catalog...',
+      loadError: 'Could not load the games.json catalog.',
+      noMatches: 'No games match your filter',
+      resetFilters: 'Reset filters',
+    },
+    features: {
+      step1Title: '01. Standalone Files',
+      step1Desc:
+        'Each title lives in its own folder with dedicated HTML, CSS, and JavaScript files so gameplay stays fast and self-contained.',
+      step2Title: '02. Iframe JSON Catalog',
+      step2DescBefore: 'Every game entry stores its embed iframe inside',
+      step2DescAfter: 'and renders directly on the stage when selected.',
+      step3Title: '03. Instant Switching',
+      step3Desc:
+        'Move between arcade classics, number puzzles, and tabletop boards seamlessly inside your browser.',
+    },
+    card: {
+      playingNow: 'Playing Now',
+      focusStage: 'Focus Stage',
+      playGame: 'Play Game',
+    },
+    stage: {
+      backToHome: 'Back to Home',
+      viewIframeInJson: 'View iframe in games.json',
+      moreToPlay: 'More to Play',
+      seeAllGames: (count) => `See all ${count} games`,
+      prev: 'Prev',
+      next: 'Next',
+      reload: 'Reload',
+      fullscreen: 'Fullscreen',
+      exitFull: 'Exit Full',
+      controlsLabel: 'Controls:',
+      invalidTitle: 'Invalid iframe entry',
+      invalidDesc: 'Check the iframe source in games.json to make sure it uses a valid path or URL.',
+    },
+    footer: {
+      summary: (themeLabel, count) =>
+        `Anthony's Games · ${themeLabel} Edition · ${count} playable browser games`,
+      inspectJson: 'Inspect games.json',
+    },
+    themeModal: {
+      title: 'Choose Theme',
+      intro: "Pick a look for Anthony's Games. Your choice applies right away and stays saved in your browser.",
+      selectedAria: 'Selected theme',
+      done: 'Done',
+    },
+    jsonModal: {
+      title: 'games.json Catalog',
+      subtitle: 'Each game is stored with its HTML iframe embed string in JSON.',
+      copy: 'Copy JSON',
+      copied: 'Copied',
+      download: 'Download',
+      closeAria: 'Close modal',
+    },
+    themes: {
+      cyberpunk: {
+        label: 'Cyberpunk',
+        desc: 'Obsidian grid with electric cyan & magenta',
+        edition: 'Neon Arcade Grid',
+        headline: 'High-voltage browser games, ready in one click',
+        subtitle:
+          'Jack into classic arcade hits, 3D street action, and sharp logic puzzles—all running live in your browser.',
+        librarySubhead: 'Pick any title from the neon grid to launch it straight onto the stage.',
+      },
+      christmas: {
+        label: 'Christmas',
+        desc: 'Winter ivory with holly red & pine',
+        edition: 'Holiday Winter Edition',
+        headline: 'Cozy holiday games by the winter fire',
+        subtitle:
+          'Settle in with snowy arcade classics, festive tabletop challenges, and wintertime favorites—ready in one click.',
+        librarySubhead: 'Unwrap any title below to launch it onto the winter stage.',
+      },
+      fall: {
+        label: 'Fall',
+        desc: 'Warm parchment with harvest amber & maple',
+        edition: 'Autumn Harvest Edition',
+        headline: 'Crisp autumn games for cozy afternoons',
+        subtitle:
+          'Enjoy timeless arcade favorites, warm tabletop boards, and thoughtful puzzles built for relaxed fall sessions.',
+        librarySubhead: 'Pick any title below to kick off a crisp autumn round.',
+      },
+      summer: {
+        label: 'Summer',
+        desc: 'Bright coastal sky with ocean blue & gold',
+        edition: 'Sunny Coast Edition',
+        headline: 'Fast, sunny arcade games for summer days',
+        subtitle:
+          'Dive into bright action hits, quick-play puzzles, and beach-day classics—instant fun in a single click.',
+        librarySubhead: 'Jump into any title below for an instant summer session.',
+      },
+      halloween: {
+        label: 'Halloween',
+        desc: 'Midnight plum with pumpkin & violet',
+        edition: 'Midnight Spooky Edition',
+        headline: 'After-dark games for haunted late nights',
+        subtitle:
+          'Step into shadowy arcade thrills, eerie board duels, and midnight puzzles lurking inside your browser.',
+        librarySubhead: 'Choose any title below—if you dare—to launch it onto the dark stage.',
+      },
+    },
+    games: {},
+  },
+
+  ru: {
+    htmlLang: 'ru',
+    pageTitle: (themeLabel) => `Игры Энтони — ${themeLabel}`,
+    brandTitle: 'Игры Энтони',
+    nav: {
+      home: 'Главная',
+      arcade: 'Аркады',
+      puzzles: 'Головоломки',
+      board: 'Настольные',
+      catalogJson: 'Каталог JSON',
+      themeBtn: 'Тема',
+    },
+    categories: {
+      All: 'Все',
+      Arcade: 'Аркады',
+      Puzzles: 'Головоломки',
+      Board: 'Настольные',
+      Custom: 'Свои',
+    },
+    playersLabel: (players) =>
+      players === '1 Player' ? '1 игрок' : players === '1–2 Players' ? '1–2 игрока' : players,
+    hero: {
+      playableTitles: (count) => `${count} игр доступно`,
+      playBtn: (title) => `Играть в ${title}`,
+      browseLibrary: 'Все игры',
+      statGames: 'HTML/JS игры',
+      statGenres: 'Жанра',
+      statClientSide: 'В браузере',
+      featured: 'Рекомендуем',
+      launch: 'Запуск',
+      loadingFeatured: 'Загрузка избранной игры...',
+      noFeatured: 'Нет доступной игры',
+    },
+    recent: {
+      heading: 'Продолжить игру',
+      subheading: 'Недавно открытые',
+      play: 'Играть',
+    },
+    library: {
+      heading: 'Все игры',
+      searchPlaceholder: 'Поиск игр...',
+      searchAria: 'Поиск игр',
+      loading: 'Загрузка каталога игр...',
+      loadError: 'Не удалось загрузить каталог games.json.',
+      noMatches: 'По вашему запросу игр не найдено',
+      resetFilters: 'Сбросить фильтры',
+    },
+    features: {
+      step1Title: '01. Отдельные файлы',
+      step1Desc:
+        'Каждая игра хранится в собственной папке с HTML, CSS и JavaScript, поэтому работает быстро и независимо.',
+      step2Title: '02. JSON-каталог с iframe',
+      step2DescBefore: 'Каждая запись хранит встроенный iframe в файле',
+      step2DescAfter: 'и сразу открывается на сцене при выборе.',
+      step3Title: '03. Мгновенный запуск',
+      step3Desc:
+        'Переключайтесь между аркадами, числовыми головоломками и настольными играми прямо в браузере.',
+    },
+    card: {
+      playingNow: 'Сейчас играет',
+      focusStage: 'К игре',
+      playGame: 'Играть',
+    },
+    stage: {
+      backToHome: 'На главную',
+      viewIframeInJson: 'Открыть iframe в games.json',
+      moreToPlay: 'Ещё игры',
+      seeAllGames: (count) => `Все ${count} игр`,
+      prev: 'Пред.',
+      next: 'След.',
+      reload: 'Обновить',
+      fullscreen: 'На весь экран',
+      exitFull: 'Выйти',
+      controlsLabel: 'Управление:',
+      invalidTitle: 'Неверный iframe',
+      invalidDesc: 'Проверьте источник iframe в games.json, чтобы путь или ссылка были корректными.',
+    },
+    footer: {
+      summary: (themeLabel, count) =>
+        `Игры Энтони · Тема «${themeLabel}» · ${count} браузерных игр`,
+      inspectJson: 'Открыть games.json',
+    },
+    themeModal: {
+      title: 'Выбор темы',
+      intro: 'Выберите оформление для «Игр Энтони». Тема применится сразу и сохранится в браузере.',
+      selectedAria: 'Выбранная тема',
+      done: 'Готово',
+    },
+    jsonModal: {
+      title: 'Каталог games.json',
+      subtitle: 'Каждая игра хранится со строкой HTML iframe в формате JSON.',
+      copy: 'Копировать JSON',
+      copied: 'Скопировано',
+      download: 'Скачать',
+      closeAria: 'Закрыть окно',
+    },
+    themes: {
+      cyberpunk: {
+        label: 'Киберпанк',
+        desc: 'Тёмная неоновая сетка с голубым и пурпурным',
+        edition: 'Неоновая аркада',
+        headline: 'Мощные браузерные игры в один клик',
+        subtitle:
+          'Подключайтесь к классическим аркадам, 3D-гонкам и логическим головоломкам прямо в браузере.',
+        librarySubhead: 'Выберите любую игру на неоновой сетке для мгновенного запуска.',
+      },
+      christmas: {
+        label: 'Рождество',
+        desc: 'Зимний белый с алым и хвойным зелёным',
+        edition: 'Зимний праздник',
+        headline: 'Уютные праздничные игры у зимнего камина',
+        subtitle:
+          'Проведите время за снежными аркадами, настольными партиями и зимними хитами в один клик.',
+        librarySubhead: 'Откройте любую игру ниже, чтобы запустить её на зимней сцене.',
+      },
+      fall: {
+        label: 'Осень',
+        desc: 'Тёплый пергамент с янтарём и клёном',
+        edition: 'Осенний сезон',
+        headline: 'Уютные осенние игры для спокойных вечеров',
+        subtitle:
+          'Классические аркады, тёплые настольные игры и вдумчивые головоломки для осеннего настроения.',
+        librarySubhead: 'Выберите любую игру ниже для тёплой осенней партии.',
+      },
+      summer: {
+        label: 'Лето',
+        desc: 'Яркое небо с океанским синим и золотом',
+        edition: 'Солнечный берег',
+        headline: 'Быстрые и яркие игры для солнечных дней',
+        subtitle:
+          'Окунитесь в динамичный экшен, быстрые головоломки и летнюю классику в один клик.',
+        librarySubhead: 'Нажмите на любую игру ниже, чтобы сразу начать летнюю сессию.',
+      },
+      halloween: {
+        label: 'Хэллоуин',
+        desc: 'Полуночный сливовый с тыквенным и фиолетовым',
+        edition: 'Полуночный выпуск',
+        headline: 'Ночные игры для тёмных приключений',
+        subtitle:
+          'Окунитесь в мистические аркады, настольные дуэли и полуночные головоломки прямо в браузере.',
+        librarySubhead: 'Выберите игру ниже — если осмелитесь — для запуска на тёмной сцене.',
+      },
+    },
+    games: {
+      'gta-simulator': {
+        title: 'GTA Симулятор',
+        description:
+          'Исследуйте открытый 3D-город за рулём или пешком в этой экшен-песочнице на Unity.',
+        controls: 'WASD или стрелки — движение/езда · Мышь — прицел · Пробел — прыжок/тормоз',
+      },
+      'brick-breaker': {
+        title: 'Разбиватель кирпичей',
+        description:
+          'Отбивайте энергетический шар платформой, разрушайте ряды блоков и ловите бонусы.',
+        controls: 'Стрелки влево/вправо, A/D или мышь · Пробел — запуск шара',
+      },
+      'classic-snake': {
+        title: 'Классическая Змейка',
+        description:
+          'Управляйте змейкой по сетке и собирайте яблоки, пока скорость растёт с каждым очком.',
+        controls: 'Стрелки или WASD · P или Пробел — пауза',
+      },
+      'tile-2048': {
+        title: '2048',
+        description:
+          'Сдвигайте плитки на поле 4×4 и объединяйте одинаковые числа, чтобы дойти до 2048.',
+        controls: 'Стрелки, WASD или свайпы · Отмена последнего хода в любой момент',
+      },
+      minesweeper: {
+        title: 'Сапёр',
+        description:
+          'Вычисляйте скрытые мины по числам соседних клеток на полях 9×9, 12×12 и 14×14.',
+        controls: 'ЛКМ — открыть клетку · ПКМ или режим флага — поставить метку',
+      },
+      'memory-match': {
+        title: 'Найди пару',
+        description:
+          'Открывайте по две карты на столе и найдите все парные символы за минимум ходов.',
+        controls: 'Нажимайте на карты для переворота · Поля 4×4 или 5×4',
+      },
+      'tic-tac-toe': {
+        title: 'Крестики-нолики',
+        description:
+          'Сыграйте против непобедимого бота или вдвоём с другом на одном экране 3×3.',
+        controls: 'Нажмите на свободную клетку · Режим 1 игрок (бот) или 2 игрока',
+      },
+    },
+  },
+
+  es: {
+    htmlLang: 'es',
+    pageTitle: (themeLabel) => `Juegos de Anthony — Arcade ${themeLabel}`,
+    brandTitle: 'Juegos de Anthony',
+    nav: {
+      home: 'Inicio',
+      arcade: 'Arcade',
+      puzzles: 'Puzles',
+      board: 'Mesa',
+      catalogJson: 'Catálogo JSON',
+      themeBtn: 'Tema',
+    },
+    categories: {
+      All: 'Todos',
+      Arcade: 'Arcade',
+      Puzzles: 'Puzles',
+      Board: 'Mesa',
+      Custom: 'Propios',
+    },
+    playersLabel: (players) =>
+      players === '1 Player' ? '1 Jugador' : players === '1–2 Players' ? '1–2 Jugadores' : players,
+    hero: {
+      playableTitles: (count) => `${count} títulos jugables`,
+      playBtn: (title) => `Jugar ${title}`,
+      browseLibrary: 'Ver biblioteca',
+      statGames: 'Juegos HTML/JS',
+      statGenres: 'Géneros',
+      statClientSide: 'En navegador',
+      featured: 'Destacado',
+      launch: 'Jugar',
+      loadingFeatured: 'Cargando juego destacado...',
+      noFeatured: 'No hay juego destacado',
+    },
+    recent: {
+      heading: 'Seguir jugando',
+      subheading: 'Abiertos recientemente',
+      play: 'Jugar',
+    },
+    library: {
+      heading: 'Todos los juegos',
+      searchPlaceholder: 'Filtrar juegos...',
+      searchAria: 'Filtrar juegos',
+      loading: 'Cargando catálogo de juegos...',
+      loadError: 'No se pudo cargar el catálogo games.json.',
+      noMatches: 'Ningún juego coincide con tu filtro',
+      resetFilters: 'Restablecer filtros',
+    },
+    features: {
+      step1Title: '01. Archivos independientes',
+      step1Desc:
+        'Cada juego vive en su propia carpeta con HTML, CSS y JavaScript dedicados para cargarse rápido y sin fallos.',
+      step2Title: '02. Catálogo JSON de iframes',
+      step2DescBefore: 'Cada juego guarda su iframe integrado dentro de',
+      step2DescAfter: 'y se muestra directamente en el escenario al seleccionarlo.',
+      step3Title: '03. Cambio instantáneo',
+      step3Desc:
+        'Pasa sin esperas de clásicos arcade a puzles numéricos y juegos de mesa dentro de tu navegador.',
+    },
+    card: {
+      playingNow: 'Jugando ahora',
+      focusStage: 'Ver juego',
+      playGame: 'Jugar',
+    },
+    stage: {
+      backToHome: 'Volver al inicio',
+      viewIframeInJson: 'Ver iframe en games.json',
+      moreToPlay: 'Más para jugar',
+      seeAllGames: (count) => `Ver los ${count} juegos`,
+      prev: 'Anterior',
+      next: 'Siguiente',
+      reload: 'Recargar',
+      fullscreen: 'Pantalla completa',
+      exitFull: 'Salir',
+      controlsLabel: 'Controles:',
+      invalidTitle: 'Entrada iframe no válida',
+      invalidDesc: 'Revisa el atributo src del iframe en games.json para usar una ruta o URL válida.',
+    },
+    footer: {
+      summary: (themeLabel, count) =>
+        `Juegos de Anthony · Edición ${themeLabel} · ${count} juegos de navegador`,
+      inspectJson: 'Ver games.json',
+    },
+    themeModal: {
+      title: 'Elegir tema',
+      intro: 'Elige un estilo para Juegos de Anthony. Se aplica al instante y se guarda en tu navegador.',
+      selectedAria: 'Tema seleccionado',
+      done: 'Listo',
+    },
+    jsonModal: {
+      title: 'Catálogo games.json',
+      subtitle: 'Cada juego se guarda con su etiqueta iframe HTML en formato JSON.',
+      copy: 'Copiar JSON',
+      copied: 'Copiado',
+      download: 'Descargar',
+      closeAria: 'Cerrar ventana',
+    },
+    themes: {
+      cyberpunk: {
+        label: 'Ciberpunk',
+        desc: 'Cuadrícula oscura con cian eléctrico y magenta',
+        edition: 'Red Arcade Neón',
+        headline: 'Juegos de navegador de alto voltaje en un clic',
+        subtitle:
+          'Sumérgete en clásicos arcade, acción urbana en 3D y puzles de lógica directo en tu navegador.',
+        librarySubhead: 'Elige cualquier título de la red neón para lanzarlo en el escenario.',
+      },
+      christmas: {
+        label: 'Navidad',
+        desc: 'Marfil invernal con rojo acebo y pino',
+        edition: 'Edición Navideña',
+        headline: 'Juegos navideños junto al fuego de invierno',
+        subtitle:
+          'Disfruta de clásicos arcade nevados, retos de mesa festivos y favoritos de invierno en un clic.',
+        librarySubhead: 'Abre cualquier título abajo para jugarlo en el escenario invernal.',
+      },
+      fall: {
+        label: 'Otoño',
+        desc: 'Pergamino cálido con ámbar y arce',
+        edition: 'Edición de Otoño',
+        headline: 'Juegos otoñales para tardes acogedoras',
+        subtitle:
+          'Disfruta de clásicos arcade, tableros cálidos y puzles relajantes pensados para el otoño.',
+        librarySubhead: 'Elige cualquier título abajo para empezar una partida otoñal.',
+      },
+      summer: {
+        label: 'Verano',
+        desc: 'Cielo costero brillante con azul mar y oro',
+        edition: 'Edición Costa Soleada',
+        headline: 'Juegos arcade rápidos y soleados para el verano',
+        subtitle:
+          'Lánzate a éxitos llenos de acción, puzles ágiles y clásicos playeros en un solo clic.',
+        librarySubhead: 'Entra en cualquier título abajo para una partida veraniega al instante.',
+      },
+      halloween: {
+        label: 'Halloween',
+        desc: 'Ciruela de medianoche con calabaza y violeta',
+        edition: 'Edición de Medianoche',
+        headline: 'Juegos nocturnos para madrugadas embrujadas',
+        subtitle:
+          'Adéntrate en emociones arcade sombrías, duelos misteriosos y puzles de medianoche en tu navegador.',
+        librarySubhead: 'Elige un título abajo —si te atreves— para abrirlo en el escenario oscuro.',
+      },
+    },
+    games: {
+      'gta-simulator': {
+        title: 'Simulador GTA',
+        description:
+          'Explora una ciudad 3D abierta al volante o a pie en este sandbox urbano de conducción y acción.',
+        controls: 'WASD o flechas para moverse/conducir · Ratón para apuntar · Espacio para saltar/frenar',
+      },
+      'brick-breaker': {
+        title: 'Rompeladrillos',
+        description:
+          'Rebota la bola de energía con tu pala para destruir filas de bloques y recoger mejoras.',
+        controls: 'Flechas izq./der., A/D o ratón · Espacio para lanzar',
+      },
+      'classic-snake': {
+        title: 'Serpiente Clásica',
+        description:
+          'Guía tu serpiente por la cuadrícula para recoger manzanas mientras aumenta la velocidad.',
+        controls: 'Flechas o WASD · P o Espacio para pausar',
+      },
+      'tile-2048': {
+        title: '2048 Deslizante',
+        description:
+          'Desliza fichas en la cuadrícula 4×4 y combina potencias de dos hasta alcanzar el 2048.',
+        controls: 'Flechas, WASD o deslizar · Deshaz el último movimiento cuando quieras',
+      },
+      minesweeper: {
+        title: 'Buscaminas',
+        description:
+          'Deduce dónde están las minas ocultas según las pistas numéricas en tableros de 9×9, 12×12 o 14×14.',
+        controls: 'Clic izquierdo para revelar · Clic derecho o modo bandera para marcar',
+      },
+      'memory-match': {
+        title: 'Memoria de Cartas',
+        description:
+          'Voltea cartas de dos en dos sobre el tapete para encontrar todas las parejas en pocos turnos.',
+        controls: 'Haz clic o toca las cartas para voltearlas · Tableros 4×4 o 5×4',
+      },
+      'tic-tac-toe': {
+        title: 'Tres en Raya',
+        description:
+          'Enfréntate a una IA imbatible en solitario o juega con un amigo en un tablero 3×3.',
+        controls: 'Pulsa cualquier casilla libre · Elige 1J Bot o 2J Local',
+      },
+    },
+  },
+
+  uk: {
+    htmlLang: 'uk',
+    pageTitle: (themeLabel) => `Ігри Ентоні — ${themeLabel}`,
+    brandTitle: 'Ігри Ентоні',
+    nav: {
+      home: 'Головна',
+      arcade: 'Аркади',
+      puzzles: 'Головоломки',
+      board: 'Настільні',
+      catalogJson: 'Каталог JSON',
+      themeBtn: 'Тема',
+    },
+    categories: {
+      All: 'Усі',
+      Arcade: 'Аркади',
+      Puzzles: 'Головоломки',
+      Board: 'Настільні',
+      Custom: 'Власні',
+    },
+    playersLabel: (players) =>
+      players === '1 Player' ? '1 гравець' : players === '1–2 Players' ? '1–2 гравці' : players,
+    hero: {
+      playableTitles: (count) => `${count} доступних ігор`,
+      playBtn: (title) => `Грати в ${title}`,
+      browseLibrary: 'Усі ігри',
+      statGames: 'HTML/JS ігри',
+      statGenres: 'Жанри',
+      statClientSide: 'У браузері',
+      featured: 'Рекомендовано',
+      launch: 'Запуск',
+      loadingFeatured: 'Завантаження рекомендованої гри...',
+      noFeatured: 'Немає доступної гри',
+    },
+    recent: {
+      heading: 'Продовжити гру',
+      subheading: 'Нещодавно відкриті',
+      play: 'Грати',
+    },
+    library: {
+      heading: 'Усі ігри',
+      searchPlaceholder: 'Пошук ігор...',
+      searchAria: 'Пошук ігор',
+      loading: 'Завантаження каталогу ігор...',
+      loadError: 'Не вдалося завантажити каталог games.json.',
+      noMatches: 'Жодна гра не відповідає фільтру',
+      resetFilters: 'Скинути фільтри',
+    },
+    features: {
+      step1Title: '01. Окремі файли',
+      step1Desc:
+        'Кожна гра зберігається у власній папці з HTML, CSS та JavaScript, тому запускається швидко й автономно.',
+      step2Title: '02. JSON-каталог з iframe',
+      step2DescBefore: 'Кожен запис містить вбудований iframe у файлі',
+      step2DescAfter: 'і відкривається прямо на сцені після вибору.',
+      step3Title: '03. Миттєве перемикання',
+      step3Desc:
+        'Переходьте між аркадами, числовими головоломками та настільними іграми прямо у браузері.',
+    },
+    card: {
+      playingNow: 'Зараз грає',
+      focusStage: 'До гри',
+      playGame: 'Грати',
+    },
+    stage: {
+      backToHome: 'На головну',
+      viewIframeInJson: 'Переглянути iframe у games.json',
+      moreToPlay: 'Ще ігри',
+      seeAllGames: (count) => `Усі ${count} ігор`,
+      prev: 'Попер.',
+      next: 'Наст.',
+      reload: 'Оновити',
+      fullscreen: 'На весь екран',
+      exitFull: 'Вийти',
+      controlsLabel: 'Керування:',
+      invalidTitle: 'Некоректний iframe',
+      invalidDesc: 'Перевірте джерело iframe у games.json, щоб шлях або посилання були правильними.',
+    },
+    footer: {
+      summary: (themeLabel, count) =>
+        `Ігри Ентоні · Тема «${themeLabel}» · ${count} браузерних ігор`,
+      inspectJson: 'Переглянути games.json',
+    },
+    themeModal: {
+      title: 'Обрати тему',
+      intro: 'Виберіть оформлення для «Ігор Ентоні». Зміна застосовується миттєво та зберігається у браузері.',
+      selectedAria: 'Обрана тема',
+      done: 'Готово',
+    },
+    jsonModal: {
+      title: 'Каталог games.json',
+      subtitle: 'Кожна гра збережена зі своїм HTML iframe у форматі JSON.',
+      copy: 'Копіювати JSON',
+      copied: 'Скопійовано',
+      download: 'Завантажити',
+      closeAria: 'Закрити вікно',
+    },
+    themes: {
+      cyberpunk: {
+        label: 'Кіберпанк',
+        desc: 'Темна неонова сітка з бірюзовим і пурпуровим',
+        edition: 'Неонова аркада',
+        headline: 'Високовольтні браузерні ігри в один клік',
+        subtitle:
+          'Підключайтеся до класичних аркад, 3D-перегонів та логічних головоломок прямо у браузері.',
+        librarySubhead: 'Оберіть будь-яку гру на неоновій сітці, щоб запустити її на сцені.',
+      },
+      christmas: {
+        label: 'Різдво',
+        desc: 'Зимовий білий із червоним та хвойним зеленим',
+        edition: 'Зимове свято',
+        headline: 'Затишні святкові ігри біля зимового каміна',
+        subtitle:
+          'Насолоджуйтеся засніженими аркадами, святковими настільними партіями та зимовими хітами в один клік.',
+        librarySubhead: 'Оберіть будь-яку гру нижче, щоб запустити її на зимовій сцені.',
+      },
+      fall: {
+        label: 'Осінь',
+        desc: 'Теплий пергамент із бурштиновим і кленовим',
+        edition: 'Осінній врожай',
+        headline: 'Теплі осінні ігри для затишних вечорів',
+        subtitle:
+          'Класичні аркади, приємні настільні ігри та продумані головоломки для спокійного осіннього відпочинку.',
+        librarySubhead: 'Оберіть будь-яку гру нижче для затишної осінньої партії.',
+      },
+      summer: {
+        label: 'Літо',
+        desc: 'Яскраве небо з океанським синім та золотом',
+        edition: 'Сонячне узбережжя',
+        headline: 'Швидкі та сонячні аркади для літніх днів',
+        subtitle:
+          'Поринайте у яскравий екшен, швидкі головоломки та літню класику в один клік.',
+        librarySubhead: 'Натисніть на будь-яку гру нижче, щоб одразу почати літню сесію.',
+      },
+      halloween: {
+        label: 'Гелловін',
+        desc: 'Опівнічний сливовий із гарбузовим і фіолетовим',
+        edition: 'Опівнічний випуск',
+        headline: 'Нічні ігри для темних пригод',
+        subtitle:
+          'Занурюйтеся у похмурі аркади, містичні дуелі та опівнічні головоломки прямо у браузері.',
+        librarySubhead: 'Оберіть гру нижче — якщо наважитеся — для запуску на темній сцені.',
+      },
+    },
+    games: {
+      'gta-simulator': {
+        title: 'GTA Симулятор',
+        description:
+          'Досліджуйте відкрите 3D-місто за кермом або пішки у міській екшен-пісочниці на Unity.',
+        controls: 'WASD або стрілки — рух/керування · Миша — приціл · Пробіл — стрибок/гальма',
+      },
+      'brick-breaker': {
+        title: 'Розбивач цеглин',
+        description:
+          'Відбивайте енергетичну кульку платформою, щоб розбити всі ряди блоків і зібрати бонуси.',
+        controls: 'Стрілки ліворуч/праворуч, A/D або миша · Пробіл — запуск',
+      },
+      'classic-snake': {
+        title: 'Класична Змійка',
+        description:
+          'Керуйте змійкою по сітці та збирайте яблука, поки темп прискорюється з кожним балом.',
+        controls: 'Стрілки або WASD · P або Пробіл — пауза',
+      },
+      'tile-2048': {
+        title: '2048',
+        description:
+          'Пересувайте плитки на полі 4×4 і поєднуйте однакові степені двійки, щоб дійти до 2048.',
+        controls: 'Стрілки, WASD або свайпи · Скасування останнього ходу будь-коли',
+      },
+      minesweeper: {
+        title: 'Сапер',
+        description:
+          'Знаходьте приховані міни за числовими підказками на полях 9×9, 12×12 або 14×14.',
+        controls: 'Лівий клік — відкрити · Правий клік або режим прапорця — позначити',
+      },
+      'memory-match': {
+        title: 'Знайди пару',
+        description:
+          'Перевертайте по дві картки на столі та знайдіть усі пари символів за найменше ходів.',
+        controls: 'Натискайте на картки · Сітка 4×4 або 5×4',
+      },
+      'tic-tac-toe': {
+        title: 'Хрестики-нулики',
+        description:
+          'Змагайтеся з непереможним ботом або грайте удвох із другом на полі 3×3.',
+        controls: 'Натисніть на вільну клітинку · Режим 1 гравець (бот) або 2 гравці',
+      },
+    },
+  },
+
+  zh: {
+    htmlLang: 'zh-Hans',
+    pageTitle: (themeLabel) => `Anthony 的游戏厅 — ${themeLabel}`,
+    brandTitle: 'Anthony 的游戏厅',
+    nav: {
+      home: '首页',
+      arcade: '街机',
+      puzzles: '益智',
+      board: '棋牌',
+      catalogJson: 'JSON 目录',
+      themeBtn: '主题',
+    },
+    categories: {
+      All: '全部',
+      Arcade: '街机',
+      Puzzles: '益智',
+      Board: '棋牌',
+      Custom: '自定义',
+    },
+    playersLabel: (players) =>
+      players === '1 Player' ? '单人' : players === '1–2 Players' ? '1–2 人' : players,
+    hero: {
+      playableTitles: (count) => `${count} 款可玩游戏`,
+      playBtn: (title) => `立即玩 ${title}`,
+      browseLibrary: '浏览游戏库',
+      statGames: 'HTML/JS 游戏',
+      statGenres: '游戏分类',
+      statClientSide: '本地运行',
+      featured: '精选推荐',
+      launch: '开始',
+      loadingFeatured: '正在加载精选游戏...',
+      noFeatured: '暂无精选游戏',
+    },
+    recent: {
+      heading: '继续游玩',
+      subheading: '最近打开',
+      play: '开始',
+    },
+    library: {
+      heading: '全部游戏',
+      searchPlaceholder: '搜索游戏...',
+      searchAria: '搜索游戏',
+      loading: '正在加载游戏目录...',
+      loadError: '无法加载 games.json 游戏目录。',
+      noMatches: '没有符合筛选条件的游戏',
+      resetFilters: '重置筛选',
+    },
+    features: {
+      step1Title: '01. 独立文件',
+      step1Desc: '每款游戏都保存在独立文件夹中，使用专属 HTML、CSS 和 JavaScript，加载迅速且稳定。',
+      step2Title: '02. Iframe JSON 目录',
+      step2DescBefore: '每个游戏条目都把内嵌 iframe 保存在',
+      step2DescAfter: '中，点击即可直接在舞台上运行。',
+      step3Title: '03. 即点即切换',
+      step3Desc: '在浏览器中无缝切换经典街机、数字益智和桌面棋盘游戏。',
+    },
+    card: {
+      playingNow: '正在游玩',
+      focusStage: '回到舞台',
+      playGame: '开始游戏',
+    },
+    stage: {
+      backToHome: '返回首页',
+      viewIframeInJson: '在 games.json 中查看 iframe',
+      moreToPlay: '更多游戏',
+      seeAllGames: (count) => `查看全部 ${count} 款游戏`,
+      prev: '上一款',
+      next: '下一款',
+      reload: '重新加载',
+      fullscreen: '全屏',
+      exitFull: '退出全屏',
+      controlsLabel: '操作说明：',
+      invalidTitle: '无效的 iframe 条目',
+      invalidDesc: '请检查 games.json 中的 iframe 路径或网址是否有效。',
+    },
+    footer: {
+      summary: (themeLabel, count) =>
+        `Anthony 的游戏厅 · ${themeLabel}主题 · 共 ${count} 款网页游戏`,
+      inspectJson: '查看 games.json',
+    },
+    themeModal: {
+      title: '选择主题',
+      intro: '为 Anthony 的游戏厅挑选喜欢的风格。选择后立即生效并保存在浏览器中。',
+      selectedAria: '当前主题',
+      done: '完成',
+    },
+    jsonModal: {
+      title: 'games.json 目录',
+      subtitle: '每款游戏都以 HTML iframe 嵌入字符串的形式保存在 JSON 中。',
+      copy: '复制 JSON',
+      copied: '已复制',
+      download: '下载',
+      closeAria: '关闭窗口',
+    },
+    themes: {
+      cyberpunk: {
+        label: '赛博朋克',
+        desc: '深邃网格搭配霓虹青与品红',
+        edition: '霓虹街机矩阵',
+        headline: '高能网页游戏，一键即刻开玩',
+        subtitle: '畅玩经典街机、3D 都市驾驶与烧脑逻辑谜题——全部在浏览器中流畅运行。',
+        librarySubhead: '从霓虹矩阵中任选一款游戏，立即启动舞台。',
+      },
+      christmas: {
+        label: '圣诞冬日',
+        desc: '冬日暖白搭配圣诞红与松木绿',
+        edition: '冬日圣诞版',
+        headline: '炉火旁的温馨圣诞游戏时光',
+        subtitle: '在飘雪氛围中体验街机经典、节日桌面挑战与冬季佳作——一键开玩。',
+        librarySubhead: '拆开下方任意一款游戏，在冬日舞台上立刻畅玩。',
+      },
+      fall: {
+        label: '金秋',
+        desc: '暖意羊皮纸搭配琥珀橙与枫叶红',
+        edition: '金秋丰收版',
+        headline: '适合惬意午后的秋日经典游戏',
+        subtitle: '在温暖的秋季氛围中畅玩经典街机、桌面棋局与轻松益智挑战。',
+        librarySubhead: '挑选下方任意游戏，开启一段轻松的秋日对局。',
+      },
+      summer: {
+        label: '盛夏',
+        desc: '明亮晴空搭配海浪蓝与日光金',
+        edition: '阳光海岸版',
+        headline: '为盛夏打造的明快街机游戏',
+        subtitle: '投身爽快动作、快节奏谜题与海滨经典游戏——一键开启夏日乐趣。',
+        librarySubhead: '点击下方任意游戏，立刻开启清凉一夏的游玩体验。',
+      },
+      halloween: {
+        label: '万圣夜',
+        desc: '午夜深紫搭配南瓜橙与魅影紫',
+        edition: '午夜惊魂版',
+        headline: '属于午夜冒险的暗夜游戏厅',
+        subtitle: '踏入神秘街机挑战、惊险棋盘对决与午夜谜题——就在你的浏览器里。',
+        librarySubhead: '如果你敢的话，任选下方一款游戏在暗夜舞台中开启。',
+      },
+    },
+    games: {
+      'gta-simulator': {
+        title: 'GTA 模拟器',
+        description: '在这款 Unity 打造的开放 3D 城市中驾驶车辆或自由探索街头动作沙盒。',
+        controls: 'WASD 或方向键移动/驾驶 · 鼠标瞄准 · 空格跳跃/刹车',
+      },
+      'brick-breaker': {
+        title: '打砖块',
+        description: '用挡板反弹能量球击碎多层砖墙，接住宽挡板或多球强化道具。',
+        controls: '左右方向键、A/D 或鼠标移动 · 空格发球',
+      },
+      'classic-snake': {
+        title: '经典贪吃蛇',
+        description: '操控小蛇在网格中穿行吃掉苹果，随着得分增加速度也会不断加快。',
+        controls: '方向键或 WASD · P 或空格暂停',
+      },
+      'tile-2048': {
+        title: '2048 滑块',
+        description: '在 4×4 棋盘上滑动数字方块，合并相同数值直到拼出 2048。',
+        controls: '方向键、WASD 或滑动 · 随时撤销上一步',
+      },
+      minesweeper: {
+        title: '扫雷',
+        description: '根据周围数字线索推理隐藏地雷的位置，支持 9×9、12×12 和 14×14 棋盘。',
+        controls: '左键翻开 · 右键或插旗模式标记',
+      },
+      'memory-match': {
+        title: '记忆翻牌',
+        description: '在经典牌桌上每次翻开两张卡牌，用最少步数配对全部几何图案。',
+        controls: '点击卡牌翻面 · 支持 4×4 或 5×4 布局',
+      },
+      'tic-tac-toe': {
+        title: '井字棋',
+        description: '独自挑战无敌极小极大算法电脑，或与好友在同一块 3×3 棋盘轮流对战。',
+        controls: '点击空位落子 · 可切换单人电脑或双人本地对战',
+      },
+    },
+  },
+};
+
+export function getLocalizedGame(game: GameEntry, lang: SiteLanguage): GameEntry {
+  if (lang === 'en') return game;
+  const t = TRANSLATIONS[lang];
+  const override = t.games[game.id];
+  return {
+    ...game,
+    title: override?.title || game.title,
+    description: override?.description || game.description,
+    controls: override?.controls || game.controls,
+    players: t.playersLabel(game.players),
+  };
+}

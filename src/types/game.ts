@@ -2,6 +2,8 @@ export type GameCategory = 'All' | 'Arcade' | 'Puzzles' | 'Board' | 'Custom';
 
 export type SiteTheme = 'cyberpunk' | 'christmas' | 'fall' | 'summer' | 'halloween';
 
+export type SiteLanguage = 'en' | 'ru' | 'es' | 'uk' | 'zh';
+
 export interface GameEntry {
   id: string;
   title: string;

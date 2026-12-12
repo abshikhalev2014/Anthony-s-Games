@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Check, Copy, Download, X } from 'lucide-react';
+import type { SiteTranslations } from '../i18n/translations';
 import type { GameEntry } from '../types/game';
 
 interface CatalogJsonModalProps {
   games: GameEntry[];
+  t: SiteTranslations;
   onClose: () => void;
 }
 
-export function CatalogJsonModal({ games, onClose }: CatalogJsonModalProps) {
+export function CatalogJsonModal({ games, t, onClose }: CatalogJsonModalProps) {
   const [copied, setCopied] = useState(false);
 
   const formattedJson = JSON.stringify(
@@ -60,10 +62,10 @@ export function CatalogJsonModal({ games, onClose }: CatalogJsonModalProps) {
         >
           <div>
             <h2 id="json-modal-title" className="text-lg font-bold">
-              games.json Catalog
+              {t.jsonModal.title}
             </h2>
             <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              Each game is stored with its HTML iframe embed string in JSON.
+              {t.jsonModal.subtitle}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -82,7 +84,7 @@ export function CatalogJsonModal({ games, onClose }: CatalogJsonModalProps) {
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
-              {copied ? 'Copied' : 'Copy JSON'}
+              {copied ? t.jsonModal.copied : t.jsonModal.copy}
             </button>
             <button
               type="button"
@@ -94,12 +96,12 @@ export function CatalogJsonModal({ games, onClose }: CatalogJsonModalProps) {
               }}
             >
               <Download className="w-3.5 h-3.5" />
-              Download
+              {t.jsonModal.download}
             </button>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close modal"
+              aria-label={t.jsonModal.closeAria}
               className="p-1.5 rounded-lg cursor-pointer"
               style={{ color: 'var(--text-muted)' }}
             >

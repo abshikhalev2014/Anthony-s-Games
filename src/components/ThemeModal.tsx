@@ -1,63 +1,28 @@
 import { Check, Palette, X } from 'lucide-react';
+import type { SiteTranslations } from '../i18n/translations';
 import type { SiteTheme } from '../types/game';
 
 interface ThemeModalProps {
   currentTheme: SiteTheme;
+  t: SiteTranslations;
   onSelectTheme: (theme: SiteTheme) => void;
   onClose: () => void;
 }
 
-const THEME_OPTIONS: Array<{
+const THEME_SWATCHES: Array<{
   id: SiteTheme;
-  label: string;
-  desc: string;
   bg: string;
   accent: string;
   secondary: string;
 }> = [
-  {
-    id: 'cyberpunk',
-    label: 'Cyberpunk',
-    desc: 'Obsidian grid with electric cyan & magenta',
-    bg: '#07080f',
-    accent: '#22d3ee',
-    secondary: '#e879f9',
-  },
-  {
-    id: 'christmas',
-    label: 'Christmas',
-    desc: 'Winter ivory with holly red & pine',
-    bg: '#f4f7f4',
-    accent: '#b91c1c',
-    secondary: '#15803d',
-  },
-  {
-    id: 'fall',
-    label: 'Fall',
-    desc: 'Warm parchment with harvest amber & maple',
-    bg: '#fbf6ee',
-    accent: '#b45309',
-    secondary: '#9a3412',
-  },
-  {
-    id: 'summer',
-    label: 'Summer',
-    desc: 'Bright coastal sky with ocean blue & gold',
-    bg: '#eff8fd',
-    accent: '#0284c7',
-    secondary: '#d97706',
-  },
-  {
-    id: 'halloween',
-    label: 'Halloween',
-    desc: 'Midnight plum with pumpkin & violet',
-    bg: '#0b0713',
-    accent: '#f97316',
-    secondary: '#c084fc',
-  },
+  { id: 'cyberpunk', bg: '#07080f', accent: '#22d3ee', secondary: '#e879f9' },
+  { id: 'christmas', bg: '#f4f7f4', accent: '#b91c1c', secondary: '#15803d' },
+  { id: 'fall', bg: '#fbf6ee', accent: '#b45309', secondary: '#9a3412' },
+  { id: 'summer', bg: '#eff8fd', accent: '#0284c7', secondary: '#d97706' },
+  { id: 'halloween', bg: '#0b0713', accent: '#f97316', secondary: '#c084fc' },
 ];
 
-export function ThemeModal({ currentTheme, onSelectTheme, onClose }: ThemeModalProps) {
+export function ThemeModal({ currentTheme, t, onSelectTheme, onClose }: ThemeModalProps) {
   return (
     <div
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
@@ -81,14 +46,14 @@ export function ThemeModal({ currentTheme, onSelectTheme, onClose }: ThemeModalP
           <div className="flex items-center gap-2.5">
             <Palette className="w-4 h-4" style={{ color: 'var(--accent-text)' }} aria-hidden="true" />
             <h2 id="theme-modal-title" className="text-lg font-bold">
-              Choose Theme
+              {t.themeModal.title}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={t.jsonModal.closeAria}
             className="p-1.5 rounded-lg transition-colors cursor-pointer"
             style={{ color: 'var(--text-muted)' }}
           >
@@ -98,13 +63,13 @@ export function ThemeModal({ currentTheme, onSelectTheme, onClose }: ThemeModalP
 
         <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 flex flex-col gap-4">
           <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            Pick a look for Anthony&apos;s Games. Your choice applies right away and stays saved in
-            your browser.
+            {t.themeModal.intro}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {THEME_OPTIONS.map((opt) => {
+            {THEME_SWATCHES.map((opt) => {
               const active = currentTheme === opt.id;
+              const copy = t.themes[opt.id];
               return (
                 <button
                   key={opt.id}
@@ -135,9 +100,9 @@ export function ThemeModal({ currentTheme, onSelectTheme, onClose }: ThemeModalP
                       />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold truncate">{opt.label}</p>
+                      <p className="text-sm font-bold truncate">{copy.label}</p>
                       <p className="text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
-                        {opt.desc}
+                        {copy.desc}
                       </p>
                     </div>
                   </div>
@@ -146,7 +111,7 @@ export function ThemeModal({ currentTheme, onSelectTheme, onClose }: ThemeModalP
                     <Check
                       className="w-4 h-4 shrink-0"
                       style={{ color: 'var(--accent-text)' }}
-                      aria-label="Selected theme"
+                      aria-label={t.themeModal.selectedAria}
                     />
                   )}
                 </button>
@@ -164,7 +129,7 @@ export function ThemeModal({ currentTheme, onSelectTheme, onClose }: ThemeModalP
                 color: 'var(--accent-ink)',
               }}
             >
-              Done
+              {t.themeModal.done}
             </button>
           </div>
         </div>
