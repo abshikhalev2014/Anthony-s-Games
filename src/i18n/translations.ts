@@ -521,6 +521,60 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Сыграйте против непобедимого бота или вдвоём с другом на одном экране 3×3.',
         controls: 'Нажмите на свободную клетку · Режим 1 игрок (бот) или 2 игрока',
       },
+      'space-invaders': {
+        title: 'Звёздные захватчики',
+        description:
+          'Защищайте орбиту от волн пришельцев, разрушаемых укрытий и бонусных летающих тарелок.',
+        controls: 'A/D или стрелки — движение · Пробел — выстрел лазером',
+      },
+      'asteroids-drift': {
+        title: 'Дрейф метеоров',
+        description:
+          'Управляйте истребителем с инерцией и разбивайте кристальные астероиды на мелкие осколки.',
+        controls: 'A/D или влево/вправо — поворот · W/вверх — тяга · Пробел — огонь',
+      },
+      'neon-pong': {
+        title: 'Кибер-Понг',
+        description:
+          'Скоростной неоновый пинг-понг до 7 очков против трёх уровней ИИ или вдвоём с другом.',
+        controls: 'Мышь/касание или W/S и стрелки · Режим 1И с ботом или 2И',
+      },
+      'mini-sudoku': {
+        title: 'Студия Судоку',
+        description:
+          'Решайте новые сетки Судоку 6×6 и 9×9 с заметками, проверкой ошибок и подсказками.',
+        controls: 'Выберите клетку и введите 1–9 · Стрелки для перехода',
+      },
+      'nonogram-picross': {
+        title: 'Пиксель-нонограмма',
+        description:
+          'Раскрывайте скрытые пиксельные рисунки по числовым подсказкам на полях 5×5, 8×8 и 10×10.',
+        controls: 'ЛКМ — закрасить клетку · ПКМ или инструмент X — отметить пустую',
+      },
+      'lights-out': {
+        title: 'Выключи свет',
+        description:
+          'Погасите все светящиеся узлы схемы: каждое нажатие переключает крест из 5 соседних клеток.',
+        controls: 'Нажмите на узел для переключения креста · Есть подсказка',
+      },
+      'connect-four': {
+        title: 'Четыре в ряд',
+        description:
+          'Сбрасывайте красные и золотые фишки на поле 7×6, чтобы собрать линию из четырёх подряд.',
+        controls: 'Клик по столбцу или клавиши 1–7 · ИИ или режим 2 игрока',
+      },
+      'checkers-duel': {
+        title: 'Шашки',
+        description:
+          'Классические шашки 8×8 с обязательными взятиями, сериями прыжков и превращением в дамку.',
+        controls: 'Нажмите на шашку, затем на подсвеченную клетку · Бот или 2 игрока',
+      },
+      'reversi-othello': {
+        title: 'Реверси (Отелло)',
+        description:
+          'Окружайте фишки соперника на доске 8×8, чтобы перевернуть их и захватить углы поля.',
+        controls: 'Нажмите на золотую точку хода · Бот или 2 игрока',
+      },
     },
   },
 
@@ -743,6 +797,60 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         description:
           'Enfréntate a una IA imbatible en solitario o juega con un amigo en un tablero 3×3.',
         controls: 'Pulsa cualquier casilla libre · Elige 1J Bot o 2J Local',
+      },
+      'space-invaders': {
+        title: 'Invasores Estelares',
+        description:
+          'Defiende la línea orbital contra oleadas alienígenas, búnkeres destructibles y ovnis extra.',
+        controls: 'A/D o flechas izq./der. para moverte · Espacio para disparar',
+      },
+      'asteroids-drift': {
+        title: 'Deriva de Meteoros',
+        description:
+          'Pilota una nave vectorial entre meteoros cristalinos con física realista de impulso e inercia.',
+        controls: 'A/D para girar · W o arriba para propulsar · Espacio para disparar',
+      },
+      'neon-pong': {
+        title: 'Ciber Pong',
+        description:
+          'Pelotea a toda velocidad contra tres niveles de IA o un amigo local en partidas a 7 puntos.',
+        controls: 'Ratón/táctil o teclas W/S y flechas · 1J IA o 2J Local',
+      },
+      'mini-sudoku': {
+        title: 'Estudio Sudoku',
+        description:
+          'Resuelve tableros de Sudoku 6×6 y 9×9 recién generados con notas, errores y pistas.',
+        controls: 'Toca una casilla e introduce 1–9 · Flechas para moverte',
+      },
+      'nonogram-picross': {
+        title: 'Nonograma Pixel',
+        description:
+          'Descubre ilustraciones ocultas usando las pistas numéricas en cuadrículas 5×5, 8×8 y 10×10.',
+        controls: 'Clic izq. para rellenar · Clic der. o herramienta X para descartar',
+      },
+      'lights-out': {
+        title: 'Apaga el Circuito',
+        description:
+          'Apaga todos los nodos luminosos: cada clic invierte el nodo y sus cuatro vecinos en cruz.',
+        controls: 'Pulsa cualquier nodo para alternar · Usa Pista si te atascas',
+      },
+      'connect-four': {
+        title: 'Conecta Cuatro',
+        description:
+          'Deja caer fichas rojas y doradas en un tablero 7×6 para alinear cuatro en cualquier dirección.',
+        controls: 'Haz clic en una columna o pulsa 1–7 · 1J IA o 2J Local',
+      },
+      'checkers-duel': {
+        title: 'Damas',
+        description:
+          'Captura fichas rivales en un tablero 8×8 con saltos múltiples y coronación de reinas.',
+        controls: 'Pulsa una ficha y luego el punto resaltado · Bot o 2J Local',
+      },
+      'reversi-othello': {
+        title: 'Reversi (Othello)',
+        description:
+          'Rodea las fichas del oponente en un tablero 8×8 para voltear líneas enteras y dominar las esquinas.',
+        controls: 'Pulsa cualquier punto dorado válido · Bot o 2J Local',
       },
     },
   },
@@ -967,6 +1075,60 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
           'Змагайтеся з непереможним ботом або грайте удвох із другом на полі 3×3.',
         controls: 'Натисніть на вільну клітинку · Режим 1 гравець (бот) або 2 гравці',
       },
+      'space-invaders': {
+        title: 'Зоряні загарбники',
+        description:
+          'Бороніть орбіту від хвиль прибульців, руйнівних укриттів і бонусних летючих тарілок.',
+        controls: 'A/D або стрілки — рух · Пробіл — постріл лазером',
+      },
+      'asteroids-drift': {
+        title: 'Дрейф метеорів',
+        description:
+          'Керуйте зорельотом з інерцією та розбивайте кристальні астероїди на уламки.',
+        controls: 'A/D — поворот · W/вгору — тяга · Пробіл — вогонь',
+      },
+      'neon-pong': {
+        title: 'Кібер-Понг',
+        description:
+          'Динамічний неоновий пінг-понг до 7 очок проти трьох рівнів ШІ або вдвох із другом.',
+        controls: 'Миша/дотик або W/S і стрілки · 1Г бот або 2Г локально',
+      },
+      'mini-sudoku': {
+        title: 'Студія Судоку',
+        description:
+          'Розв’язуйте нові сітки Судоку 6×6 і 9×9 із нотатками, перевіркою помилок та підказками.',
+        controls: 'Оберіть клітинку та введіть 1–9 · Стрілки для навігації',
+      },
+      'nonogram-picross': {
+        title: 'Піксель-нонограма',
+        description:
+          'Відкривайте приховані піксельні малюнки за числовими підказками на полях 5×5, 8×8 і 10×10.',
+        controls: 'Лівий клік — зафарбувати · Правий клік або X — позначити порожню',
+      },
+      'lights-out': {
+        title: 'Вимкни схему',
+        description:
+          'Погасіть усі світні вузли: кожне натискання перемикає хрест із 5 сусідніх клітин.',
+        controls: 'Натисніть на вузол для перемикання · Доступна підказка',
+      },
+      'connect-four': {
+        title: 'Чотири в ряд',
+        description:
+          'Кидайте червоні та золоті фішки на дошку 7×6, щоб зібрати чотири в ряд у будь-якому напрямку.',
+        controls: 'Клік по стовпцю або клавіші 1–7 · ШІ або 2 гравці',
+      },
+      'checkers-duel': {
+        title: 'Шашки',
+        description:
+          'Класичні шашки 8×8 з обов’язковим боєм, ланцюжками стрибків і перетворенням у дамку.',
+        controls: 'Натисніть на шашку, потім на підсвічену клітинку · Бот або 2 гравці',
+      },
+      'reversi-othello': {
+        title: 'Реверсі (Отелло)',
+        description:
+          'Оточуйте фішки суперника на дошці 8×8, щоб перевертати лінії та захоплювати кути.',
+        controls: 'Натисніть на золоту точку ходу · Бот або 2 гравці',
+      },
     },
   },
 
@@ -1174,6 +1336,51 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
         title: '井字棋',
         description: '独自挑战无敌极小极大算法电脑，或与好友在同一块 3×3 棋盘轮流对战。',
         controls: '点击空位落子 · 可切换单人电脑或双人本地对战',
+      },
+      'space-invaders': {
+        title: '星际入侵者',
+        description: '操控战机抵御成群外星入侵者、守卫可破坏掩体并击落高分飞碟。',
+        controls: 'A/D 或左右方向键移动 · 空格键发射激光',
+      },
+      'asteroids-drift': {
+        title: '陨石漂移',
+        description: '驾驶矢量星际战机在太空漂移穿梭，击碎会分裂的晶体陨石群。',
+        controls: 'A/D 旋转 · W 或上键推进 · 空格键开火',
+      },
+      'neon-pong': {
+        title: '霓虹乒乓',
+        description: '在七分制对决中挑战三档电脑难度或与好友同屏双人快节奏对攻。',
+        controls: '鼠标/触控或 W/S 与方向键 · 可选单人 AI 或双人对战',
+      },
+      'mini-sudoku': {
+        title: '数独工坊',
+        description: '畅玩自动生成的 6×6 与 9×9 数独棋盘，支持草稿笔记、冲突提示和解题线索。',
+        controls: '点击格子输入 1–9 或点按数字键盘 · 方向键切换格位',
+      },
+      'nonogram-picross': {
+        title: '像素数织',
+        description: '根据行列数字提示推理填充 5×5、8×8 与 10×10 棋盘，拼出隐藏像素画。',
+        controls: '左键拖拽填色 · 右键或切换 X 工具做排除标记',
+      },
+      'lights-out': {
+        title: '熄灯电路',
+        description: '点击节点会同时翻转自身及上下左右四个邻居，把整块电路板全部熄灭即过关。',
+        controls: '点击任意节点翻转十字区域 · 卡关可使用提示',
+      },
+      'connect-four': {
+        title: '四子连珠',
+        description: '向 7×6 棋盘投入红金棋子，率先在横、竖或斜向连成四子即可获胜。',
+        controls: '点击列或按数字键 1–7 落子 · 可选智能 AI 或双人对战',
+      },
+      'checkers-duel': {
+        title: '国际跳棋',
+        description: '在 8×8 棋盘上吃子连跳并晋升王棋，支持人机对战与双人同屏博弈。',
+        controls: '点击棋子后选择高亮落点 · 可切换单人电脑或双人模式',
+      },
+      'reversi-othello': {
+        title: '黑白棋 (翻转棋)',
+        description: '在 8×8 棋盘落子夹击对手棋子使其翻转，抢占四角赢下终局优势。',
+        controls: '点击任意金色可落子提示点 · 支持策略电脑或双人对战',
       },
     },
   },

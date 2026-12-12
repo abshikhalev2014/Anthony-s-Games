@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="feltBg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#14532d"/>
+      <stop offset="100%" stop-color="#052e16"/>
+    </radialGradient>
+    <radialGradient id="blackDisc" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <radialGradient id="whiteDisc" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="#06120c"/>
+  <rect x="176" y="76" width="448" height="448" rx="22" fill="url(#feltBg)" stroke="#22c55e" stroke-opacity="0.35" stroke-width="4"/>
+  <g transform="translate(200,100)" stroke="#166534" stroke-width="2">
+    <path d="M0 66.6H400M0 133.3H400M0 200H400M0 266.6H400M0 333.3H400"/>
+    <path d="M66.6 0V400M133.3 0V400M200 0V400M266.6 0V400M333.3 0V400"/>
+    <rect width="400" height="400" fill="none" stroke="#4ade80" stroke-opacity="0.4" stroke-width="3"/>
+    <!-- Discs -->
+    <circle cx="166.6" cy="100" r="24" fill="url(#blackDisc)"/>
+    <circle cx="233.3" cy="100" r="24" fill="url(#whiteDisc)"/>
+    <circle cx="100" cy="166.6" r="24" fill="url(#blackDisc)"/>
+    <circle cx="166.6" cy="166.6" r="24" fill="url(#blackDisc)"/>
+    <circle cx="233.3" cy="166.6" r="24" fill="url(#whiteDisc)"/>
+    <circle cx="300" cy="166.6" r="24" fill="url(#whiteDisc)"/>
+    <circle cx="166.6" cy="233.3" r="24" fill="url(#whiteDisc)"/>
+    <circle cx="233.3" cy="233.3" r="24" fill="url(#blackDisc)"/>
+    <circle cx="166.6" cy="300" r="24" fill="url(#blackDisc)"/>
+    <!-- Valid move dots -->
+    <circle cx="300" cy="100" r="7" fill="#fde047" opacity="0.85"/>
+    <circle cx="100" cy="233.3" r="7" fill="#fde047" opacity="0.85"/>
+    <circle cx="300" cy="233.3" r="7" fill="#fde047" opacity="0.85"/>
+  </g>
+</svg>

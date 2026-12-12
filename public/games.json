@@ -79,6 +79,96 @@
       "controls": "Click any open square · Switch between 1P Bot and 2P Local",
       "thumbnail": "./src/assets/images/thumb_tic_tac_toe_1796855931158.jpg",
       "iframe": "<iframe src=\"./games/tic-tac-toe/index.html\" title=\"Tic-Tac-Toe\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "space-invaders",
+      "title": "Starline Invaders",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Defend the orbital line against descending alien waves, destructible bunkers, and bonus UFO saucers.",
+      "controls": "A/D or Left/Right arrows to move · Space to fire lasers",
+      "thumbnail": "./src/assets/images/thumb_space_invaders_1797041477348.jpg",
+      "iframe": "<iframe src=\"./games/space-invaders/index.html\" title=\"Starline Invaders\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "asteroids-drift",
+      "title": "Meteor Drift",
+      "category": "Arcade",
+      "players": "1 Player",
+      "description": "Pilot a vector starfighter through splitting crystal meteors using realistic thruster drift physics.",
+      "controls": "A/D or Left/Right to rotate · W or Up to thrust · Space to fire",
+      "thumbnail": "./src/assets/images/thumb_asteroids_drift_1797041477036.jpg",
+      "iframe": "<iframe src=\"./games/asteroids-drift/index.html\" title=\"Meteor Drift\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "neon-pong",
+      "title": "Cyber Rally Pong",
+      "category": "Arcade",
+      "players": "1–2 Players",
+      "description": "Rally high-speed energy volleys against three AI tiers or a friend locally in first-to-7 matches.",
+      "controls": "Mouse/touch or W/S & Arrow keys · Switch 1P AI or 2P Local",
+      "thumbnail": "./src/assets/images/thumb_neon_pong_1797041478013.jpg",
+      "iframe": "<iframe src=\"./games/neon-pong/index.html\" title=\"Cyber Rally Pong\" loading=\"lazy\" allow=\"autoplay\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "mini-sudoku",
+      "title": "Sudoku Studio",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Solve freshly generated 6x6 and 9x9 Sudoku boards with pencil notes, mistake alerts, and smart hints.",
+      "controls": "Click a square and type 1–9 or tap the number pad · Arrow keys navigate",
+      "thumbnail": "./src/assets/images/thumb_sudoku_1797041479600.jpg",
+      "iframe": "<iframe src=\"./games/mini-sudoku/index.html\" title=\"Sudoku Studio\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "nonogram-picross",
+      "title": "Pixel Nonogram",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Deduce hidden pixel art pictures from row and column number clues across 5x5, 8x8, and 10x10 grids.",
+      "controls": "Left-click or drag to fill · Right-click or X tool to mark blanks",
+      "thumbnail": "./src/assets/images/thumb_nonogram_1797041478769.jpg",
+      "iframe": "<iframe src=\"./games/nonogram-picross/index.html\" title=\"Pixel Nonogram\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "lights-out",
+      "title": "Circuit Toggle",
+      "category": "Puzzles",
+      "players": "1 Player",
+      "description": "Power down every glowing node on the circuit board where each click flips a cross of adjacent switches.",
+      "controls": "Click any node to flip it and its 4 neighbors · Use Hint if stuck",
+      "thumbnail": "./src/assets/images/thumb_lights_out.svg",
+      "iframe": "<iframe src=\"./games/lights-out/index.html\" title=\"Circuit Toggle\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "connect-four",
+      "title": "Four in a Row",
+      "category": "Board",
+      "players": "1–2 Players",
+      "description": "Drop red and gold discs into a 7x6 frame to align four horizontally, vertically, or diagonally.",
+      "controls": "Click any column or press 1–7 · Play 1P Smart AI or 2P Local",
+      "thumbnail": "./src/assets/images/thumb_connect_four_1797041478538.jpg",
+      "iframe": "<iframe src=\"./games/connect-four/index.html\" title=\"Four in a Row\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "checkers-duel",
+      "title": "Checkers",
+      "category": "Board",
+      "players": "1–2 Players",
+      "description": "Jump opposing checkers across an 8x8 board, crown Kings on the back row, and chain double captures.",
+      "controls": "Click a piece then click any highlighted move dot · 1P Bot or 2P Local",
+      "thumbnail": "./src/assets/images/thumb_checkers.svg",
+      "iframe": "<iframe src=\"./games/checkers-duel/index.html\" title=\"Checkers\" loading=\"lazy\" frameborder=\"0\"></iframe>"
+    },
+    {
+      "id": "reversi-othello",
+      "title": "Reversi",
+      "category": "Board",
+      "players": "1–2 Players",
+      "description": "Outflank opponent discs on an 8x8 felt grid to flip entire lines and control key board corners.",
+      "controls": "Click any gold move dot to place a disc · 1P Strategy Bot or 2P Local",
+      "thumbnail": "./src/assets/images/thumb_reversi.svg",
+      "iframe": "<iframe src=\"./games/reversi-othello/index.html\" title=\"Reversi\" loading=\"lazy\" frameborder=\"0\"></iframe>"
     }
   ]
 }

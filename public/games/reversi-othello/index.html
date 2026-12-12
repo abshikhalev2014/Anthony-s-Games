@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reversi</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #06120c; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 680px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #14532d; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; align-items: center; }
+      .stat {
+        background: #0b2416; border: 1px solid #166534; border-radius: 8px;
+        padding: 3px 10px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.58rem; color: #86efac; text-transform: uppercase; }
+      .stat-v { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .turn-tag {
+        font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 8px;
+        background: #0b2416; border: 1px solid #166534;
+      }
+      .controls { display: flex; gap: 6px; align-items: center; }
+      select, .btn {
+        background: #0b2416; color: #f8fafc; border: 1px solid #166534;
+        border-radius: 8px; padding: 6px 10px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+      }
+      .btn.primary { background: #22c55e; color: #052e16; border-color: transparent; font-weight: 700; }
+      .stage {
+        position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+      }
+      .board {
+        display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+        gap: 3px; padding: 8px; background: #166534;
+        border: 3px solid #22c55e; border-radius: 12px;
+        width: min(368px, 84vw, 66vh); height: min(368px, 84vw, 66vh);
+      }
+      .cell {
+        background: #14532d; border-radius: 4px; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; position: relative;
+      }
+      .cell.legal:hover { background: #15803d; }
+      .cell.legal::after {
+        content: ""; width: 28%; height: 28%; border-radius: 50%;
+        background: rgba(253, 224, 71, 0.75);
+      }
+      .disc {
+        width: 80%; height: 80%; border-radius: 50%;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+        transition: transform 200ms ease, background 200ms ease;
+      }
+      .disc.black { background: radial-gradient(circle at 35% 30%, #475569, #0f172a 60%, #020617); }
+      .disc.white { background: radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0 65%, #94a3b8); }
+      .disc.last { box-shadow: 0 0 0 2px #fde047, 0 3px 8px rgba(0, 0, 0, 0.5); }
+      .hint { text-align: center; font-size: 0.72rem; color: #86efac; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(6, 18, 12, 0.82);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #0b2416; border: 1px solid #22c55e; border-radius: 14px;
+        padding: 20px 24px; text-align: center; max-width: 300px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .panel p { margin: 0 0 14px; font-size: 0.84rem; color: #bbf7d0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Black</span><span id="sb" class="stat-v">2</span></div>
+          <div class="stat"><span class="stat-l">White</span><span id="sw" class="stat-v">2</span></div>
+          <span id="turn" class="turn-tag">Black's Turn</span>
+        </div>
+        <div class="controls">
+          <select id="mode-sel" aria-label="Game mode">
+            <option value="ai" selected>1P vs Strategy Bot</option>
+            <option value="2p">2P Local</option>
+          </select>
+          <button id="new-btn" class="btn primary" type="button">New Match</button>
+        </div>
+      </header>
+      <main class="stage">
+        <div id="board" class="board" aria-label="Reversi 8 by 8 board"></div>
+        <div id="overlay" class="overlay hidden">
+          <div class="panel">
+            <h2 id="ov-title">Game Over</h2>
+            <p id="ov-desc">Black wins 36 – 28.</p>
+            <button id="ov-btn" class="btn primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </main>
+      <p id="hint" class="hint">Place a disc on any gold dot to outflank and flip opponent discs · Corners are strongest</p>
+    </div>
+    <script>
+      (() => {
+        const WEIGHTS = [
+          [120, -20, 20,  5,  5, 20, -20, 120],
+          [-20, -40, -5, -5, -5, -5, -40, -20],
+          [ 20,  -5, 15,  3,  3, 15,  -5,  20],
+          [  5,  -5,  3,  3,  3,  3,  -5,   5],
+          [  5,  -5,  3,  3,  3,  3,  -5,   5],
+          [ 20,  -5, 15,  3,  3, 15,  -5,  20],
+          [-20, -40, -5, -5, -5, -5, -40, -20],
+          [120, -20, 20,  5,  5, 20, -20, 120]
+        ];
+        const DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+
+        const boardEl = document.getElementById('board');
+        const sbEl = document.getElementById('sb');
+        const swEl = document.getElementById('sw');
+        const turnEl = document.getElementById('turn');
+        const hintEl = document.getElementById('hint');
+        const modeSel = document.getElementById('mode-sel');
+        const overlayEl = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+
+        // 0 empty, 1 black, 2 white
+        let board = [], turn = 1, lastMove = null, over = false, aiBusy = false;
+
+        function startMatch() {
+          board = Array.from({ length: 8 }, () => Array(8).fill(0));
+          board[3][3] = 2; board[3][4] = 1;
+          board[4][3] = 1; board[4][4] = 2;
+          turn = 1; lastMove = null; over = false; aiBusy = false;
+          overlayEl.classList.add('hidden');
+          hintEl.textContent = 'Place a disc on any gold dot to outflank and flip opponent discs · Corners are strongest';
+          render();
+        }
+
+        function flipsFor(b, r, c, player) {
+          if (b[r][c] !== 0) return [];
+          const opp = player === 1 ? 2 : 1;
+          const flips = [];
+          for (const [dr, dc] of DIRS) {
+            const line = [];
+            let nr = r + dr, nc = c + dc;
+            while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[nr][nc] === opp) {
+              line.push([nr, nc]);
+              nr += dr; nc += dc;
+            }
+            if (line.length > 0 && nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[nr][nc] === player) {
+              flips.push(...line);
+            }
+          }
+          return flips;
+        }
+
+        function legalMoves(b, player) {
+          const list = [];
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const f = flipsFor(b, r, c, player);
+              if (f.length > 0) list.push({ r, c, flips: f });
+            }
+          }
+          return list;
+        }
+
+        function countDiscs() {
+          let b = 0, w = 0;
+          for (const row of board) for (const v of row) { if (v === 1) b++; if (v === 2) w++; }
+          return { b, w };
+        }
+
+        function finishMatch() {
+          over = true;
+          const { b, w } = countDiscs();
+          ovTitle.textContent = b > w ? 'Black Wins!' : w > b ? (modeSel.value === 'ai' ? 'White Bot Wins!' : 'White Wins!') : 'Tie Match!';
+          ovDesc.textContent = `Final discs: Black ${b} – White ${w}`;
+          overlayEl.classList.remove('hidden');
+          render();
+        }
+
+        function playMove(r, c) {
+          if (over || aiBusy) return;
+          const flips = flipsFor(board, r, c, turn);
+          if (flips.length === 0) return;
+
+          board[r][c] = turn;
+          for (const [fr, fc] of flips) board[fr][fc] = turn;
+          lastMove = [r, c];
+
+          const nextPlayer = turn === 1 ? 2 : 1;
+          const nextMoves = legalMoves(board, nextPlayer);
+          if (nextMoves.length > 0) {
+            turn = nextPlayer;
+          } else {
+            const currMoves = legalMoves(board, turn);
+            if (currMoves.length === 0) {
+              finishMatch();
+              return;
+            }
+            hintEl.textContent = `${nextPlayer === 1 ? 'Black' : 'White'} has no legal moves — turn passed!`;
+          }
+
+          render();
+
+          if (modeSel.value === 'ai' && turn === 2 && !over) {
+            aiBusy = true;
+            setTimeout(() => {
+              aiBusy = false;
+              const moves = legalMoves(board, 2);
+              if (moves.length === 0) return;
+              let best = moves[0], bestScore = -Infinity;
+              for (const m of moves) {
+                let sc = WEIGHTS[m.r][m.c] + m.flips.length * 1.5 + Math.random();
+                if (sc > bestScore) { bestScore = sc; best = m; }
+              }
+              playMove(best.r, best.c);
+            }, 300);
+          }
+        }
+
+        function render() {
+          boardEl.innerHTML = '';
+          const { b, w } = countDiscs();
+          sbEl.textContent = String(b);
+          swEl.textContent = String(w);
+          turnEl.textContent = over
+            ? 'Match Over'
+            : turn === 1
+              ? "Black's Turn"
+              : modeSel.value === 'ai'
+                ? 'White Bot...'
+                : "White's Turn";
+
+          const showDots = !over && !(modeSel.value === 'ai' && turn === 2);
+          const legals = showDots ? new Set(legalMoves(board, turn).map((m) => `${m.r},${m.c}`)) : new Set();
+
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const cell = document.createElement('div');
+              cell.className = 'cell';
+              if (legals.has(`${r},${c}`)) cell.classList.add('legal');
+              const v = board[r][c];
+              if (v) {
+                const disc = document.createElement('div');
+                disc.className = `disc ${v === 1 ? 'black' : 'white'}`;
+                if (lastMove && lastMove[0] === r && lastMove[1] === c) disc.classList.add('last');
+                cell.appendChild(disc);
+              }
+              cell.addEventListener('click', () => playMove(r, c));
+              boardEl.appendChild(cell);
+            }
+          }
+        }
+
+        modeSel.addEventListener('change', startMatch);
+        document.getElementById('new-btn').addEventListener('click', startMatch);
+        document.getElementById('ov-btn').addEventListener('click', startMatch);
+
+        startMatch();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </radialGradient>
+    <radialGradient id="litNode" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgGlow)"/>
+  <g stroke="#1e293b" stroke-width="1" opacity="0.45">
+    <path d="M0 100H800M0 200H800M0 300H800M0 400H800M0 500H800"/>
+    <path d="M100 0V600M200 0V600M300 0V600M400 0V600M500 0V600M600 0V600M700 0V600"/>
+  </g>
+  <rect x="190" y="90" width="420" height="420" rx="28" fill="#0f172a" stroke="#334155" stroke-width="4"/>
+  <!-- 5x5 Circuit Toggle Grid -->
+  <g transform="translate(222,122)">
+    <!-- Row 0 -->
+    <rect x="0" y="0" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="74" y="0" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="148" y="0" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="222" y="0" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="296" y="0" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <!-- Row 1 -->
+    <rect x="0" y="74" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="74" y="74" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="148" y="74" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="222" y="74" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="296" y="74" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <!-- Row 2 -->
+    <rect x="0" y="148" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="74" y="148" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="148" y="148" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="222" y="148" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="296" y="148" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <!-- Row 3 -->
+    <rect x="0" y="222" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="74" y="222" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="148" y="222" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="222" y="222" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="296" y="222" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <!-- Row 4 -->
+    <rect x="0" y="296" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+    <rect x="74" y="296" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="148" y="296" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="222" y="296" width="62" height="62" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <rect x="296" y="296" width="62" height="62" rx="12" fill="url(#litNode)" filter="url(#glow)"/>
+  </g>
+</svg>

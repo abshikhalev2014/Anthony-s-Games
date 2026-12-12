@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixel Nonogram</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #0a0f1d; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 720px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; align-items: center; }
+      .stat {
+        background: #121a2f; border: 1px solid #1e293b; border-radius: 8px;
+        padding: 3px 10px; text-align: center;
+      }
+      .stat-l { display: block; font-size: 0.58rem; color: #94a3b8; text-transform: uppercase; }
+      .stat-v { font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #22d3ee; }
+      .controls { display: flex; gap: 6px; align-items: center; }
+      select, .btn {
+        background: #121a2f; color: #f8fafc; border: 1px solid #334155;
+        border-radius: 8px; padding: 5px 10px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      }
+      .btn.active { background: #f59e0b; color: #1c0f00; border-color: transparent; font-weight: 700; }
+      .btn.primary { background: #22d3ee; color: #020617; border-color: transparent; font-weight: 700; }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .nono-wrap {
+        display: grid; gap: 2px; background: #0f172a; padding: 10px;
+        border: 1px solid #1e293b; border-radius: 12px;
+      }
+      .clue-col, .clue-row {
+        display: flex; font-size: 0.68rem; font-weight: 700; color: #94a3b8;
+        font-variant-numeric: tabular-nums;
+      }
+      .clue-col { flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; padding-bottom: 4px; }
+      .clue-row { align-items: center; justify-content: flex-end; gap: 4px; padding-right: 6px; }
+      .clue-done { color: #334155; }
+      .cell {
+        width: 30px; height: 30px; border: 1px solid #26334d; background: #131c31;
+        border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 0.85rem; color: #64748b; transition: background-color 100ms ease;
+      }
+      .cell.filled { background: #22d3ee; border-color: #67e8f9; }
+      .cell.crossed { background: #0b1120; color: #64748b; }
+      .hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(6, 10, 20, 0.82);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #0f172a; border: 1px solid #22d3ee; border-radius: 14px;
+        padding: 20px 24px; text-align: center; max-width: 300px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .panel p { margin: 0 0 14px; font-size: 0.84rem; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Puzzle</span><span id="puzzle-name" class="stat-v">Heart</span></div>
+          <div class="stat"><span class="stat-l">Filled</span><span id="progress" class="stat-v">0%</span></div>
+        </div>
+        <div class="controls">
+          <select id="puzzle-sel" aria-label="Select puzzle"></select>
+          <button id="mode-btn" class="btn" type="button">Tool: Fill</button>
+          <button id="clear-btn" class="btn" type="button">Clear</button>
+          <button id="next-btn" class="btn primary" type="button">Next Puzzle</button>
+        </div>
+      </header>
+      <main class="stage">
+        <div id="nono" class="nono-wrap" oncontextmenu="return false;"></div>
+        <div id="overlay" class="overlay hidden">
+          <div class="panel">
+            <h2 id="ov-title">Picture Revealed!</h2>
+            <p id="ov-desc">Every clue row and column matches cleanly.</p>
+            <button id="ov-btn" class="btn primary" type="button">Next Puzzle</button>
+          </div>
+        </div>
+      </main>
+      <p class="hint">Left-click/drag to Fill · Right-click (or toggle Tool: X) to mark empty cells</p>
+    </div>
+    <script>
+      (() => {
+        const PUZZLES = [
+          {
+            name: 'Heart (5×5)',
+            grid: [
+              '01010',
+              '11111',
+              '11111',
+              '01110',
+              '00100'
+            ]
+          },
+          {
+            name: 'Crown (5×5)',
+            grid: [
+              '10101',
+              '11111',
+              '11111',
+              '11111',
+              '00000'
+            ].map((r, i) => i === 4 ? '11111' : r)
+          },
+          {
+            name: 'Rocket (8×8)',
+            grid: [
+              '00011000',
+              '00111100',
+              '00100100',
+              '01111110',
+              '01111110',
+              '11111111',
+              '10100101',
+              '00100100'
+            ]
+          },
+          {
+            name: 'Invader (8×8)',
+            grid: [
+              '01000010',
+              '00111100',
+              '01111110',
+              '11011011',
+              '11111111',
+              '01011010',
+              '10000001',
+              '01000010'
+            ]
+          },
+          {
+            name: 'Anchor (10×10)',
+            grid: [
+              '0000110000',
+              '0001001000',
+              '0000110000',
+              '0011111100',
+              '0000110000',
+              '0000110000',
+              '1000110001',
+              '1100110011',
+              '0111111110',
+              '0001111000'
+            ]
+          }
+        ];
+
+        const wrapEl = document.getElementById('nono');
+        const selEl = document.getElementById('puzzle-sel');
+        const nameEl = document.getElementById('puzzle-name');
+        const progEl = document.getElementById('progress');
+        const modeBtn = document.getElementById('mode-btn');
+        const overlayEl = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+
+        PUZZLES.forEach((p, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx); opt.textContent = p.name;
+          selEl.appendChild(opt);
+        });
+
+        let pIdx = 0, N = 5, target = [], state = [], markX = false, dragging = false, dragAction = 1, solved = false;
+
+        function getClues(line) {
+          const runs = [];
+          let count = 0;
+          for (const v of line) {
+            if (v === 1) count++;
+            else if (count > 0) { runs.push(count); count = 0; }
+          }
+          if (count > 0) runs.push(count);
+          return runs.length ? runs : [0];
+        }
+
+        function loadPuzzle(idx) {
+          pIdx = idx;
+          selEl.value = String(idx);
+          const p = PUZZLES[idx];
+          target = p.grid.map((row) => row.split('').map(Number));
+          N = target.length;
+          state = Array.from({ length: N }, () => Array(N).fill(0)); // 0 empty, 1 fill, 2 X
+          solved = false;
+          nameEl.textContent = p.name.split(' ')[0];
+          overlayEl.classList.add('hidden');
+          render();
+        }
+
+        function checkSolved() {
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              const filled = state[r][c] === 1 ? 1 : 0;
+              if (filled !== target[r][c]) return false;
+            }
+          }
+          return true;
+        }
+
+        function applyCell(r, c, action) {
+          if (solved) return;
+          state[r][c] = action;
+          render();
+          if (checkSolved()) {
+            solved = true;
+            ovTitle.textContent = `${PUZZLES[pIdx].name.split(' ')[0]} Revealed!`;
+            overlayEl.classList.remove('hidden');
+          }
+        }
+
+        function render() {
+          wrapEl.innerHTML = '';
+          const cellSize = N === 5 ? 44 : N === 8 ? 33 : 27;
+          wrapEl.style.gridTemplateColumns = `auto repeat(${N}, ${cellSize}px)`;
+
+          const rowClues = target.map((r) => getClues(r));
+          const colClues = Array.from({ length: N }, (_, c) => getClues(target.map((r) => r[c])));
+
+          // Corner + Col Clues
+          wrapEl.appendChild(document.createElement('div'));
+          for (let c = 0; c < N; c++) {
+            const box = document.createElement('div');
+            box.className = 'clue-col';
+            const userCol = getClues(state.map((r) => (r[c] === 1 ? 1 : 0)));
+            if (JSON.stringify(userCol) === JSON.stringify(colClues[c])) box.classList.add('clue-done');
+            colClues[c].forEach((n) => {
+              const sp = document.createElement('span'); sp.textContent = String(n);
+              box.appendChild(sp);
+            });
+            wrapEl.appendChild(box);
+          }
+
+          let filledTotal = 0, targetTotal = 0;
+          for (let r = 0; r < N; r++) {
+            const rBox = document.createElement('div');
+            rBox.className = 'clue-row';
+            const userRow = getClues(state[r].map((v) => (v === 1 ? 1 : 0)));
+            if (JSON.stringify(userRow) === JSON.stringify(rowClues[r])) rBox.classList.add('clue-done');
+            rowClues[r].forEach((n) => {
+              const sp = document.createElement('span'); sp.textContent = String(n);
+              rBox.appendChild(sp);
+            });
+            wrapEl.appendChild(rBox);
+
+            for (let c = 0; c < N; c++) {
+              if (target[r][c] === 1) targetTotal++;
+              if (state[r][c] === 1 && target[r][c] === 1) filledTotal++;
+
+              const cell = document.createElement('div');
+              cell.className = 'cell';
+              cell.style.width = `${cellSize}px`;
+              cell.style.height = `${cellSize}px`;
+              if (state[r][c] === 1) cell.classList.add('filled');
+              if (state[r][c] === 2) { cell.classList.add('crossed'); cell.textContent = '×'; }
+
+              cell.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                dragging = true;
+                const wantX = e.button === 2 || markX;
+                const targetVal = wantX ? 2 : 1;
+                dragAction = state[r][c] === targetVal ? 0 : targetVal;
+                applyCell(r, c, dragAction);
+              });
+              cell.addEventListener('pointerenter', () => {
+                if (dragging) applyCell(r, c, dragAction);
+              });
+              wrapEl.appendChild(cell);
+            }
+          }
+
+          progEl.textContent = `${Math.round((filledTotal / Math.max(1, targetTotal)) * 100)}%`;
+        }
+
+        window.addEventListener('pointerup', () => { dragging = false; });
+        modeBtn.addEventListener('click', () => {
+          markX = !markX;
+          modeBtn.textContent = markX ? 'Tool: X Mark' : 'Tool: Fill';
+          modeBtn.classList.toggle('active', markX);
+        });
+        selEl.addEventListener('change', () => loadPuzzle(Number(selEl.value)));
+        document.getElementById('clear-btn').addEventListener('click', () => loadPuzzle(pIdx));
+        document.getElementById('next-btn').addEventListener('click', () => loadPuzzle((pIdx + 1) % PUZZLES.length));
+        document.getElementById('ov-btn').addEventListener('click', () => loadPuzzle((pIdx + 1) % PUZZLES.length));
+
+        loadPuzzle(0);
+      })();
+    </script>
+  </body>
+</html>

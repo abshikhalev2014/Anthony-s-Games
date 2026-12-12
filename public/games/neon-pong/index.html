@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cyber Rally Pong</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #060913; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 780px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #0f172a; border: 1px solid #1e293b; border-radius: 8px;
+        padding: 3px 10px; text-align: center; min-width: 56px;
+      }
+      .stat-l { display: block; font-size: 0.58rem; color: #94a3b8; text-transform: uppercase; }
+      .stat-v { font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .controls { display: flex; align-items: center; gap: 6px; }
+      select, .btn {
+        background: #0f172a; color: #f8fafc; border: 1px solid #334155;
+        border-radius: 8px; padding: 6px 10px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+      }
+      .btn.primary { background: #22d3ee; color: #020617; border-color: transparent; font-weight: 700; }
+      .stage {
+        position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+        background: #040711; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden;
+      }
+      canvas { width: 100%; height: 100%; object-fit: contain; display: block; touch-action: none; }
+      .hint { text-align: center; font-size: 0.72rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(4, 7, 17, 0.82);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #0f172a; border: 1px solid #22d3ee; border-radius: 14px;
+        padding: 20px 24px; text-align: center; max-width: 310px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.3rem; }
+      .panel p { margin: 0 0 14px; font-size: 0.85rem; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">You / P1</span><span id="p1" class="stat-v" style="color:#22d3ee;">0</span></div>
+          <div class="stat"><span class="stat-l">CPU / P2</span><span id="p2" class="stat-v" style="color:#e879f9;">0</span></div>
+          <div class="stat"><span class="stat-l">Rally</span><span id="rally" class="stat-v">0</span></div>
+          <div class="stat"><span class="stat-l">Best</span><span id="best" class="stat-v">0</span></div>
+        </div>
+        <div class="controls">
+          <select id="mode-select" aria-label="Match mode">
+            <option value="ai-chill">1P · Chill AI</option>
+            <option value="ai-pro" selected>1P · Pro AI</option>
+            <option value="ai-overdrive">1P · Overdrive</option>
+            <option value="2p">2P Local</option>
+          </select>
+          <button id="sound-btn" class="btn" type="button">Sound On</button>
+          <button id="restart-btn" class="btn primary" type="button">Reset</button>
+        </div>
+      </header>
+      <main class="stage">
+        <canvas id="game" width="720" height="410"></canvas>
+        <div id="overlay" class="overlay hidden">
+          <div class="panel">
+            <h2 id="ov-title">Match Complete</h2>
+            <p id="ov-desc">First to 7 wins!</p>
+            <button id="ov-btn" class="btn primary" type="button">Play Again</button>
+          </div>
+        </div>
+      </main>
+      <p id="hint" class="hint">1P: Move mouse/touch or W/S / Arrow keys · First to 7 points wins</p>
+    </div>
+    <script>
+      (() => {
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cyber_pong_best_rally';
+
+        const p1El = document.getElementById('p1');
+        const p2El = document.getElementById('p2');
+        const rallyEl = document.getElementById('rally');
+        const bestEl = document.getElementById('best');
+        const modeSelect = document.getElementById('mode-select');
+        const hintEl = document.getElementById('hint');
+        const overlayEl = document.getElementById('overlay');
+        const ovTitle = document.getElementById('ov-title');
+        const ovDesc = document.getElementById('ov-desc');
+
+        let bestRally = Number(localStorage.getItem(BEST_KEY) || 0);
+        bestEl.textContent = bestRally;
+        let soundOn = true, audioCtx = null;
+
+        function beep(freq, dur = 0.06, type = 'sine') {
+          if (!soundOn) return;
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = type; o.frequency.value = freq;
+            g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + dur);
+          } catch {}
+        }
+
+        const keys = new Set();
+        let p1Y, p2Y, p1Score, p2Score, rally, ball, trail, matchOver, pauseFrames;
+        const PW = 12, PH = 84;
+
+        function resetBall(dir) {
+          const angle = (Math.random() - 0.5) * 0.7;
+          const speed = 5.4;
+          ball = { x: W / 2, y: H / 2, vx: Math.cos(angle) * speed * dir, vy: Math.sin(angle) * speed, r: 8 };
+          trail = [];
+          rally = 0;
+          pauseFrames = 24;
+          syncHud();
+        }
+
+        function startMatch() {
+          p1Y = H / 2 - PH / 2; p2Y = H / 2 - PH / 2;
+          p1Score = 0; p2Score = 0; matchOver = false;
+          overlayEl.classList.add('hidden');
+          hintEl.textContent = modeSelect.value === '2p'
+            ? '2P Local: Left uses W/S · Right uses Up/Down arrows · First to 7'
+            : '1P: Move mouse/touch or W/S / Arrow keys · First to 7 points wins';
+          resetBall(Math.random() < 0.5 ? 1 : -1);
+        }
+
+        function syncHud() {
+          p1El.textContent = p1Score;
+          p2El.textContent = p2Score;
+          rallyEl.textContent = rally;
+          if (rally > bestRally) {
+            bestRally = rally; bestEl.textContent = bestRally;
+            try { localStorage.setItem(BEST_KEY, String(bestRally)); } catch {}
+          }
+        }
+
+        function update() {
+          if (matchOver) return;
+          const mode = modeSelect.value;
+
+          // P1 movement
+          if (keys.has('w') || (mode !== '2p' && keys.has('ArrowUp'))) p1Y -= 6.5;
+          if (keys.has('s') || (mode !== '2p' && keys.has('ArrowDown'))) p1Y += 6.5;
+          p1Y = Math.max(10, Math.min(H - PH - 10, p1Y));
+
+          // P2 movement
+          if (mode === '2p') {
+            if (keys.has('ArrowUp')) p2Y -= 6.5;
+            if (keys.has('ArrowDown')) p2Y += 6.5;
+          } else {
+            const speeds = { 'ai-chill': 3.5, 'ai-pro': 5.3, 'ai-overdrive': 7.2 };
+            const sp = speeds[mode] || 5.3;
+            const target = ball.vx > 0 ? ball.y - PH / 2 : H / 2 - PH / 2;
+            const diff = target - p2Y;
+            if (Math.abs(diff) > 4) p2Y += Math.sign(diff) * Math.min(sp, Math.abs(diff));
+          }
+          p2Y = Math.max(10, Math.min(H - PH - 10, p2Y));
+
+          if (pauseFrames > 0) { pauseFrames--; return; }
+
+          trail.push({ x: ball.x, y: ball.y });
+          if (trail.length > 10) trail.shift();
+
+          ball.x += ball.vx; ball.y += ball.vy;
+          if (ball.y - ball.r <= 8) { ball.y = 8 + ball.r; ball.vy *= -1; beep(340, 0.04); }
+          if (ball.y + ball.r >= H - 8) { ball.y = H - 8 - ball.r; ball.vy *= -1; beep(340, 0.04); }
+
+          // Left paddle hit
+          if (ball.vx < 0 && ball.x - ball.r <= 24 + PW && ball.x - ball.r >= 18 && ball.y >= p1Y - 6 && ball.y <= p1Y + PH + 6) {
+            const rel = (ball.y - (p1Y + PH / 2)) / (PH / 2);
+            const sp = Math.min(11.5, Math.hypot(ball.vx, ball.vy) * 1.045);
+            const ang = rel * 0.95;
+            ball.vx = Math.cos(ang) * sp;
+            ball.vy = Math.sin(ang) * sp;
+            ball.x = 24 + PW + ball.r;
+            rally++; syncHud(); beep(520, 0.05);
+          }
+
+          // Right paddle hit
+          if (ball.vx > 0 && ball.x + ball.r >= W - 24 - PW && ball.x + ball.r <= W - 18 && ball.y >= p2Y - 6 && ball.y <= p2Y + PH + 6) {
+            const rel = (ball.y - (p2Y + PH / 2)) / (PH / 2);
+            const sp = Math.min(11.5, Math.hypot(ball.vx, ball.vy) * 1.045);
+            const ang = rel * 0.95;
+            ball.vx = -Math.cos(ang) * sp;
+            ball.vy = Math.sin(ang) * sp;
+            ball.x = W - 24 - PW - ball.r;
+            rally++; syncHud(); beep(460, 0.05);
+          }
+
+          // Score
+          if (ball.x < -20) {
+            p2Score++; beep(200, 0.16, 'triangle');
+            if (p2Score >= 7) {
+              matchOver = true;
+              ovTitle.textContent = mode === '2p' ? 'Player 2 Wins!' : 'CPU Takes the Match';
+              ovDesc.textContent = `Final score ${p1Score} – ${p2Score}`;
+              overlayEl.classList.remove('hidden');
+            } else resetBall(-1);
+          } else if (ball.x > W + 20) {
+            p1Score++; beep(680, 0.16, 'triangle');
+            if (p1Score >= 7) {
+              matchOver = true;
+              ovTitle.textContent = mode === '2p' ? 'Player 1 Wins!' : 'You Win the Match!';
+              ovDesc.textContent = `Final score ${p1Score} – ${p2Score} · Best rally: ${bestRally}`;
+              overlayEl.classList.remove('hidden');
+            } else resetBall(1);
+          }
+          syncHud();
+        }
+
+        function draw() {
+          ctx.fillStyle = '#040711';
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3;
+          ctx.setLineDash([10, 10]);
+          ctx.beginPath(); ctx.moveTo(W / 2, 12); ctx.lineTo(W / 2, H - 12); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#22d3ee';
+          ctx.beginPath(); ctx.roundRect(24, p1Y, PW, PH, 6); ctx.fill();
+
+          ctx.fillStyle = '#e879f9';
+          ctx.beginPath(); ctx.roundRect(W - 24 - PW, p2Y, PW, PH, 6); ctx.fill();
+
+          trail.forEach((pt, idx) => {
+            ctx.globalAlpha = ((idx + 1) / trail.length) * 0.35;
+            ctx.fillStyle = '#67e8f9';
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, ball.r * 0.75, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (modeSelect.value === '2p') return;
+          const rect = canvas.getBoundingClientRect();
+          const relY = ((e.clientY - rect.top) / rect.height) * H;
+          p1Y = Math.max(10, Math.min(H - PH - 10, relY - PH / 2));
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (['ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault();
+          keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+        });
+        window.addEventListener('keyup', (e) => {
+          keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+        });
+
+        modeSelect.addEventListener('change', startMatch);
+        document.getElementById('sound-btn').addEventListener('click', (e) => {
+          soundOn = !soundOn; e.target.textContent = soundOn ? 'Sound On' : 'Sound Off';
+        });
+        document.getElementById('restart-btn').addEventListener('click', startMatch);
+        document.getElementById('ov-btn').addEventListener('click', startMatch);
+
+        startMatch();
+        loop();
+      })();
+    </script>
+  </body>
+</html>

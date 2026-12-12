@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="woodBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b1d14"/>
+      <stop offset="100%" stop-color="#140c08"/>
+    </linearGradient>
+    <radialGradient id="redPiece" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="55%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </radialGradient>
+    <radialGradient id="creamPiece" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="60%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#woodBg)"/>
+  <rect x="170" y="70" width="460" height="460" rx="20" fill="#451a03" stroke="#92400e" stroke-width="6"/>
+  <!-- 6x6 stylized checkerboard frame -->
+  <g transform="translate(190,90)">
+    <rect width="420" height="420" fill="#f5e6c8"/>
+    <g fill="#5c2d16">
+      <rect x="70" y="0" width="70" height="70"/><rect x="210" y="0" width="70" height="70"/><rect x="350" y="0" width="70" height="70"/>
+      <rect x="0" y="70" width="70" height="70"/><rect x="140" y="70" width="70" height="70"/><rect x="280" y="70" width="70" height="70"/>
+      <rect x="70" y="140" width="70" height="70"/><rect x="210" y="140" width="70" height="70"/><rect x="350" y="140" width="70" height="70"/>
+      <rect x="0" y="210" width="70" height="70"/><rect x="140" y="210" width="70" height="70"/><rect x="280" y="210" width="70" height="70"/>
+      <rect x="70" y="280" width="70" height="70"/><rect x="210" y="280" width="70" height="70"/><rect x="350" y="280" width="70" height="70"/>
+      <rect x="0" y="350" width="70" height="70"/><rect x="140" y="350" width="70" height="70"/><rect x="280" y="350" width="70" height="70"/>
+    </g>
+    <!-- Red Checkers -->
+    <circle cx="105" cy="35" r="24" fill="url(#redPiece)" stroke="#fecaca" stroke-width="2"/>
+    <circle cx="245" cy="35" r="24" fill="url(#redPiece)" stroke="#fecaca" stroke-width="2"/>
+    <circle cx="385" cy="35" r="24" fill="url(#redPiece)" stroke="#fecaca" stroke-width="2"/>
+    <circle cx="35" cy="105" r="24" fill="url(#redPiece)" stroke="#fecaca" stroke-width="2"/>
+    <circle cx="175" cy="105" r="24" fill="url(#redPiece)" stroke="#fecaca" stroke-width="2"/>
+    <circle cx="315" cy="105" r="24" fill="url(#redPiece)" stroke="#fecaca" stroke-width="2"/>
+    <!-- Kinged Center Piece -->
+    <circle cx="245" cy="175" r="25" fill="url(#redPiece)" stroke="#fef08a" stroke-width="3"/>
+    <path d="M233 182L236 168L245 175L254 168L257 182Z" fill="#fef08a"/>
+    <!-- Cream Checkers -->
+    <circle cx="175" cy="245" r="24" fill="url(#creamPiece)" stroke="#fef3c7" stroke-width="2"/>
+    <circle cx="105" cy="315" r="24" fill="url(#creamPiece)" stroke="#fef3c7" stroke-width="2"/>
+    <circle cx="245" cy="315" r="24" fill="url(#creamPiece)" stroke="#fef3c7" stroke-width="2"/>
+    <circle cx="385" cy="315" r="24" fill="url(#creamPiece)" stroke="#fef3c7" stroke-width="2"/>
+    <circle cx="35" cy="385" r="24" fill="url(#creamPiece)" stroke="#fef3c7" stroke-width="2"/>
+    <circle cx="175" cy="385" r="24" fill="url(#creamPiece)" stroke="#fef3c7" stroke-width="2"/>
+    <circle cx="315" cy="385" r="24" fill="url(#creamPiece)" stroke="#fef3c7" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Circuit Toggle</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; height: 100%; overflow: hidden;
+        background: #070b14; color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif; user-select: none;
+      }
+      .shell {
+        height: 100%; max-width: 640px; margin: 0 auto;
+        padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+      }
+      .hud {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #1e293b; flex-shrink: 0;
+      }
+      .stats { display: flex; gap: 8px; }
+      .stat {
+        background: #0f172a; border: 1px solid #1e293b; border-radius: 8px;
+        padding: 3px 10px; text-align: center; min-width: 58px;
+      }
+      .stat-l { display: block; font-size: 0.58rem; color: #94a3b8; text-transform: uppercase; }
+      .stat-v { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #22d3ee; }
+      .controls { display: flex; gap: 6px; align-items: center; }
+      select, .btn {
+        background: #0f172a; color: #f8fafc; border: 1px solid #334155;
+        border-radius: 8px; padding: 6px 10px; font-size: 0.74rem; font-weight: 600; cursor: pointer;
+      }
+      .btn.primary { background: #22d3ee; color: #020617; border-color: transparent; font-weight: 700; }
+      .stage {
+        position: relative; flex: 1; min-height: 0;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .board {
+        display: grid; gap: 8px; padding: 14px;
+        background: #0f172a; border: 1px solid #1e293b; border-radius: 16px;
+        width: min(350px, 66vh); height: min(350px, 66vh);
+      }
+      .node {
+        border: 2px solid #26334d; border-radius: 12px; background: #161f33;
+        cursor: pointer; transition: transform 100ms ease, background-color 140ms ease, box-shadow 140ms ease;
+      }
+      .node:active { transform: scale(0.94); }
+      .node.lit {
+        background: radial-gradient(circle at 35% 30%, #fef08a 0%, #22d3ee 55%, #0284c7 100%);
+        border-color: #a5f3fc;
+        box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+      }
+      .node.hint {
+        box-shadow: inset 0 0 0 3px #f43f5e, 0 0 16px rgba(244, 63, 94, 0.6);
+      }
+      .hint-text { text-align: center; font-size: 0.74rem; color: #94a3b8; margin: 0; flex-shrink: 0; }
+      .overlay {
+        position: absolute; inset: 0; background: rgba(7, 11, 20, 0.82);
+        backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      }
+      .overlay.hidden { display: none; }
+      .panel {
+        background: #0f172a; border: 1px solid #22d3ee; border-radius: 14px;
+        padding: 20px 24px; text-align: center; max-width: 300px; width: 100%;
+      }
+      .panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .panel p { margin: 0 0 14px; font-size: 0.84rem; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hud">
+        <div class="stats">
+          <div class="stat"><span class="stat-l">Level</span><span id="level" class="stat-v">1</span></div>
+          <div class="stat"><span class="stat-l">Moves</span><span id="moves" class="stat-v">0</span></div>
+          <div class="stat"><span class="stat-l">Lit</span><span id="lit" class="stat-v">0</span></div>
+        </div>
+        <div class="controls">
+          <select id="size-sel" aria-label="Grid size">
+            <option value="4">4×4 Warmup</option>
+            <option value="5" selected>5×5 Classic</option>
+            <option value="6">6×6 Expert</option>
+          </select>
+          <button id="hint-btn" class="btn" type="button">Hint</button>
+          <button id="reset-btn" class="btn" type="button">Reset</button>
+          <button id="new-btn" class="btn primary" type="button">New Board</button>
+        </div>
+      </header>
+      <main class="stage">
+        <div id="board" class="board" aria-label="Circuit Toggle grid"></div>
+        <div id="overlay" class="overlay hidden">
+          <div class="panel">
+            <h2>All Circuits Powered Off!</h2>
+            <p id="ov-desc">Cleared in 0 moves.</p>
+            <button id="ov-btn" class="btn primary" type="button">Next Level</button>
+          </div>
+        </div>
+      </main>
+      <p class="hint-text">Click a node to toggle it and its 4 neighbors · Turn every glowing node dark to win</p>
+    </div>
+    <script>
+      (() => {
+        const boardEl = document.getElementById('board');
+        const levelEl = document.getElementById('level');
+        const movesEl = document.getElementById('moves');
+        const litEl = document.getElementById('lit');
+        const sizeSel = document.getElementById('size-sel');
+        const overlayEl = document.getElementById('overlay');
+        const ovDesc = document.getElementById('ov-desc');
+
+        let N = 5, level = 1, moves = 0;
+        let grid = [], initialGrid = [], neededToggles = [], initialToggles = [], hintCoord = null;
+
+        function toggleAt(g, r, c) {
+          [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([rr, cc]) => {
+            if (rr >= 0 && rr < N && cc >= 0 && cc < N) g[rr][cc] = !g[rr][cc];
+          });
+        }
+
+        function startLevel(keepCurrent = false) {
+          if (!keepCurrent) {
+            N = Number(sizeSel.value);
+            grid = Array.from({ length: N }, () => Array(N).fill(false));
+            neededToggles = Array.from({ length: N }, () => Array(N).fill(false));
+            const steps = Math.min(N * N - 1, 3 + level * 2);
+            let placed = 0;
+            while (placed < steps) {
+              const r = Math.floor(Math.random() * N);
+              const c = Math.floor(Math.random() * N);
+              if (!neededToggles[r][c]) {
+                neededToggles[r][c] = true;
+                toggleAt(grid, r, c);
+                placed++;
+              }
+            }
+            if (grid.flat().every((v) => !v)) {
+              neededToggles[0][0] = !neededToggles[0][0];
+              toggleAt(grid, 0, 0);
+            }
+            initialGrid = grid.map((r) => [...r]);
+            initialToggles = neededToggles.map((r) => [...r]);
+          } else {
+            grid = initialGrid.map((r) => [...r]);
+            neededToggles = initialToggles.map((r) => [...r]);
+          }
+          moves = 0;
+          hintCoord = null;
+          overlayEl.classList.add('hidden');
+          render();
+        }
+
+        function handleNodeClick(r, c) {
+          toggleAt(grid, r, c);
+          neededToggles[r][c] = !neededToggles[r][c];
+          moves++;
+          hintCoord = null;
+          render();
+          if (grid.flat().every((v) => !v)) {
+            ovDesc.textContent = `Level ${level} cleared in ${moves} moves.`;
+            overlayEl.classList.remove('hidden');
+          }
+        }
+
+        function render() {
+          boardEl.innerHTML = '';
+          boardEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
+          boardEl.style.gridTemplateRows = `repeat(${N}, 1fr)`;
+          let litCount = 0;
+
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (grid[r][c]) litCount++;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'node';
+              if (grid[r][c]) btn.classList.add('lit');
+              if (hintCoord && hintCoord[0] === r && hintCoord[1] === c) btn.classList.add('hint');
+              btn.addEventListener('click', () => handleNodeClick(r, c));
+              boardEl.appendChild(btn);
+            }
+          }
+
+          levelEl.textContent = String(level);
+          movesEl.textContent = String(moves);
+          litEl.textContent = String(litCount);
+        }
+
+        document.getElementById('hint-btn').addEventListener('click', () => {
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (neededToggles[r][c]) {
+                hintCoord = [r, c];
+                render();
+                return;
+              }
+            }
+          }
+        });
+        document.getElementById('reset-btn').addEventListener('click', () => startLevel(true));
+        document.getElementById('new-btn').addEventListener('click', () => startLevel(false));
+        document.getElementById('ov-btn').addEventListener('click', () => { level++; startLevel(false); });
+        sizeSel.addEventListener('change', () => { level = 1; startLevel(false); });
+
+        startLevel(false);
+      })();
+    </script>
+  </body>
+</html>
