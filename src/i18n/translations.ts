@@ -100,6 +100,25 @@ export interface SiteTranslations {
     selectedAria: string;
     done: string;
   };
+  aboutPremium: {
+    menuBtn: string;
+    title: string;
+    message: string;
+    cbsdLabel: string;
+    restLabel: string;
+    done: string;
+  };
+  settingsModal: {
+    intro: string;
+    languageDesc: string;
+    themeDesc: string;
+    wheelDesc: string;
+    premiumDesc: string;
+    aboutPremiumDesc: string;
+    unlocked: string;
+    locked: string;
+    done: string;
+  };
   jsonModal: {
     title: string;
     subtitle: string;
@@ -281,6 +300,26 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       title: 'Choose Theme',
       intro: "Pick a look for Anthony's Games. Your choice applies right away and stays saved in your browser.",
       selectedAria: 'Selected theme',
+      done: 'Done',
+    },
+    aboutPremium: {
+      menuBtn: 'About Premium',
+      title: 'About Premium',
+      message:
+        'To get premium benefits, send an email to me. ALL CBSD STUDENTS send to: (shikhalev.a034@student.cbsd.org) ALL THE REST send to: (abshikhalev@att.net)',
+      cbsdLabel: 'ALL CBSD STUDENTS',
+      restLabel: 'ALL THE REST',
+      done: 'Done',
+    },
+    settingsModal: {
+      intro: "Customize language, visual theme, daily rewards, and Premium options for Anthony's Games.",
+      languageDesc: 'Switch interface and game descriptions across 5 languages.',
+      themeDesc: 'Choose Cyberpunk, Christmas, Fall, Summer, or Halloween.',
+      wheelDesc: 'Spin once daily for Bonus Chips or Hint Tokens.',
+      premiumDesc: 'Fonts, Liquid Glass effects, and exclusive Premium games.',
+      aboutPremiumDesc: 'How to email Anthony to request Premium benefits.',
+      unlocked: 'Unlocked',
+      locked: 'Locked',
       done: 'Done',
     },
     jsonModal: {
@@ -514,6 +553,26 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       title: 'Выбор темы',
       intro: 'Выберите оформление для «Игр Энтони». Тема применится сразу и сохранится в браузере.',
       selectedAria: 'Выбранная тема',
+      done: 'Готово',
+    },
+    aboutPremium: {
+      menuBtn: 'О Премиуме',
+      title: 'О Премиуме',
+      message:
+        'Чтобы получить премиум-доступ, напишите мне на почту. ВСЕ УЧЕНИКИ CBSD пишите на: (shikhalev.a034@student.cbsd.org) ВСЕ ОСТАЛЬНЫЕ пишите на: (abshikhalev@att.net)',
+      cbsdLabel: 'УЧЕНИКИ CBSD',
+      restLabel: 'ВСЕ ОСТАЛЬНЫЕ',
+      done: 'Готово',
+    },
+    settingsModal: {
+      intro: 'Настройте язык, оформление, ежедневные награды и функции Премиума.',
+      languageDesc: 'Переключение интерфейса и описаний на 5 языков.',
+      themeDesc: 'Темы: Киберпанк, Рождество, Осень, Лето или Хэллоуин.',
+      wheelDesc: 'Крутите раз в день за бонусными фишками и подсказками.',
+      premiumDesc: 'Шрифты, эффект Liquid Glass и эксклюзивные премиум-игры.',
+      aboutPremiumDesc: 'Как написать Энтони и получить премиум-доступ.',
+      unlocked: 'Открыто',
+      locked: 'Закрыто',
       done: 'Готово',
     },
     jsonModal: {
@@ -1005,6 +1064,26 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       title: 'Elegir tema',
       intro: 'Elige un estilo para Juegos de Anthony. Se aplica al instante y se guarda en tu navegador.',
       selectedAria: 'Tema seleccionado',
+      done: 'Listo',
+    },
+    aboutPremium: {
+      menuBtn: 'Sobre Premium',
+      title: 'Sobre Premium',
+      message:
+        'Para obtener beneficios premium, envíame un correo electrónico. TODOS LOS ESTUDIANTES DE CBSD envíen a: (shikhalev.a034@student.cbsd.org) TODOS LOS DEMÁS envíen a: (abshikhalev@att.net)',
+      cbsdLabel: 'ESTUDIANTES CBSD',
+      restLabel: 'LOS DEMÁS',
+      done: 'Listo',
+    },
+    settingsModal: {
+      intro: 'Configura el idioma, tema visual, recompensas diarias y opciones Premium.',
+      languageDesc: 'Cambia la interfaz y descripciones entre 5 idiomas.',
+      themeDesc: 'Elige Ciberpunk, Navidad, Otoño, Verano o Halloween.',
+      wheelDesc: 'Gira una vez al día para ganar Fichas Extra o Pistas.',
+      premiumDesc: 'Fuentes, efecto Liquid Glass y juegos Premium exclusivos.',
+      aboutPremiumDesc: 'Cómo escribir a Anthony para pedir acceso Premium.',
+      unlocked: 'Activo',
+      locked: 'Bloqueado',
       done: 'Listo',
     },
     jsonModal: {
@@ -1499,6 +1578,26 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       selectedAria: 'Обрана тема',
       done: 'Готово',
     },
+    aboutPremium: {
+      menuBtn: 'Про Преміум',
+      title: 'Про Преміум',
+      message:
+        'Щоб отримати преміум-доступ, надішліть мені листа на пошту. УСІ УЧНІ CBSD пишіть на: (shikhalev.a034@student.cbsd.org) УСІ ІНШІ пишіть на: (abshikhalev@att.net)',
+      cbsdLabel: 'УЧНІ CBSD',
+      restLabel: 'УСІ ІНШІ',
+      done: 'Готово',
+    },
+    settingsModal: {
+      intro: 'Налаштуйте мову, тему оформлення, щоденні нагороди та Преміум.',
+      languageDesc: 'Перемикання інтерфейсу та описів між 5 мовами.',
+      themeDesc: 'Теми: Кіберпанк, Різдво, Осінь, Літо або Гелловін.',
+      wheelDesc: 'Обертайте раз на день за фішками та жетонами підказок.',
+      premiumDesc: 'Шрифти, ефект Liquid Glass та ексклюзивні преміум-ігри.',
+      aboutPremiumDesc: 'Як написати Ентоні, щоб отримати Преміум.',
+      unlocked: 'Відкрито',
+      locked: 'Закрито',
+      done: 'Готово',
+    },
     jsonModal: {
       title: 'Каталог games.json',
       subtitle: 'Кожна гра збережена зі своїм HTML iframe у форматі JSON.',
@@ -1985,6 +2084,26 @@ export const TRANSLATIONS: Record<SiteLanguage, SiteTranslations> = {
       title: '选择主题',
       intro: '为 Anthony 的游戏厅挑选喜欢的风格。选择后立即生效并保存在浏览器中。',
       selectedAria: '当前主题',
+      done: '完成',
+    },
+    aboutPremium: {
+      menuBtn: '关于高级版',
+      title: '关于高级版',
+      message:
+        '如需获取高级版特权，请给我发送电子邮件。所有 CBSD 学生请发送至：(shikhalev.a034@student.cbsd.org) 其他所有用户请发送至：(abshikhalev@att.net)',
+      cbsdLabel: 'CBSD 学生',
+      restLabel: '其他用户',
+      done: '完成',
+    },
+    settingsModal: {
+      intro: '自定义语言、界面主题、每日转盘奖励与高级版选项。',
+      languageDesc: '在 5 种语言之间切换界面与游戏说明。',
+      themeDesc: '选择赛博朋克、圣诞、秋韵、夏日或万圣节主题。',
+      wheelDesc: '每天抽奖一次赢取奖励筹码或提示币。',
+      premiumDesc: '自定义字体、液态玻璃特效与专属高级游戏。',
+      aboutPremiumDesc: '查看如何发送邮件申请高级版特权。',
+      unlocked: '已解锁',
+      locked: '未解锁',
       done: '完成',
     },
     jsonModal: {

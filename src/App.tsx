@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown, Crown, Disc3, Globe, Palette, Settings } from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
 import { AboutDevScreen } from './components/AboutDevScreen';
+import { AboutPremiumModal } from './components/AboutPremiumModal';
 import { AnthonyAIChat } from './components/AnthonyAIChat';
 import { DailyWheelModal, type WalletState } from './components/DailyWheelModal';
 import { GameCard } from './components/GameCard';
@@ -8,6 +9,7 @@ import { GameStage } from './components/GameStage';
 import { HomeScreen } from './components/HomeScreen';
 import { LanguageModal } from './components/LanguageModal';
 import { PremiumModal } from './components/PremiumModal';
+import { SettingsModal } from './components/SettingsModal';
 import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { ThemeModal } from './components/ThemeModal';
 import { getLocalizedGame, TRANSLATIONS } from './i18n/translations';
@@ -144,11 +146,11 @@ export default function App() {
   const [showThemeModal, setShowThemeModal] = useState(false);
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [showAboutPremiumModal, setShowAboutPremiumModal] = useState(false);
   const [showDailyWheelModal, setShowDailyWheelModal] = useState(false);
-  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
 
   const catalogSectionRef = useRef<HTMLElement | null>(null);
-  const settingsMenuRef = useRef<HTMLDivElement | null>(null);
   const t = TRANSLATIONS[language];
 
   useEffect(() => {
@@ -192,26 +194,6 @@ export default function App() {
   const canSpinToday = wallet.lastSpinDate !== todayDateKey;
 
   const canPlayPremium = premiumUnlocked && premiumGamesUnlocked;
-
-  useEffect(() => {
-    if (!showSettingsMenu) return;
-    function handleOutsideClick(e: MouseEvent) {
-      if (settingsMenuRef.current && !settingsMenuRef.current.contains(e.target as Node)) {
-        setShowSettingsMenu(false);
-      }
-    }
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        setShowSettingsMenu(false);
-      }
-    }
-    document.addEventListener('mousedown', handleOutsideClick);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [showSettingsMenu]);
 
   useEffect(() => {
     let cancelled = false;
@@ -466,149 +448,18 @@ export default function App() {
             </button>
           </nav>
 
-          <div className="relative shrink-0" ref={settingsMenuRef}>
-            <button
-              type="button"
-              onClick={() => setShowSettingsMenu((prev) => !prev)}
-              aria-expanded={showSettingsMenu}
-              aria-haspopup="menu"
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
-              style={{
-                backgroundColor: 'var(--accent)',
-                color: 'var(--accent-ink)',
-              }}
-            >
-              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t.nav.settingsBtn}</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  showSettingsMenu ? 'rotate-180' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-
-            {showSettingsMenu && (
-              <div
-                role="menu"
-                aria-label={t.nav.settingsBtn}
-                className="glass-modal absolute right-0 mt-2 w-56 rounded-xl border p-1.5 flex flex-col gap-1 z-40"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-strong)',
-                  boxShadow: 'var(--surface-shadow)',
-                }}
-              >
-                {/* Language button ALWAYS stays in English regardless of selected language */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setShowSettingsMenu(false);
-                    setShowLanguageModal(true);
-                  }}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
-                  style={{
-                    backgroundColor: 'var(--bg-surface-alt)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                    <Globe
-                      className="w-3.5 h-3.5 shrink-0"
-                      style={{ color: 'var(--accent-text)' }}
-                      aria-hidden="true"
-                    />
-                    <span>Language</span>
-                  </span>
-                  <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
-                    {language.toUpperCase()}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setShowSettingsMenu(false);
-                    setShowThemeModal(true);
-                  }}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
-                  style={{
-                    backgroundColor: 'var(--bg-surface-alt)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                    <Palette
-                      className="w-3.5 h-3.5 shrink-0"
-                      style={{ color: 'var(--accent-text)' }}
-                      aria-hidden="true"
-                    />
-                    <span>{t.nav.themeBtn}</span>
-                  </span>
-                  <span
-                    className="text-[11px] truncate max-w-[84px]"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    {t.themes[theme].label}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setShowSettingsMenu(false);
-                    setShowDailyWheelModal(true);
-                  }}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
-                  style={{
-                    backgroundColor: 'var(--bg-surface-alt)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                    <Disc3
-                      className="w-3.5 h-3.5 shrink-0"
-                      style={{ color: 'var(--accent-text)' }}
-                      aria-hidden="true"
-                    />
-                    <span>{t.dailyWheel.menuBtn}</span>
-                  </span>
-                  <span
-                    className="text-[11px] font-semibold"
-                    style={{ color: canSpinToday ? 'var(--accent-text)' : 'var(--text-muted)' }}
-                  >
-                    {canSpinToday ? t.dailyWheel.readyShort : `${wallet.chips}`}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setShowSettingsMenu(false);
-                    setShowPremiumModal(true);
-                  }}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer text-left hover:opacity-90"
-                  style={{
-                    backgroundColor: 'var(--bg-surface-alt)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                    <Crown
-                      className="w-3.5 h-3.5 shrink-0"
-                      style={{ color: 'var(--accent-secondary)' }}
-                      aria-hidden="true"
-                    />
-                    <span>{t.nav.premiumBtn}</span>
-                  </span>
-                </button>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowSettingsModal(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--accent)',
+              color: 'var(--accent-ink)',
+            }}
+          >
+            <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.nav.settingsBtn}</span>
+          </button>
         </div>
       </header>
 
@@ -772,6 +623,30 @@ export default function App() {
           onGrantReward={handleGrantReward}
           onExchangeChips={handleExchangeChips}
           onClose={() => setShowDailyWheelModal(false)}
+        />
+      )}
+
+      {showAboutPremiumModal && (
+        <AboutPremiumModal
+          t={t}
+          onClose={() => setShowAboutPremiumModal(false)}
+        />
+      )}
+
+      {showSettingsModal && (
+        <SettingsModal
+          t={t}
+          language={language}
+          theme={theme}
+          canSpinToday={canSpinToday}
+          chips={wallet.chips}
+          premiumUnlocked={premiumUnlocked}
+          onOpenLanguage={() => setShowLanguageModal(true)}
+          onOpenTheme={() => setShowThemeModal(true)}
+          onOpenDailyWheel={() => setShowDailyWheelModal(true)}
+          onOpenPremium={() => setShowPremiumModal(true)}
+          onOpenAboutPremium={() => setShowAboutPremiumModal(true)}
+          onClose={() => setShowSettingsModal(false)}
         />
       )}
 
